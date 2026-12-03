@@ -4105,4 +4105,135 @@
 </script>
 <!-- QMS_ADMIN_FULL_THEME_SYNC_END -->
 
+
+<!-- QMS_ADMIN_POLISH_V3_START -->
+<style id="qmsAdminPolishV3Style">
+  /* 1. Light mode: force dark TV/Media card & all dark sections to light */
+  html.qms-mode-light .card,
+  html.qms-mode-light .item-row,
+  html.qms-mode-light .dir-item,
+  html.qms-mode-light .color-group,
+  html.qms-mode-light .badge,
+  html.qms-mode-light [class*="tv" i][class*="card" i],
+  html.qms-mode-light [class*="media" i][class*="card" i],
+  html.qms-mode-light [class*="box" i],
+  html.qms-mode-light [class*="panel" i],
+  html.qms-mode-light section,
+  html.qms-mode-light article {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+  }
+
+  /* Keep primary action buttons readable in light mode */
+  html.qms-mode-light button.btn-save,
+  html.qms-mode-light .btn-save {
+    background-color: #16a34a !important;
+    color: #ffffff !important;
+  }
+  html.qms-mode-light button.btn-open,
+  html.qms-mode-light .btn-open {
+    background-color: #0284c7 !important;
+    color: #ffffff !important;
+  }
+  html.qms-mode-light button.btn-delete,
+  html.qms-mode-light .btn-delete {
+    background-color: #dc2626 !important;
+    color: #ffffff !important;
+  }
+
+  /* 2. Prevent bottom controls overlap */
+  body {
+    padding-bottom: 92px !important;
+  }
+
+  /* 3. Clean Dark & Light switcher bar */
+  #qmsAdminTopThemeBar {
+    position: fixed;
+    top: 8px;
+    right: 8px;
+    z-index: 2147483647;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 6px;
+    border-radius: 999px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  }
+  #qmsAdminTopThemeBar button {
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: none;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+</style>
+
+<script id="qmsAdminPolishV3Script">
+(function() {
+  function fixLightDarkCardsAndOverlap() {
+    var isLight = document.documentElement.classList.contains("qms-mode-light");
+
+    // Fix any container/card/div with dark inline/computed background when in Light mode
+    document.querySelectorAll("div, section, article, aside, form, fieldset").forEach(function(el) {
+      if (!el || !el.style) return;
+      if (el.id === "qmsAdminTopThemeBar" || (el.closest && el.closest("#qmsAdminTopThemeBar"))) return;
+      if (["HTML", "BODY"].indexOf(el.tagName) !== -1) return;
+
+      var inlineBg = (el.style.backgroundColor || el.style.background || "").replace(/\s+/g, "").toLowerCase();
+      var hasDarkInline = (
+        inlineBg.indexOf("#07111f") !== -1 ||
+        inlineBg.indexOf("#0f172a") !== -1 ||
+        inlineBg.indexOf("#1e293b") !== -1 ||
+        inlineBg.indexOf("rgb(7,17,31)") !== -1 ||
+        inlineBg.indexOf("rgb(15,23,42)") !== -1 ||
+        inlineBg.indexOf("rgb(30,41,59)") !== -1
+      );
+
+      if (isLight && hasDarkInline) {
+        if (!el.dataset.qmsV3DarkBg) {
+          el.dataset.qmsV3DarkBg = el.style.backgroundColor || el.style.background || "#0f172a";
+          el.dataset.qmsV3DarkColor = el.style.color || "#f8fafc";
+        }
+        el.style.setProperty("background-color", "#ffffff", "important");
+        el.style.setProperty("background-image", "none", "important");
+        el.style.setProperty("color", "#0f172a", "important");
+        el.style.setProperty("border-color", "#cbd5e1", "important");
+      } else if (!isLight && el.dataset.qmsV3DarkBg) {
+        el.style.setProperty("background-color", el.dataset.qmsV3DarkBg, "important");
+        el.style.setProperty("color", el.dataset.qmsV3DarkColor || "#f8fafc", "important");
+      }
+    });
+
+    // Separate overlapping fixed/floating bottom elements if any
+    var fixedEls = [];
+    document.querySelectorAll("*").forEach(function(el) {
+      if (!el || el.id === "qmsAdminTopThemeBar") return;
+      var st = window.getComputedStyle(el);
+      if (st.position === "fixed" && st.display !== "none") {
+        var r = el.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0 && r.bottom > window.innerHeight - 120) {
+          fixedEls.push({ el: el, rect: r });
+        }
+      }
+    });
+    for (var i = 0; i < fixedEls.length; i++) {
+      for (var j = i + 1; j < fixedEls.length; j++) {
+        var a = fixedEls[i].rect, b = fixedEls[j].rect;
+        var overlap = !(a.right < b.left || a.left > b.right || a.bottom < b.top || a.top > b.bottom);
+        if (overlap) {
+          fixedEls[j].el.style.setProperty("bottom", (window.innerHeight - a.top + 8) + "px", "important");
+        }
+      }
+    }
+  }
+
+  fixLightDarkCardsAndOverlap();
+  document.addEventListener("click", function() { setTimeout(fixLightDarkCardsAndOverlap, 60); });
+  setInterval(fixLightDarkCardsAndOverlap, 800);
+})();
+</script>
+<!-- QMS_ADMIN_POLISH_V3_END -->
+
 </body>
