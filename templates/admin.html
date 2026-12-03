@@ -4236,4 +4236,79 @@
 </script>
 <!-- QMS_ADMIN_POLISH_V3_END -->
 
+
+<!-- QMS_ADMIN_POLISH_V4_START -->
+<style id="qmsAdminPolishV4Style">
+  /* 1. Improve readability on orange route/permission banners */
+  [style*="background: #f97316"],
+  [style*="background:#f97316"],
+  [style*="background: #ea580c"],
+  [style*="background:#ea580c"],
+  [style*="orange"] {
+    color: #0f172a !important;
+    font-weight: 700 !important;
+  }
+
+  /* 2. Light mode support for Background Image Manager & dark cards */
+  html.qms-mode-light #qmsAdminTopThemeBar {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+  }
+  html.qms-mode-light #qmsAdminTopThemeBar button {
+    color: #0f172a !important;
+  }
+  html.qms-mode-light #qmsAdminTopThemeBar button.active {
+    background: #1d4ed8 !important;
+    color: #ffffff !important;
+  }
+
+  /* 3. Extra bottom breathing room for floating voice/sound controls */
+  body {
+    padding-bottom: 110px !important;
+  }
+</style>
+
+<script id="qmsAdminPolishV4Script">
+(function() {
+  function polishV4() {
+    var isLight = document.documentElement.classList.contains("qms-mode-light");
+
+    // Ensure orange banners have high-contrast dark text & clear links
+    document.querySelectorAll("div, p, span, a, strong").forEach(function(el) {
+      if (!el || !el.style) return;
+      var bg = (el.style.backgroundColor || el.style.background || "").replace(/\s+/g, "").toLowerCase();
+      if (bg.indexOf("249,115,22") !== -1 || bg.indexOf("234,88,12") !== -1 || bg.indexOf("#f97316") !== -1 || bg.indexOf("#ea580c") !== -1) {
+        el.style.setProperty("color", "#0f172a", "important");
+        el.querySelectorAll("a, span, strong, code").forEach(function(ch) {
+          ch.style.setProperty("color", "#0f172a", "important");
+          ch.style.setProperty("font-weight", "700", "important");
+        });
+      }
+    });
+
+    // Fix dark cards in Light mode
+    if (isLight) {
+      document.querySelectorAll("div, section, article").forEach(function(el) {
+        if (!el || !el.style) return;
+        if (el.id === "qmsAdminTopThemeBar" || (el.closest && el.closest("#qmsAdminTopThemeBar"))) return;
+        var st = window.getComputedStyle(el);
+        var bg = (st.backgroundColor || "").replace(/\s+/g, "");
+        if (bg === "rgb(30,41,59)" || bg === "rgb(15,23,42)" || bg === "rgb(7,17,31)") {
+          if (el.getBoundingClientRect().height > 80) {
+            el.style.setProperty("background-color", "#ffffff", "important");
+            el.style.setProperty("color", "#0f172a", "important");
+            el.style.setProperty("border-color", "#cbd5e1", "important");
+          }
+        }
+      });
+    }
+  }
+
+  polishV4();
+  document.addEventListener("click", function() { setTimeout(polishV4, 60); });
+  setInterval(polishV4, 900);
+})();
+</script>
+<!-- QMS_ADMIN_POLISH_V4_END -->
+
 </body>
