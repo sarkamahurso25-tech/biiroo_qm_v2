@@ -4311,4 +4311,130 @@
 </script>
 <!-- QMS_ADMIN_POLISH_V4_END -->
 
+
+<!-- QMS_ADMIN_FINAL_FIX_V5_START -->
+<style id="qmsAdminFinalFixV5Style">
+  /* Guarantee Dark/Light bar is always visible at top-right */
+  #qmsAdminTopThemeBar {
+    position: fixed !important;
+    top: 8px !important;
+    right: 8px !important;
+    left: auto !important;
+    bottom: auto !important;
+    z-index: 2147483647 !important;
+    display: inline-flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    align-items: center !important;
+    gap: 5px !important;
+    padding: 4px 7px !important;
+    border-radius: 999px !important;
+    background: #1e293b !important;
+    border: 1px solid #64748b !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35) !important;
+  }
+  #qmsAdminTopThemeBar button {
+    display: inline-block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    padding: 5px 11px !important;
+    border-radius: 999px !important;
+    border: none !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    background: transparent !important;
+    color: #f8fafc !important;
+  }
+  #qmsAdminTopThemeBar button.active {
+    background: #2563eb !important;
+    color: #ffffff !important;
+  }
+
+  /* Light mode styling for #qmsAdminTopThemeBar */
+  html.qms-mode-light #qmsAdminTopThemeBar {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+  }
+  html.qms-mode-light #qmsAdminTopThemeBar button {
+    color: #0f172a !important;
+  }
+  html.qms-mode-light #qmsAdminTopThemeBar button.active {
+    background: #1d4ed8 !important;
+    color: #ffffff !important;
+  }
+
+  /* Keep bottom content above floating sound/voice buttons */
+  body {
+    padding-bottom: 120px !important;
+  }
+</style>
+
+<script id="qmsAdminFinalFixV5Script">
+(function() {
+  var THEME_KEY = "qms_admin_theme_mode";
+
+  function ensureTopThemeBar() {
+    var bar = document.getElementById("qmsAdminTopThemeBar");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "qmsAdminTopThemeBar";
+      bar.setAttribute("role", "group");
+      bar.setAttribute("aria-label", "Dark and Light Mode");
+
+      var bDark = document.createElement("button");
+      bDark.type = "button";
+      bDark.id = "qmsDarkBtn";
+      bDark.textContent = "Dark";
+
+      var bLight = document.createElement("button");
+      bLight.type = "button";
+      bLight.id = "qmsLightBtn";
+      bLight.textContent = "Light";
+
+      bar.appendChild(bDark);
+      bar.appendChild(bLight);
+      document.body.appendChild(bar);
+    }
+
+    var bDark = document.getElementById("qmsDarkBtn");
+    var bLight = document.getElementById("qmsLightBtn");
+
+    function apply(m) {
+      var clean = (m === "light") ? "light" : "dark";
+      try { localStorage.setItem(THEME_KEY, clean); } catch (e) {}
+      var isLight = (clean === "light");
+      document.documentElement.classList.toggle("qms-mode-light", isLight);
+      document.documentElement.classList.toggle("qms-mode-dark", !isLight);
+      if (document.body) {
+        document.body.classList.toggle("qms-mode-light", isLight);
+        document.body.classList.toggle("qms-mode-dark", !isLight);
+      }
+      if (bDark) bDark.classList.toggle("active", !isLight);
+      if (bLight) bLight.classList.toggle("active", isLight);
+    }
+
+    if (bDark && !bDark.dataset.qmsBound) {
+      bDark.dataset.qmsBound = "1";
+      bDark.addEventListener("click", function() { apply("dark"); });
+    }
+    if (bLight && !bLight.dataset.qmsBound) {
+      bLight.dataset.qmsBound = "1";
+      bLight.addEventListener("click", function() { apply("light"); });
+    }
+
+    var saved = "dark";
+    try {
+      var v = localStorage.getItem(THEME_KEY);
+      if (v === "light" || v === "dark") saved = v;
+    } catch (e) {}
+    apply(saved);
+  }
+
+  ensureTopThemeBar();
+  setInterval(ensureTopThemeBar, 1000);
+})();
+</script>
+<!-- QMS_ADMIN_FINAL_FIX_V5_END -->
+
 </body>
