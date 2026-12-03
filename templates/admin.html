@@ -295,7 +295,7 @@
 </style>
 
 </head>
-<body>
+<body data-page="admin">
   <div class="container">
     <div class="top-nav">
       <h1>QMS Admin — Directorates, Services & Screens</h1>
@@ -3707,16 +3707,29 @@
 </script>
 
 
-<!-- QMS_HIDE_LANG_TOP_BANNER_START -->
-<style id="qmsHideLangTopBannerStyle">
+
+
+
+
+
+
+
+
+</html>
+
+
+
+<!-- QMS_ADMIN_FINAL_CLEAN_START -->
+<style id="qmsAdminFinalCleanStyle">
+  /* Hide top language notice banner completely */
   .qms-lang-notice,
   .lang-banner,
   .language-banner,
   [data-lang-banner],
-  [id*="langBanner"],
-  [id*="lang-banner"],
-  [class*="lang-banner"],
-  [class*="langBanner"] {
+  [id*="langBanner" i],
+  [id*="lang-banner" i],
+  [class*="lang-banner" i],
+  [class*="langBanner" i] {
     display: none !important;
     visibility: hidden !important;
     height: 0 !important;
@@ -3724,110 +3737,79 @@
     padding: 0 !important;
     overflow: hidden !important;
   }
-</style>
-<script id="qmsHideLangTopBannerScript">
-(function() {
-  function hideLangNoticeElements() {
-    var keywords = [
-      "afaan asirratti filatame",
-      "fuula sirna guutuu irratti ofumaan hojjeta",
-      "sochii jiru"
-    ];
-    var candidates = document.querySelectorAll("div, section, p, span, header, aside");
-    candidates.forEach(function(el) {
-      if (!el || !el.textContent) return;
-      // Avoid hiding huge main layout wrappers
-      if (el.tagName === "BODY" || el.tagName === "HTML" || el.tagName === "MAIN") return;
-      var txt = el.textContent.trim().toLowerCase();
-      if (txt.length > 260) return;
-      var matched = keywords.some(function(k) { return txt.indexOf(k) !== -1; });
-      if (matched) {
-        el.style.setProperty("display", "none", "important");
-        el.style.setProperty("visibility", "hidden", "important");
-        el.style.setProperty("height", "0", "important");
-        el.style.setProperty("margin", "0", "important");
-        el.style.setProperty("padding", "0", "important");
-        el.style.setProperty("overflow", "hidden", "important");
-      }
-    });
-  }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", hideLangNoticeElements);
-  } else {
-    hideLangNoticeElements();
-  }
-
-  // Also run when language switcher or DOM changes
-  var obs = new MutationObserver(function() {
-    hideLangNoticeElements();
-  });
-  if (document.body) {
-    obs.observe(document.body, { childList: true, subtree: true, characterData: true });
-  }
-  setTimeout(hideLangNoticeElements, 300);
-  setTimeout(hideLangNoticeElements, 1200);
-})();
-</script>
-<!-- QMS_HIDE_LANG_TOP_BANNER_END -->
-
-
-
-
-
-<!-- QMS_CLEAN_ADMIN_THEME_AND_LANG_START -->
-<style id="qmsCleanAdminStyle">
-  #qmsAdminThemeSwitcher {
+  /* Clear Dark & Light mode toggle buttons on admin */
+  #qmsAdminTopThemeBar {
     position: fixed;
-    bottom: 14px;
-    right: 14px;
+    top: 8px;
+    right: 8px;
     z-index: 2147483647;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 6px 8px;
+    gap: 5px;
+    padding: 4px 6px;
     border-radius: 999px;
-    background: rgba(15, 23, 42, 0.92);
-    border: 1px solid rgba(148, 163, 184, 0.5);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+    background: #1e293b;
+    border: 1px solid #475569;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
   }
-  #qmsAdminThemeSwitcher button {
-    padding: 6px 11px;
+  #qmsAdminTopThemeBar button {
+    padding: 5px 10px;
     border-radius: 999px;
-    border: 1px solid transparent;
+    border: none;
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
     background: transparent;
-    color: #e2e8f0;
+    color: #f8fafc;
   }
-  #qmsAdminThemeSwitcher button.is-active {
+  #qmsAdminTopThemeBar button.active {
     background: #2563eb;
     color: #ffffff;
   }
 
   /* Light Mode */
-  html.qms-admin-light,
-  html.qms-admin-light body {
+  html.qms-mode-light,
+  html.qms-mode-light body {
     background: #f1f5f9 !important;
     background-color: #f1f5f9 !important;
     color: #0f172a !important;
   }
-  html.qms-admin-light #qmsAdminThemeSwitcher {
-    background: rgba(255, 255, 255, 0.95);
+  html.qms-mode-light .card,
+  html.qms-mode-light .panel,
+  html.qms-mode-light .box,
+  html.qms-mode-light .section,
+  html.qms-mode-light .table-wrap,
+  html.qms-mode-light [class*="card" i],
+  html.qms-mode-light [class*="panel" i] {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+  }
+  html.qms-mode-light input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),
+  html.qms-mode-light select,
+  html.qms-mode-light textarea {
+    background: #f8fafc !important;
+    background-color: #f8fafc !important;
+    color: #0f172a !important;
+    border-color: #94a3b8 !important;
+  }
+  html.qms-mode-light #qmsAdminTopThemeBar {
+    background: #ffffff;
     border-color: #cbd5e1;
   }
-  html.qms-admin-light #qmsAdminThemeSwitcher button {
+  html.qms-mode-light #qmsAdminTopThemeBar button {
     color: #0f172a;
   }
-  html.qms-admin-light #qmsAdminThemeSwitcher button.is-active {
+  html.qms-mode-light #qmsAdminTopThemeBar button.active {
     background: #1d4ed8;
     color: #ffffff;
   }
 
   /* Dark Mode */
-  html.qms-admin-dark,
-  html.qms-admin-dark body {
+  html.qms-mode-dark,
+  html.qms-mode-dark body {
     background: #07111f !important;
     background-color: #07111f !important;
     color: #f8fafc !important;
@@ -3843,12 +3825,12 @@
     border: 1px solid #334155;
     color: #f8fafc;
   }
-  html.qms-admin-light #qmsMultiLangServiceBox {
+  html.qms-mode-light #qmsMultiLangServiceBox {
     background: #ffffff !important;
     border-color: #cbd5e1 !important;
     color: #0f172a !important;
   }
-  #qmsMultiLangServiceBox .qms-ml-grid {
+  #qmsMultiLangServiceBox .qms-svc-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
     gap: 8px;
@@ -3861,12 +3843,12 @@
     color: #f8fafc;
     font-size: 13px;
   }
-  html.qms-admin-light #qmsMultiLangServiceBox input {
+  html.qms-mode-light #qmsMultiLangServiceBox input {
     background: #f8fafc !important;
     border-color: #94a3b8 !important;
     color: #0f172a !important;
   }
-  #qmsMultiLangServiceBox .qms-ml-row {
+  #qmsMultiLangServiceBox .qms-svc-foot {
     margin-top: 10px;
     display: flex;
     align-items: center;
@@ -3886,7 +3868,7 @@
 
 <div id="qmsMultiLangServiceBox">
   <div style="font-weight:700;font-size:14px;margin-bottom:10px;">Service Name Afaan Hundaaf (Oromo, Amharic, English, Somali, Arabic)</div>
-  <div class="qms-ml-grid">
+  <div class="qms-svc-grid">
     <input type="text" id="qmsSvcKeyInput" placeholder="Maqaa Service Bu'uuraa" />
     <input type="text" id="qmsSvcOmInput" placeholder="Afaan Oromo" />
     <input type="text" id="qmsSvcAmInput" placeholder="አማርኛ" />
@@ -3894,65 +3876,75 @@
     <input type="text" id="qmsSvcSoInput" placeholder="Af-Soomaali" />
     <input type="text" id="qmsSvcArInput" placeholder="العربية" dir="auto" />
   </div>
-  <div class="qms-ml-row">
+  <div class="qms-svc-foot">
     <button type="button" id="qmsSaveSvcLangBtn">Afaan 5aniin Ol Kaayi</button>
     <span id="qmsSvcLangMsg" style="font-size:13px;font-weight:600;"></span>
   </div>
 </div>
 
-<div id="qmsAdminThemeSwitcher" role="group" aria-label="Admin Theme">
-  <button type="button" id="qmsBtnDarkMode" class="is-active">Dark</button>
-  <button type="button" id="qmsBtnLightMode">Light</button>
+<div id="qmsAdminTopThemeBar" role="group" aria-label="Dark and Light Mode">
+  <button type="button" id="qmsDarkBtn">Dark</button>
+  <button type="button" id="qmsLightBtn">Light</button>
 </div>
 
-<script id="qmsCleanAdminScript">
+<script id="qmsAdminFinalCleanScript">
 (function() {
   var THEME_KEY = "qms_admin_theme_mode";
   var SVC_KEY = "qms_service_translations_v1";
+
+  function hideTopLangNotice() {
+    var needles = [
+      "afaan asirratti filatame",
+      "fuula sirna guutuu irratti ofumaan hojjeta",
+      "sochii jiru"
+    ];
+    document.querySelectorAll("div, section, p, span, header, aside").forEach(function(el) {
+      if (!el || !el.textContent) return;
+      if (["HTML", "BODY", "MAIN"].indexOf(el.tagName) !== -1) return;
+      if (el.id === "qmsMultiLangServiceBox" || el.id === "qmsAdminTopThemeBar") return;
+      var txt = el.textContent.replace(/\s+/g, " ").trim().toLowerCase();
+      if (!txt || txt.length > 260) return;
+      if (needles.some(function(n) { return txt.indexOf(n) !== -1; })) {
+        el.style.setProperty("display", "none", "important");
+      }
+    });
+  }
 
   function getMode() {
     try {
       var m = localStorage.getItem(THEME_KEY);
       if (m === "light" || m === "dark") return m;
     } catch (e) {}
-    return "dark";
+    return "light";
   }
 
-  function applyMode(mode) {
-    var clean = (mode === "light") ? "light" : "dark";
+  function setMode(mode) {
+    var clean = (mode === "dark") ? "dark" : "light";
     try { localStorage.setItem(THEME_KEY, clean); } catch (e) {}
-
     var isLight = (clean === "light");
-    document.documentElement.classList.toggle("qms-admin-light", isLight);
-    document.documentElement.classList.toggle("qms-admin-dark", !isLight);
+    document.documentElement.classList.toggle("qms-mode-light", isLight);
+    document.documentElement.classList.toggle("qms-mode-dark", !isLight);
     if (document.body) {
-      document.body.classList.toggle("qms-admin-light", isLight);
-      document.body.classList.toggle("qms-admin-dark", !isLight);
+      document.body.classList.toggle("qms-mode-light", isLight);
+      document.body.classList.toggle("qms-mode-dark", !isLight);
     }
-
-    var darkBtn = document.getElementById("qmsBtnDarkMode");
-    var lightBtn = document.getElementById("qmsBtnLightMode");
-    if (darkBtn) darkBtn.classList.toggle("is-active", !isLight);
-    if (lightBtn) lightBtn.classList.toggle("is-active", isLight);
-
-    ["tvThemeSelect", "miniThemeSelect"].forEach(function(id) {
-      var sel = document.getElementById(id);
-      if (sel && sel.value !== clean) sel.value = clean;
-    });
+    var bDark = document.getElementById("qmsDarkBtn");
+    var bLight = document.getElementById("qmsLightBtn");
+    if (bDark) bDark.classList.toggle("active", !isLight);
+    if (bLight) bLight.classList.toggle("active", isLight);
   }
 
-  function loadSvcMap() {
+  function loadSvc() {
     try { return JSON.parse(localStorage.getItem(SVC_KEY) || "{}"); } catch (e) { return {}; }
   }
-
-  function saveSvcMap(map) {
-    try { localStorage.setItem(SVC_KEY, JSON.stringify(map)); } catch (e) {}
+  function saveSvc(m) {
+    try { localStorage.setItem(SVC_KEY, JSON.stringify(m)); } catch (e) {}
   }
 
-  var darkBtn = document.getElementById("qmsBtnDarkMode");
-  var lightBtn = document.getElementById("qmsBtnLightMode");
-  if (darkBtn) darkBtn.addEventListener("click", function() { applyMode("dark"); });
-  if (lightBtn) lightBtn.addEventListener("click", function() { applyMode("light"); });
+  var bDark = document.getElementById("qmsDarkBtn");
+  var bLight = document.getElementById("qmsLightBtn");
+  if (bDark) bDark.addEventListener("click", function() { setMode("dark"); });
+  if (bLight) bLight.addEventListener("click", function() { setMode("light"); });
 
   var saveBtn = document.getElementById("qmsSaveSvcLangBtn");
   if (saveBtn) {
@@ -3977,9 +3969,9 @@
         so: so || om || k,
         ar: ar || en || k
       };
-      var map = loadSvcMap();
+      var map = loadSvc();
       map[k] = { om: payload.om, am: payload.am, en: payload.en, so: payload.so, ar: payload.ar };
-      saveSvcMap(map);
+      saveSvc(map);
 
       fetch("/api/service-translations", {
         method: "POST",
@@ -3988,7 +3980,7 @@
       }).then(function(r) { return r.json(); })
         .then(function(res) {
           if (res && res.ok && res.all) {
-            saveSvcMap(Object.assign({}, loadSvcMap(), res.all));
+            saveSvc(Object.assign({}, loadSvc(), res.all));
           }
           if (msg) { msg.style.color = "#16a34a"; msg.textContent = "Galmaa'eera: " + k; }
         }).catch(function() {
@@ -3997,9 +3989,120 @@
     });
   }
 
-  applyMode(getMode());
+  setMode(getMode());
+  hideTopLangNotice();
+  var mo = new MutationObserver(hideTopLangNotice);
+  if (document.body) mo.observe(document.body, { childList: true, subtree: true });
+  setTimeout(hideTopLangNotice, 350);
+  setTimeout(hideTopLangNotice, 1200);
 })();
 </script>
-<!-- QMS_CLEAN_ADMIN_THEME_AND_LANG_END -->
+<!-- QMS_ADMIN_FINAL_CLEAN_END -->
 
-</html>
+
+<!-- QMS_ADMIN_FULL_THEME_SYNC_START -->
+<style id="qmsAdminFullThemeSyncStyle">
+  /* Light mode across all admin cards, rows, inputs, selects, and inline dark backgrounds */
+  html.qms-mode-light,
+  html.qms-mode-light body {
+    background: #f1f5f9 !important;
+    background-color: #f1f5f9 !important;
+    color: #0f172a !important;
+  }
+  html.qms-mode-light .card,
+  html.qms-mode-light .item-row,
+  html.qms-mode-light .dir-item,
+  html.qms-mode-light .color-group,
+  html.qms-mode-light .badge {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+  }
+  html.qms-mode-light .dir-item.active {
+    background: #dcfce7 !important;
+    border-color: #16a34a !important;
+    color: #052e16 !important;
+  }
+  html.qms-mode-light input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),
+  html.qms-mode-light select,
+  html.qms-mode-light textarea {
+    background: #f8fafc !important;
+    background-color: #f8fafc !important;
+    color: #0f172a !important;
+    border-color: #94a3b8 !important;
+  }
+  html.qms-mode-light [style*="background:#0f172a"],
+  html.qms-mode-light [style*="background: #0f172a"],
+  html.qms-mode-light [style*="background-color:#0f172a"],
+  html.qms-mode-light [style*="background-color: #0f172a"],
+  html.qms-mode-light [style*="background:#1e293b"],
+  html.qms-mode-light [style*="background: #1e293b"],
+  html.qms-mode-light [style*="background-color:#1e293b"],
+  html.qms-mode-light [style*="background-color: #1e293b"] {
+    background-color: #f8fafc !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+  }
+
+  /* Dark mode restoration */
+  html.qms-mode-dark,
+  html.qms-mode-dark body {
+    background: #0f172a !important;
+    background-color: #0f172a !important;
+    color: #f8fafc !important;
+  }
+</style>
+
+<script id="qmsAdminFullThemeSyncScript">
+(function() {
+  function syncInlineDarkElements(isLight) {
+    var darkHexes = ["#0f172a", "#1e293b", "#07111f", "#111827"];
+    document.querySelectorAll("*").forEach(function(el) {
+      if (!el || !el.style) return;
+      if (el.id === "qmsAdminTopThemeBar" || (el.closest && el.closest("#qmsAdminTopThemeBar"))) return;
+      var bg = (el.style.backgroundColor || "").replace(/\s+/g, "").toLowerCase();
+      var matchesDark = (
+        bg === "rgb(15,23,42)" ||
+        bg === "rgb(30,41,59)" ||
+        bg === "rgb(7,17,31)" ||
+        bg === "rgb(17,24,39)" ||
+        darkHexes.indexOf(bg) !== -1
+      );
+      if (isLight && matchesDark) {
+        if (!el.dataset.qmsOrigBg) {
+          el.dataset.qmsOrigBg = el.style.backgroundColor || "#0f172a";
+          el.dataset.qmsOrigColor = el.style.color || "#f8fafc";
+        }
+        el.style.setProperty("background-color", el.tagName === "INPUT" || el.tagName === "SELECT" || el.tagName === "TEXTAREA" ? "#f8fafc" : "#ffffff", "important");
+        el.style.setProperty("color", "#0f172a", "important");
+      } else if (!isLight && el.dataset.qmsOrigBg) {
+        el.style.setProperty("background-color", el.dataset.qmsOrigBg, "important");
+        el.style.setProperty("color", el.dataset.qmsOrigColor || "#f8fafc", "important");
+      }
+
+      // Keep Background Image section visible after refresh
+      var t = (el.textContent || "").toLowerCase();
+      if (t.length < 400 && (t.indexOf("background image") !== -1 || t.indexOf("bg image") !== -1)) {
+        if (el.style.display === "none") {
+          el.style.display = "";
+        }
+        el.style.visibility = "visible";
+        el.style.opacity = "1";
+      }
+    });
+  }
+
+  function runSync() {
+    var isLight = document.documentElement.classList.contains("qms-mode-light");
+    syncInlineDarkElements(isLight);
+  }
+
+  runSync();
+  document.addEventListener("click", function() { setTimeout(runSync, 50); });
+  setInterval(runSync, 700);
+})();
+</script>
+<!-- QMS_ADMIN_FULL_THEME_SYNC_END -->
+
+</body>
