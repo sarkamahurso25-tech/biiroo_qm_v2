@@ -323,6 +323,62 @@
   }
 </style>
 
+
+<!-- QMS_SINGLE_PAGE_PRINT_START -->
+<style id="qmsSinglePagePrintStyle">
+  @media print {
+    @page {
+      size: auto;
+      margin: 4mm;
+    }
+    html, body {
+      height: auto !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      overflow: visible !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #ffffff !important;
+      color: #000000 !important;
+    }
+    body > * {
+      page-break-inside: avoid !important;
+      break-inside: avoid !important;
+    }
+    body > *:last-child,
+    .print-ticket,
+    .ticket,
+    .receipt,
+    .ticket-box,
+    #ticketPrintArea,
+    #printArea,
+    [class*="ticket" i],
+    [class*="receipt" i],
+    [id*="ticket" i],
+    [id*="print" i] {
+      page-break-before: avoid !important;
+      page-break-after: avoid !important;
+      break-before: avoid !important;
+      break-after: avoid !important;
+      page-break-inside: avoid !important;
+      break-inside: avoid !important;
+      max-height: 96vh !important;
+    }
+    /* Hide floating toolbars / navs / switchers when printing */
+    #qmsAdminTopThemeBar,
+    #qmsMultiLangServiceBox,
+    .toast,
+    nav,
+    header,
+    footer,
+    button,
+    .no-print {
+      display: none !important;
+    }
+  }
+</style>
+<!-- QMS_SINGLE_PAGE_PRINT_END -->
+
 </head>
 <body>
   <div class="deck-bar">

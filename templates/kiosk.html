@@ -701,6 +701,62 @@
   }
 </style>
 
+
+<!-- QMS_SINGLE_PAGE_PRINT_START -->
+<style id="qmsSinglePagePrintStyle">
+  @media print {
+    @page {
+      size: auto;
+      margin: 4mm;
+    }
+    html, body {
+      height: auto !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      overflow: visible !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #ffffff !important;
+      color: #000000 !important;
+    }
+    body > * {
+      page-break-inside: avoid !important;
+      break-inside: avoid !important;
+    }
+    body > *:last-child,
+    .print-ticket,
+    .ticket,
+    .receipt,
+    .ticket-box,
+    #ticketPrintArea,
+    #printArea,
+    [class*="ticket" i],
+    [class*="receipt" i],
+    [id*="ticket" i],
+    [id*="print" i] {
+      page-break-before: avoid !important;
+      page-break-after: avoid !important;
+      break-before: avoid !important;
+      break-after: avoid !important;
+      page-break-inside: avoid !important;
+      break-inside: avoid !important;
+      max-height: 96vh !important;
+    }
+    /* Hide floating toolbars / navs / switchers when printing */
+    #qmsAdminTopThemeBar,
+    #qmsMultiLangServiceBox,
+    .toast,
+    nav,
+    header,
+    footer,
+    button,
+    .no-print {
+      display: none !important;
+    }
+  }
+</style>
+<!-- QMS_SINGLE_PAGE_PRINT_END -->
+
 </head>
 <body>
   <div id="topBarMount" class="no-print"></div>
@@ -3246,77 +3302,6 @@
 </script>
 <!-- QMS_TV_MOBILE_LAPTOP_LINK_END -->
 
-
-<!-- QMS_SINGLE_PAGE_PRINT_START -->
-<style id="qmsSinglePagePrintStyle">
-  @media print {
-    @page {
-      margin: 6mm;
-      size: auto;
-    }
-    html, body {
-      width: 100% !important;
-      height: auto !important;
-      min-height: 0 !important;
-      max-height: none !important;
-      margin: 0 !important;
-      padding: 0 !important;
-      overflow: hidden !important;
-      background: #ffffff !important;
-      color: #000000 !important;
-    }
-    body > * {
-      page-break-after: avoid !important;
-      break-after: avoid !important;
-    }
-    #qmsVideoHud,
-    #qmsLiveTickerWrap,
-    #qmsLinkBar,
-    #qmsCounterFullViewBtn,
-    #qmsAdminThemeSwitcher,
-    button,
-    .no-print,
-    [class*="no-print"] {
-      display: none !important;
-    }
-    .ticket,
-    .print-ticket,
-    .receipt,
-    .ticket-card,
-    .print-card,
-    .print-container,
-    main,
-    .container {
-      page-break-before: avoid !important;
-      break-before: avoid !important;
-      page-break-after: avoid !important;
-      break-after: avoid !important;
-      page-break-inside: avoid !important;
-      break-inside: avoid !important;
-      margin-top: 0 !important;
-      margin-bottom: 0 !important;
-      box-shadow: none !important;
-    }
-  }
-</style>
-<script id="qmsSinglePagePrintScript">
-(function() {
-  window.addEventListener("beforeprint", function() {
-    document.querySelectorAll("*").forEach(function(el) {
-      var st = window.getComputedStyle(el);
-      if (st.pageBreakBefore === "always" || st.breakBefore === "page") {
-        el.style.setProperty("page-break-before", "auto", "important");
-        el.style.setProperty("break-before", "auto", "important");
-      }
-      if (st.pageBreakAfter === "always" || st.breakAfter === "page") {
-        el.style.setProperty("page-break-after", "avoid", "important");
-        el.style.setProperty("break-after", "avoid", "important");
-      }
-    });
-  });
-})();
-</script>
-<!-- QMS_SINGLE_PAGE_PRINT_END -->
 
 </body>
 </html>
