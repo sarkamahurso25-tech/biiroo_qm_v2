@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.db
+*.db-*
+*.bak
+*.zip
+*.env
+venv/
+.venv/
+server.log
+static/uploads/tv_media/
+*.mp4

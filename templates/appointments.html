@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="om">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beellama Hojjetaa (Staff Appointments)</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 16px; background: #0f172a; color: #f8fafc; }
+    .wrap { max-width: 1000px; margin: 0 auto; }
+    h1 { margin: 0 0 14px; font-size: 22px; }
+    .card { background: #1e293b; padding: 14px; border-radius: 10px; margin-bottom: 16px; border: 1px solid #334155; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+    label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 4px; }
+    input, select, button { width: 100%; padding: 9px; border-radius: 7px; border: 1px solid #475569; box-sizing: border-box; font-size: 14px; }
+    input, select { background: #0f172a; color: #f8fafc; }
+    button { background: #2563eb; color: #fff; font-weight: 700; cursor: pointer; border: none; }
+    button:hover { background: #1d4ed8; }
+    .btn-sm { padding: 5px 8px; font-size: 12px; width: auto; margin-right: 4px; }
+    .btn-done { background: #16a34a; }
+    .btn-cancel { background: #dc2626; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+    th, td { padding: 8px; border-bottom: 1px solid #334155; text-align: left; }
+    .msg { margin-top: 8px; font-size: 13px; color: #4ade80; }
+  </style>
+
+<style id="qmsHideBottomOverflow">
+  html, body {
+    overflow: hidden !important;
+    max-width: 100vw !important;
+    max-height: 100vh !important;
+  }
+  .ticker, .marquee, .bottom-bar, .footer-bar, .toast, .snackbar, [class*="ticker"], [class*="marquee"] {
+    max-height: 44px !important;
+    overflow: hidden !important;
+  }
+</style>
+
+</head>
+<body>
+  <div class="wrap">
+    <h1>Beellama Hojjetaa Qabachuu (Staff Appointment)</h1>
+    <div class="card">
+      <form id="apptForm">
+        <div class="grid">
+          <div>
+            <label>Maqaa Hojjetaa *</label>
+            <input type="text" id="staff_name" required placeholder="Fkn: Obsaa / Hojjetaa 1" />
+          </div>
+          <div>
+            <label>Lakkoofsa Counter</label>
+            <input type="text" id="counter_no" placeholder="Fkn: 1" />
+          </div>
+          <div>
+            <label>Maqaa Abbaa Dhimmaa *</label>
+            <input type="text" id="client_name" required placeholder="Maqaa guutuu" />
+          </div>
+          <div>
+            <label>Bilbila Abbaa Dhimmaa</label>
+            <input type="text" id="client_phone" placeholder="09..." />
+          </div>
+          <div>
+            <label>Guyyaa Beellamaa *</label>
+            <input type="date" id="appt_date" required />
+          </div>
+          <div>
+            <label>Sa'aatii Beellamaa *</label>
+            <input type="time" id="appt_time" required />
+          </div>
+          <div>
+            <label>Dhimma / Sababa</label>
+            <input type="text" id="purpose" placeholder="Fkn: Raga / Galmee" />
+          </div>
+          <div>
+            <label>Yaadannoo</label>
+            <input type="text" id="notes" placeholder="Dabalata" />
+          </div>
+        </div>
+        <div style="margin-top:12px; max-width:240px;">
+          <button type="submit">Beellama Galmeessi</button>
+        </div>
+        <div id="formMsg" class="msg"></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="grid" style="margin-bottom:10px;">
+        <div>
+          <label>Hojjetaa Dhaan Calali</label>
+          <input type="text" id="filterStaff" placeholder="Maqaa hojjetaa..." />
+        </div>
+        <div>
+          <label>Guyyaa Dhaan Calali</label>
+          <input type="date" id="filterDate" />
+        </div>
+        <div style="display:flex; align-items:flex-end;">
+          <button type="button" id="refreshBtn">Haaromsi (Refresh)</button>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Guyyaa & Sa'aatii</th>
+            <th>Hojjetaa (Counter)</th>
+            <th>Abbaa Dhimmaa</th>
+            <th>Dhimma</th>
+            <th>Haala (Status)</th>
+            <th>Hojii</th>
+          </tr>
+        </thead>
+        <tbody id="apptBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const todayStr = new Date().toISOString().slice(0, 10);
+    document.getElementById("appt_date").value = todayStr;
+
+    async function loadAppointments() {
+      const staff = encodeURIComponent(document.getElementById("filterStaff").value.trim());
+      const dt = encodeURIComponent(document.getElementById("filterDate").value);
+      const res = await fetch(`/api/appointments?staff=${staff}&date=${dt}`);
+      const data = await res.json();
+      const tbody = document.getElementById("apptBody");
+      tbody.innerHTML = "";
+      (data.appointments || []).forEach(a => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${a.appt_date} ${a.appt_time}</td>
+          <td>${a.staff_name} ${a.counter_no ? "(C-" + a.counter_no + ")" : ""}</td>
+          <td>${a.client_name} ${a.client_phone ? "<br><small>" + a.client_phone + "</small>" : ""}</td>
+          <td>${a.purpose || ""} ${a.notes ? "<br><small>" + a.notes + "</small>" : ""}</td>
+          <td><b>${a.status}</b></td>
+          <td>
+            <button class="btn-sm btn-done" onclick="setStatus(${a.id}, 'completed')">Xumurame</button>
+            <button class="btn-sm btn-cancel" onclick="setStatus(${a.id}, 'cancelled')">Haqi</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function setStatus(id, status) {
+      await fetch(`/api/appointments/${id}/status`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status })
+      });
+      loadAppointments();
+    }
+
+    document.getElementById("apptForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        staff_name: document.getElementById("staff_name").value,
+        counter_no: document.getElementById("counter_no").value,
+        client_name: document.getElementById("client_name").value,
+        client_phone: document.getElementById("client_phone").value,
+        appt_date: document.getElementById("appt_date").value,
+        appt_time: document.getElementById("appt_time").value,
+        purpose: document.getElementById("purpose").value,
+        notes: document.getElementById("notes").value
+      };
+      const res = await fetch("/api/appointments/book", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const out = await res.json();
+      const msg = document.getElementById("formMsg");
+      if (out.ok) {
+        msg.style.color = "#4ade80";
+        msg.textContent = "Beellamni nagaan galmaa'eera (#" + out.id + ")";
+        e.target.reset();
+        document.getElementById("appt_date").value = todayStr;
+        loadAppointments();
+      } else {
+        msg.style.color = "#f87171";
+        msg.textContent = out.error || "Dogoggora uumame";
+      }
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", loadAppointments);
+    document.getElementById("filterStaff").addEventListener("input", loadAppointments);
+    document.getElementById("filterDate").addEventListener("change", loadAppointments);
+
+    loadAppointments();
+  </script>
+
+
+<script id="qmsFullViewThenHide">
+(function() {
+  var p = (window.location && window.location.pathname || "").toLowerCase();
+  if (p.indexOf("/admin") === 0) return;
+
+  var btnIds = ["qmsTopFsBtn", "qmsSystemFullViewBtn", "qmsAdminStyleTvFsBtn"];
+
+  function applyLayoutFullView() {
+    try {
+      document.documentElement.style.setProperty("width", "100vw", "important");
+      document.documentElement.style.setProperty("height", "100vh", "important");
+      document.documentElement.style.setProperty("margin", "0", "important");
+      document.documentElement.style.setProperty("padding", "0", "important");
+      document.documentElement.style.setProperty("overflow", "hidden", "important");
+
+      if (document.body) {
+        document.body.style.setProperty("width", "100vw", "important");
+        document.body.style.setProperty("height", "100vh", "important");
+        document.body.style.setProperty("margin", "0", "important");
+        document.body.style.setProperty("padding", "0", "important");
+        document.body.style.setProperty("overflow", "hidden", "important");
+      }
+
+      window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+      if (document.body) document.body.scrollTop = 0;
+    } catch (e) {}
+  }
+
+  function triggerBrowserFullscreen() {
+    applyLayoutFullView();
+    var targets = [document.documentElement, document.body].filter(Boolean);
+    for (var i = 0; i < targets.length; i++) {
+      var el = targets[i];
+      var req = el.requestFullscreen ||
+                el.webkitRequestFullscreen ||
+                el.mozRequestFullScreen ||
+                el.msRequestFullscreen;
+      if (req) {
+        try {
+          var res = req.call(el);
+          if (res && typeof res.catch === "function") {
+            res.catch(function(){});
+          }
+          break;
+        } catch (e) {}
+      }
+    }
+  }
+
+  function hideBtns() {
+    btnIds.forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) {
+        el.style.setProperty("display", "none", "important");
+        el.style.setProperty("visibility", "hidden", "important");
+        el.style.setProperty("pointer-events", "none", "important");
+      }
+    });
+  }
+
+  function showBtns() {
+    if (document.fullscreenElement || document.webkitFullscreenElement) return;
+    btnIds.forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) {
+        el.style.removeProperty("display");
+        el.style.removeProperty("visibility");
+        el.style.removeProperty("pointer-events");
+      }
+    });
+  }
+
+  function wireButtons() {
+    btnIds.forEach(function(id) {
+      var btn = document.getElementById(id);
+      if (!btn || btn.dataset.qmsWired === "1") return;
+      btn.dataset.qmsWired = "1";
+      btn.addEventListener("click", function(ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        triggerBrowserFullscreen();
+        setTimeout(hideBtns, 200);
+      });
+    });
+  }
+
+  ["fullscreenchange", "webkitfullscreenchange", "mozfullscreenchange"].forEach(function(ev) {
+    document.addEventListener(ev, function() {
+      if (document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement) {
+        applyLayoutFullView();
+        hideBtns();
+      } else {
+        showBtns();
+      }
+    });
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function() {
+      applyLayoutFullView();
+      wireButtons();
+    });
+  } else {
+    applyLayoutFullView();
+    wireButtons();
+  }
+
+  setTimeout(wireButtons, 400);
+})();
+</script>
+
+</body>
+</html>

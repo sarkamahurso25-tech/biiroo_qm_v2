@@ -1,0 +1,20 @@
+{
+  "name": "Biiroo QMS",
+  "short_name": "QMS App",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#07111f",
+  "theme_color": "#16a34a",
+  "icons": [
+    {
+      "src": "/static/uploads/8f88403c7f304b41962f67a706defde0.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "/static/uploads/952bddfde73446eaafefd888b8f69594.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
