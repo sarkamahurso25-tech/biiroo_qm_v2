@@ -1332,5 +1332,78 @@
 </script>
 
 
+
+<!-- QMS_DISPLAY_TICKER_SYNC_START -->
+<script id="qmsDisplayTickerSyncScript">
+(function() {
+  var LOCAL_KEY = "qms_live_ticker_config";
+
+  function applyTicker(cfg) {
+    if (!cfg) return;
+    var text = (cfg.text || "").trim();
+    var enabled = (cfg.enabled !== false);
+    var speed = parseInt(cfg.speed || 30, 10) || 30;
+
+    var selectors = [
+      "marquee",
+      "#tickerText",
+      "#liveTicker",
+      "#bottomTicker",
+      "#marqueeText",
+      ".ticker-text",
+      ".marquee-text",
+      "[data-ticker]"
+    ];
+    var targets = [];
+    selectors.forEach(function(sel) {
+      document.querySelectorAll(sel).forEach(function(el) {
+        if (targets.indexOf(el) === -1) targets.push(el);
+      });
+    });
+
+    targets.forEach(function(el) {
+      var wrapper = el.closest(".ticker, .ticker-bar, .marquee, .marquee-bar, footer, [class*='ticker' i], [id*='ticker' i]") || el;
+      if (!enabled) {
+        wrapper.style.display = "none";
+        return;
+      }
+      wrapper.style.display = "";
+      if (text) {
+        el.textContent = text;
+      }
+      if (el.tagName === "MARQUEE") {
+        el.setAttribute("scrollamount", Math.max(2, Math.round(180 / speed)));
+      } else if (el.style && el.style.animationDuration) {
+        el.style.animationDuration = speed + "s";
+      }
+    });
+  }
+
+  function pollTicker() {
+    fetch("/api/ticker-text")
+      .then(function(r) { return r.json(); })
+      .then(function(res) {
+        if (res && res.ok) {
+          try { localStorage.setItem(LOCAL_KEY, JSON.stringify(res)); } catch (e) {}
+          applyTicker(res);
+        }
+      })
+      .catch(function() {
+        try { applyTicker(JSON.parse(localStorage.getItem(LOCAL_KEY) || "null")); } catch (e) {}
+      });
+  }
+
+  window.addEventListener("storage", function(ev) {
+    if (ev.key === LOCAL_KEY && ev.newValue) {
+      try { applyTicker(JSON.parse(ev.newValue)); } catch (e) {}
+    }
+  });
+
+  pollTicker();
+  setInterval(pollTicker, 3000);
+})();
+</script>
+<!-- QMS_DISPLAY_TICKER_SYNC_END -->
+
 </body>
 </html>

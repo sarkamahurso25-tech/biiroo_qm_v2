@@ -4493,4 +4493,84 @@
 </script>
 <!-- QMS_ADMIN_FINAL_FIX_V5_END -->
 
+
+<!-- QMS_ADMIN_TICKER_EDITOR_START -->
+<div id="qmsLiveTickerAdminCard" class="card" style="margin:14px 0;padding:16px;border-radius:14px;">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+    <strong style="font-size:15px;">Live Text Jala TV Irra Deemu (Ticker / Marquee Edit)</strong>
+    <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;cursor:pointer;">
+      <input type="checkbox" id="qmsTickerEnabledChk" checked /> Mul'isi (Active)
+    </label>
+  </div>
+  <textarea id="qmsLiveTickerInput" rows="3" placeholder="Barreeffama jala TV irra deemu asitti barreessi yookaan gulaali..." style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;font-size:14px;resize:vertical;"></textarea>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;">
+    <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;">
+      Saffisa (Speed sec):
+      <input type="number" id="qmsTickerSpeedInput" min="5" max="120" value="30" style="width:72px;padding:6px 8px;border-radius:6px;" />
+    </label>
+    <button type="button" id="qmsSaveTickerBtn" class="btn-save" style="padding:8px 16px;border-radius:8px;border:none;font-weight:700;cursor:pointer;">Ol Kaayi & Live Jijjiiri</button>
+    <span id="qmsTickerStatusMsg" style="font-size:13px;font-weight:700;"></span>
+  </div>
+</div>
+
+<script id="qmsAdminTickerEditorScript">
+(function() {
+  var LOCAL_KEY = "qms_live_ticker_config";
+  var txtEl = document.getElementById("qmsLiveTickerInput");
+  var spdEl = document.getElementById("qmsTickerSpeedInput");
+  var chkEl = document.getElementById("qmsTickerEnabledChk");
+  var btnEl = document.getElementById("qmsSaveTickerBtn");
+  var msgEl = document.getElementById("qmsTickerStatusMsg");
+
+  function fillForm(data) {
+    if (!data) return;
+    if (txtEl && typeof data.text === "string" && data.text.trim()) txtEl.value = data.text;
+    if (spdEl && data.speed) spdEl.value = data.speed;
+    if (chkEl && typeof data.enabled === "boolean") chkEl.checked = data.enabled;
+  }
+
+  try {
+    fillForm(JSON.parse(localStorage.getItem(LOCAL_KEY) || "null"));
+  } catch (e) {}
+
+  fetch("/api/ticker-text")
+    .then(function(r) { return r.json(); })
+    .then(function(res) {
+      if (res && res.ok) {
+        fillForm(res);
+        try { localStorage.setItem(LOCAL_KEY, JSON.stringify(res)); } catch (e) {}
+      }
+    }).catch(function() {});
+
+  if (btnEl) {
+    btnEl.addEventListener("click", function() {
+      var payload = {
+        text: txtEl ? txtEl.value.trim() : "",
+        speed: spdEl ? parseInt(spdEl.value || "30", 10) : 30,
+        enabled: chkEl ? !!chkEl.checked : true
+      };
+      try { localStorage.setItem(LOCAL_KEY, JSON.stringify(payload)); } catch (e) {}
+      if (msgEl) { msgEl.style.color = "#eab308"; msgEl.textContent = "Ol kaa'amaa jira..."; }
+
+      fetch("/api/ticker-text", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(res) {
+        if (res && res.ok) {
+          try { localStorage.setItem(LOCAL_KEY, JSON.stringify(res)); } catch (e) {}
+          if (msgEl) { msgEl.style.color = "#16a34a"; msgEl.textContent = "Live jijjiirameera!"; }
+        }
+      })
+      .catch(function() {
+        if (msgEl) { msgEl.style.color = "#16a34a"; msgEl.textContent = "Ol kaa'ameera (Local)!"; }
+      });
+    });
+  }
+})();
+</script>
+<!-- QMS_ADMIN_TICKER_EDITOR_END -->
+
 </body>

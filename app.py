@@ -2491,6 +2491,51 @@ def qms_video_playlist_api():
     return jsonify({"ok": True, "videos": found, "count": len(found)})
 # --- QMS_VIDEO_PLAYLIST_API_END ---
 
+
+# --- QMS_LIVE_TICKER_API_START ---
+import json as _qms_json
+
+_QMS_TICKER_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ticker_config.json")
+
+def _load_ticker_text():
+    try:
+        if os.path.exists(_QMS_TICKER_FILE):
+            with open(_QMS_TICKER_FILE, "r", encoding="utf-8") as _tf:
+                data = _qms_json.load(_tf)
+                if isinstance(data, dict):
+                    return data
+    except Exception:
+        pass
+    return {"text": "", "speed": 30, "enabled": True}
+
+@app.route("/api/ticker-text", methods=["GET", "POST"])
+def qms_ticker_text_api():
+    from flask import request, jsonify
+    if request.method == "POST":
+        payload = request.get_json(silent=True) or {}
+        current = _load_ticker_text()
+        if "text" in payload:
+            current["text"] = str(payload.get("text") or "").strip()
+        if "speed" in payload:
+            try:
+                current["speed"] = max(5, min(120, int(payload.get("speed") or 30)))
+            except Exception:
+                current["speed"] = 30
+        if "enabled" in payload:
+            current["enabled"] = bool(payload.get("enabled"))
+        with open(_QMS_TICKER_FILE, "w", encoding="utf-8") as _tf:
+            _qms_json.dump(current, _tf, ensure_ascii=False, indent=2)
+        try:
+            if "socketio" in globals():
+                socketio.emit("ticker_updated", current)
+                socketio.emit("screen_sync", {"ticker": current})
+        except Exception:
+            pass
+        return jsonify({"ok": True, **current})
+    return jsonify({"ok": True, **_load_ticker_text()})
+# --- QMS_LIVE_TICKER_API_END ---
+
+
 if __name__ == "__main__":
     init_db()
     app.run(host="0.0.0.0", port=5000, debug=True)
