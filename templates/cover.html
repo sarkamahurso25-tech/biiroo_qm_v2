@@ -2637,6 +2637,7 @@
 <!-- QMS_MULTI_VIDEO_NEXT_PREV_FIX_END -->
 
 
+
 <!-- QMS_DISPLAY_TICKER_SYNC_START -->
 <script id="qmsDisplayTickerSyncScript">
 (function() {
@@ -2666,13 +2667,14 @@
     });
 
     targets.forEach(function(el) {
-      var wrapper = el.closest(".ticker, .ticker-bar, .marquee, .marquee-bar, footer, [class*='ticker' i], [id*='ticker' i]") || el;
+      var wrapper = el.closest(".ticker, .ticker-bar, .marquee, .marquee-bar, [class*='ticker' i], [id*='ticker' i]") || el;
       if (!enabled) {
         wrapper.style.display = "none";
         return;
       }
       wrapper.style.display = "";
       if (text) {
+        el.innerHTML = "";
         el.textContent = text;
       }
       if (el.tagName === "MARQUEE") {
@@ -2704,7 +2706,7 @@
   });
 
   pollTicker();
-  setInterval(pollTicker, 3000);
+  setInterval(pollTicker, 2500);
 })();
 </script>
 <!-- QMS_DISPLAY_TICKER_SYNC_END -->

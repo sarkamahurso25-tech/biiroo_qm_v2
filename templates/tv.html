@@ -1755,110 +1755,40 @@
 <!-- QMS_MULTI_VIDEO_NEXT_PREV_FIX_END -->
 
 
-<!-- QMS_DISPLAY_TICKER_SYNC_START -->
-<script id="qmsDisplayTickerSyncScript">
-(function() {
-  var LOCAL_KEY = "qms_live_ticker_config";
-
-  function applyTicker(cfg) {
-    if (!cfg) return;
-    var text = (cfg.text || "").trim();
-    var enabled = (cfg.enabled !== false);
-    var speed = parseInt(cfg.speed || 30, 10) || 30;
-
-    var selectors = [
-      "marquee",
-      "#tickerText",
-      "#liveTicker",
-      "#bottomTicker",
-      "#marqueeText",
-      ".ticker-text",
-      ".marquee-text",
-      "[data-ticker]"
-    ];
-    var targets = [];
-    selectors.forEach(function(sel) {
-      document.querySelectorAll(sel).forEach(function(el) {
-        if (targets.indexOf(el) === -1) targets.push(el);
-      });
-    });
-
-    targets.forEach(function(el) {
-      var wrapper = el.closest(".ticker, .ticker-bar, .marquee, .marquee-bar, footer, [class*='ticker' i], [id*='ticker' i]") || el;
-      if (!enabled) {
-        wrapper.style.display = "none";
-        return;
-      }
-      wrapper.style.display = "";
-      if (text) {
-        el.textContent = text;
-      }
-      if (el.tagName === "MARQUEE") {
-        el.setAttribute("scrollamount", Math.max(2, Math.round(180 / speed)));
-      } else if (el.style && el.style.animationDuration) {
-        el.style.animationDuration = speed + "s";
-      }
-    });
-  }
-
-  function pollTicker() {
-    fetch("/api/ticker-text")
-      .then(function(r) { return r.json(); })
-      .then(function(res) {
-        if (res && res.ok) {
-          try { localStorage.setItem(LOCAL_KEY, JSON.stringify(res)); } catch (e) {}
-          applyTicker(res);
-        }
-      })
-      .catch(function() {
-        try { applyTicker(JSON.parse(localStorage.getItem(LOCAL_KEY) || "null")); } catch (e) {}
-      });
-  }
-
-  window.addEventListener("storage", function(ev) {
-    if (ev.key === LOCAL_KEY && ev.newValue) {
-      try { applyTicker(JSON.parse(ev.newValue)); } catch (e) {}
-    }
-  });
-
-  pollTicker();
-  setInterval(pollTicker, 3000);
-})();
-</script>
-<!-- QMS_DISPLAY_TICKER_SYNC_END -->
-
-
 <!-- QMS_TV_EMPLOYEE_CARD_START -->
 <style id="qmsTvEmployeeCardStyle">
+  body.qms-tv-has-emp-card {
+    padding-bottom: 132px !important;
+  }
   #qmsTvEmployeeCard {
     position: fixed;
-    right: 20px;
-    bottom: 68px;
-    z-index: 9999;
+    right: 16px;
+    bottom: 54px;
+    z-index: 9998;
     display: flex;
     align-items: center;
-    gap: 14px;
-    padding: 12px 18px;
-    border-radius: 16px;
-    background: rgba(15, 23, 42, 0.92);
+    gap: 12px;
+    padding: 10px 16px;
+    border-radius: 14px;
+    background: rgba(15, 23, 42, 0.94);
     border: 2px solid #38bdf8;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
     color: #f8fafc;
-    max-width: 440px;
+    max-width: 380px;
     backdrop-filter: blur(8px);
   }
   #qmsTvEmpPhotoWrap {
-    width: 74px;
-    height: 74px;
+    width: 60px;
+    height: 60px;
     border-radius: 50%;
     overflow: hidden;
     flex-shrink: 0;
-    border: 2.5px solid #4ade80;
+    border: 2px solid #4ade80;
     background: #1e293b;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 26px;
+    font-size: 20px;
     font-weight: 800;
     color: #e2e8f0;
   }
@@ -1871,22 +1801,21 @@
   #qmsTvEmpMeta {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 2px;
     min-width: 0;
   }
   #qmsTvEmpCounterBadge {
     display: inline-block;
     align-self: flex-start;
-    padding: 3px 10px;
+    padding: 2px 9px;
     border-radius: 999px;
     background: #16a34a;
     color: #ffffff;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 800;
-    letter-spacing: 0.4px;
   }
   #qmsTvEmpName {
-    font-size: 20px;
+    font-size: 17px;
     font-weight: 800;
     line-height: 1.2;
     color: #ffffff;
@@ -1895,9 +1824,26 @@
     text-overflow: ellipsis;
   }
   #qmsTvEmpTicket {
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 600;
     color: #cbd5e1;
+  }
+  @media (max-width: 640px) {
+    #qmsTvEmployeeCard {
+      left: 12px;
+      right: 12px;
+      bottom: 52px;
+      max-width: none;
+      padding: 8px 12px;
+    }
+    #qmsTvEmpPhotoWrap {
+      width: 50px;
+      height: 50px;
+      font-size: 17px;
+    }
+    #qmsTvEmpName {
+      font-size: 15px;
+    }
   }
   @media print {
     #qmsTvEmployeeCard { display: none !important; }
@@ -1918,6 +1864,8 @@
 
 <script id="qmsTvEmployeeCardScript">
 (function() {
+  if (document.body) document.body.classList.add("qms-tv-has-emp-card");
+
   var photoEl = document.getElementById("qmsTvEmpPhoto");
   var initEl = document.getElementById("qmsTvEmpInitials");
   var badgeEl = document.getElementById("qmsTvEmpCounterBadge");
@@ -1944,7 +1892,7 @@
     var empName = info.employee_name || info.staff_name || info.operator_name || info.name || "Hojjetaa Kaawuntarii";
     var counterNo = info.counter_number || info.counter_no || info.counter || info.window || "1";
     var photoUrl = cleanPhotoUrl(info.employee_photo || info.photo || info.avatar || info.image);
-    var ticketNo = info.ticket_number || info.ticket || info.current_ticket || "";
+    var ticketNo = info.ticket_number || info.ticket || info.current_ticket || info.now_serving || "";
 
     if (nameEl) nameEl.textContent = empName;
     if (badgeEl) badgeEl.textContent = "COUNTER #" + counterNo;
@@ -1977,9 +1925,14 @@
     if (data.active_call && typeof data.active_call === "object") return data.active_call;
     if (data.current_call && typeof data.current_call === "object") return data.current_call;
     if (data.latest_call && typeof data.latest_call === "object") return data.latest_call;
+    if (data.now_serving && typeof data.now_serving === "object") return data.now_serving;
     if (Array.isArray(data.calls) && data.calls.length > 0) return data.calls[0];
+    if (Array.isArray(data.tickets) && data.tickets.length > 0) {
+      var called = data.tickets.find(function(t) { return String(t.status || "").toLowerCase() === "called" || String(t.status || "").toLowerCase() === "serving"; });
+      if (called) return called;
+    }
     if (Array.isArray(data.counters) && data.counters.length > 0) {
-      var active = data.counters.find(function(c) { return c.current_ticket || c.ticket_number || c.active || c.calling; });
+      var active = data.counters.find(function(c) { return c.current_ticket || c.ticket_number || c.active || c.calling || c.employee_name; });
       return active || data.counters[0];
     }
     if (data.employee_name || data.counter_number || data.counter) return data;
@@ -2001,6 +1954,430 @@
 })();
 </script>
 <!-- QMS_TV_EMPLOYEE_CARD_END -->
+
+
+<!-- QMS_DISPLAY_TICKER_SYNC_START -->
+<script id="qmsDisplayTickerSyncScript">
+(function() {
+  var LOCAL_KEY = "qms_live_ticker_config";
+
+  function applyTicker(cfg) {
+    if (!cfg) return;
+    var text = (cfg.text || "").trim();
+    var enabled = (cfg.enabled !== false);
+    var speed = parseInt(cfg.speed || 30, 10) || 30;
+
+    var selectors = [
+      "marquee",
+      "#tickerText",
+      "#liveTicker",
+      "#bottomTicker",
+      "#marqueeText",
+      ".ticker-text",
+      ".marquee-text",
+      "[data-ticker]"
+    ];
+    var targets = [];
+    selectors.forEach(function(sel) {
+      document.querySelectorAll(sel).forEach(function(el) {
+        if (targets.indexOf(el) === -1) targets.push(el);
+      });
+    });
+
+    targets.forEach(function(el) {
+      var wrapper = el.closest(".ticker, .ticker-bar, .marquee, .marquee-bar, [class*='ticker' i], [id*='ticker' i]") || el;
+      if (!enabled) {
+        wrapper.style.display = "none";
+        return;
+      }
+      wrapper.style.display = "";
+      if (text) {
+        el.innerHTML = "";
+        el.textContent = text;
+      }
+      if (el.tagName === "MARQUEE") {
+        el.setAttribute("scrollamount", Math.max(2, Math.round(180 / speed)));
+      } else if (el.style && el.style.animationDuration) {
+        el.style.animationDuration = speed + "s";
+      }
+    });
+  }
+
+  function pollTicker() {
+    fetch("/api/ticker-text")
+      .then(function(r) { return r.json(); })
+      .then(function(res) {
+        if (res && res.ok) {
+          try { localStorage.setItem(LOCAL_KEY, JSON.stringify(res)); } catch (e) {}
+          applyTicker(res);
+        }
+      })
+      .catch(function() {
+        try { applyTicker(JSON.parse(localStorage.getItem(LOCAL_KEY) || "null")); } catch (e) {}
+      });
+  }
+
+  window.addEventListener("storage", function(ev) {
+    if (ev.key === LOCAL_KEY && ev.newValue) {
+      try { applyTicker(JSON.parse(ev.newValue)); } catch (e) {}
+    }
+  });
+
+  pollTicker();
+  setInterval(pollTicker, 2500);
+})();
+</script>
+<!-- QMS_DISPLAY_TICKER_SYNC_END -->
+
+
+<!-- QMS_TV_PRINTED_TICKETS_SYNC_START -->
+<style id="qmsTvPrintedTicketsStyle">
+  #qmsTvRecentPrintedBar {
+    margin: 12px 16px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.88);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #f8fafc;
+  }
+  #qmsTvRecentPrintedTitle {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    color: #38bdf8;
+    margin-bottom: 8px;
+  }
+  #qmsTvRecentPrintedChips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .qms-tv-ticket-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    background: #1e293b;
+    border: 1px solid #475569;
+    font-size: 14px;
+    font-weight: 800;
+    color: #ffffff;
+  }
+  .qms-tv-ticket-chip span.qms-st {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #0284c7;
+    color: #ffffff;
+    text-transform: uppercase;
+  }
+  @media print {
+    #qmsTvRecentPrintedBar { display: none !important; }
+  }
+</style>
+
+<div id="qmsTvRecentPrintedBar" aria-live="polite">
+  <div id="qmsTvRecentPrintedTitle">TIKKEETTII HAARAA / WAITING (TV SYNC)</div>
+  <div id="qmsTvRecentPrintedChips">
+    <span style="font-size:13px;color:#94a3b8;">Eegamaa jira...</span>
+  </div>
+</div>
+
+<script id="qmsTvPrintedTicketsScript">
+(function() {
+  var chipsEl = document.getElementById("qmsTvRecentPrintedChips");
+
+  function normalizeTickets(data) {
+    var list = [];
+    if (!data || typeof data !== "object") return list;
+
+    var candidates = [
+      data.waiting_tickets,
+      data.tickets,
+      data.queue,
+      data.recent_tickets,
+      data.other_tickets
+    ];
+    candidates.forEach(function(arr) {
+      if (Array.isArray(arr)) {
+        arr.forEach(function(item) {
+          if (item && (item.ticket_number || item.ticket || item.number || item.code)) {
+            list.push(item);
+          }
+        });
+      }
+    });
+
+    // Deduplicate by ticket code
+    var seen = {};
+    var unique = [];
+    list.forEach(function(t) {
+      var code = String(t.ticket_number || t.ticket || t.number || t.code).trim();
+      if (!code || seen[code]) return;
+      seen[code] = true;
+      unique.push({
+        code: code,
+        status: String(t.status || t.state || "waiting").trim(),
+        service: String(t.service_name || t.service || "").trim()
+      });
+    });
+    return unique.slice(0, 12);
+  }
+
+  function renderChips(items) {
+    if (!chipsEl) return;
+    if (!items || !items.length) {
+      chipsEl.innerHTML = '<span style="font-size:13px;color:#94a3b8;">Tikkeettiin waiting haaraan hin jiru</span>';
+      return;
+    }
+    chipsEl.innerHTML = items.map(function(it) {
+      return (
+        '<div class="qms-tv-ticket-chip">' +
+          '<span>' + it.code + '</span>' +
+          '<span class="qms-st">' + it.status + '</span>' +
+        '</div>'
+      );
+    }).join("");
+  }
+
+  function refreshTvTickets() {
+    fetch("/api/screen-sync")
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        var tickets = normalizeTickets(data);
+        renderChips(tickets);
+      })
+      .catch(function() {});
+  }
+
+  refreshTvTickets();
+  setInterval(refreshTvTickets, 2000);
+})();
+</script>
+<!-- QMS_TV_PRINTED_TICKETS_SYNC_END -->
+
+
+<!-- QMS_TV_LIVE_TICKER_GUARANTEE_START -->
+<style id="qmsTvLiveTickerGuaranteeStyle">
+  #qmsTvBottomTickerWrap {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 44px;
+    z-index: 2147483000;
+    display: flex;
+    align-items: center;
+    background: linear-gradient(90deg, #020617 0%, #0f172a 100%);
+    border-top: 2px solid #22c55e;
+    color: #f8fafc;
+    overflow: hidden;
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.45);
+  }
+  #qmsTvBottomTickerBadge {
+    flex-shrink: 0;
+    height: 100%;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    background: #16a34a;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+  }
+  #qmsTvBottomTickerTrack {
+    flex: 1;
+    overflow: hidden;
+    white-space: nowrap;
+    position: relative;
+  }
+  #qmsTvBottomTickerSpan {
+    display: inline-block;
+    padding-left: 100%;
+    font-size: 18px;
+    font-weight: 700;
+    color: #f8fafc;
+    animation: qmsTickerScroll 28s linear infinite;
+  }
+  @keyframes qmsTickerScroll {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-100%); }
+  }
+  @media print {
+    #qmsTvBottomTickerWrap { display: none !important; }
+  }
+</style>
+
+<div id="qmsTvBottomTickerWrap" aria-live="polite">
+  <div id="qmsTvBottomTickerBadge">LIVE</div>
+  <div id="qmsTvBottomTickerTrack">
+    <span id="qmsTvBottomTickerSpan">Baga Nagaan Dhuftan!</span>
+  </div>
+</div>
+
+<script id="qmsTvLiveTickerGuaranteeScript">
+(function() {
+  var wrap = document.getElementById("qmsTvBottomTickerWrap");
+  var span = document.getElementById("qmsTvBottomTickerSpan");
+  var lastText = null;
+  var lastSpeed = null;
+
+  function hideDuplicateLegacyTickers() {
+    document.querySelectorAll("marquee, .ticker, .ticker-bar, .marquee, .marquee-bar, [class*='ticker' i], [id*='ticker' i]").forEach(function(el) {
+      if (!el || el.id === "qmsTvBottomTickerWrap" || (el.closest && el.closest("#qmsTvBottomTickerWrap"))) return;
+      el.style.display = "none";
+    });
+  }
+
+  function renderTicker(cfg) {
+    if (!cfg || !wrap || !span) return;
+    hideDuplicateLegacyTickers();
+
+    var enabled = (cfg.enabled !== false);
+    if (!enabled) {
+      wrap.style.display = "none";
+      return;
+    }
+    wrap.style.display = "flex";
+
+    var txt = String(cfg.text || "").trim();
+    if (txt && txt !== lastText) {
+      span.textContent = txt;
+      lastText = txt;
+    }
+
+    var spd = parseInt(cfg.speed || 28, 10) || 28;
+    if (spd !== lastSpeed) {
+      span.style.animationDuration = spd + "s";
+      lastSpeed = spd;
+    }
+  }
+
+  function fetchTickerLive() {
+    fetch("/api/ticker-text?t=" + Date.now(), { cache: "no-store" })
+      .then(function(r) { return r.json(); })
+      .then(function(res) {
+        if (res && res.ok) {
+          renderTicker(res);
+        }
+      })
+      .catch(function() {});
+  }
+
+  fetchTickerLive();
+  setInterval(fetchTickerLive, 2000);
+})();
+</script>
+<!-- QMS_TV_LIVE_TICKER_GUARANTEE_END -->
+
+
+<!-- QMS_TV_UI_POLISH_V6_START -->
+<style id="qmsTvUiPolishV6Style">
+  /* 1. Prevent header buttons/badges from overlapping */
+  header, .topbar, .top-bar, .tv-header, [class*="header" i] {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+  }
+  header button, .topbar button, .tv-header button,
+  header a, .topbar a, .tv-header a {
+    position: static !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* 2. Keep employee card cleanly above LIVE ticker and compact */
+  #qmsTvEmployeeCard {
+    bottom: 50px !important;
+    right: 12px !important;
+    z-index: 9990 !important;
+    padding: 8px 14px !important;
+    max-width: 340px !important;
+  }
+
+  /* 3. Fix LIVE ticker so text starts cleanly beside LIVE badge and never hides under it */
+  #qmsTvBottomTickerWrap {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    height: 40px !important;
+    z-index: 2147483000 !important;
+    display: flex !important;
+    align-items: stretch !important;
+    background: #020617 !important;
+    border-top: 2px solid #22c55e !important;
+    overflow: hidden !important;
+  }
+  #qmsTvBottomTickerBadge {
+    position: relative !important;
+    z-index: 5 !important;
+    flex-shrink: 0 !important;
+    padding: 0 12px !important;
+    display: flex !important;
+    align-items: center !important;
+    background: #16a34a !important;
+    color: #ffffff !important;
+    font-size: 12px !important;
+    font-weight: 900 !important;
+    box-shadow: 4px 0 10px rgba(0, 0, 0, 0.5) !important;
+  }
+  #qmsTvBottomTickerTrack {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+  }
+  #qmsTvBottomTickerSpan {
+    display: inline-block !important;
+    white-space: nowrap !important;
+    padding-left: 0 !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    color: #f8fafc !important;
+    will-change: transform !important;
+    animation: qmsTickerSmoothScroll 26s linear infinite !important;
+  }
+  @keyframes qmsTickerSmoothScroll {
+    0%   { transform: translateX(60%); }
+    100% { transform: translateX(-100%); }
+  }
+  @media print {
+    #qmsTvBottomTickerWrap, #qmsTvEmployeeCard { display: none !important; }
+  }
+</style>
+
+<script id="qmsTvUiPolishV6Script">
+(function() {
+  function cleanTvLayout() {
+    // Ensure header controls never overlap each other
+    var bars = document.querySelectorAll("header, .topbar, .top-bar, .tv-header, .status-bar");
+    bars.forEach(function(bar) {
+      var items = Array.prototype.slice.call(bar.children || []);
+      for (var i = 0; i < items.length; i++) {
+        for (var j = i + 1; j < items.length; j++) {
+          var a = items[i].getBoundingClientRect();
+          var b = items[j].getBoundingClientRect();
+          if (a.width > 0 && b.width > 0 && !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom)) {
+            items[j].style.setProperty("margin-left", "10px", "important");
+            items[j].style.setProperty("position", "relative", "important");
+            items[j].style.setProperty("z-index", "2", "important");
+          }
+        }
+      }
+    });
+  }
+  cleanTvLayout();
+  setInterval(cleanTvLayout, 1500);
+})();
+</script>
+<!-- QMS_TV_UI_POLISH_V6_END -->
 
 </body>
 </html>
