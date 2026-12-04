@@ -1827,5 +1827,180 @@
 </script>
 <!-- QMS_DISPLAY_TICKER_SYNC_END -->
 
+
+<!-- QMS_TV_EMPLOYEE_CARD_START -->
+<style id="qmsTvEmployeeCardStyle">
+  #qmsTvEmployeeCard {
+    position: fixed;
+    right: 20px;
+    bottom: 68px;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 18px;
+    border-radius: 16px;
+    background: rgba(15, 23, 42, 0.92);
+    border: 2px solid #38bdf8;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    color: #f8fafc;
+    max-width: 440px;
+    backdrop-filter: blur(8px);
+  }
+  #qmsTvEmpPhotoWrap {
+    width: 74px;
+    height: 74px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 2.5px solid #4ade80;
+    background: #1e293b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    font-weight: 800;
+    color: #e2e8f0;
+  }
+  #qmsTvEmpPhoto {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+  }
+  #qmsTvEmpMeta {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+  #qmsTvEmpCounterBadge {
+    display: inline-block;
+    align-self: flex-start;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #16a34a;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+  }
+  #qmsTvEmpName {
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #qmsTvEmpTicket {
+    font-size: 13px;
+    font-weight: 600;
+    color: #cbd5e1;
+  }
+  @media print {
+    #qmsTvEmployeeCard { display: none !important; }
+  }
+</style>
+
+<div id="qmsTvEmployeeCard" aria-live="polite">
+  <div id="qmsTvEmpPhotoWrap">
+    <img id="qmsTvEmpPhoto" alt="Suuraa Hojjetaa" />
+    <span id="qmsTvEmpInitials">QM</span>
+  </div>
+  <div id="qmsTvEmpMeta">
+    <span id="qmsTvEmpCounterBadge">COUNTER #1</span>
+    <div id="qmsTvEmpName">Hojjetaa Kaawuntarii</div>
+    <div id="qmsTvEmpTicket">Tikkeettii: ---</div>
+  </div>
+</div>
+
+<script id="qmsTvEmployeeCardScript">
+(function() {
+  var photoEl = document.getElementById("qmsTvEmpPhoto");
+  var initEl = document.getElementById("qmsTvEmpInitials");
+  var badgeEl = document.getElementById("qmsTvEmpCounterBadge");
+  var nameEl = document.getElementById("qmsTvEmpName");
+  var ticketEl = document.getElementById("qmsTvEmpTicket");
+
+  function cleanPhotoUrl(src) {
+    if (!src) return "";
+    src = String(src).trim();
+    if (!src || src === "None" || src === "null" || src === "undefined") return "";
+    if (src.startsWith("http://") || src.startsWith("https://") || src.startsWith("/")) return src;
+    if (src.startsWith("static/")) return "/" + src;
+    return "/uploads/" + encodeURIComponent(src);
+  }
+
+  function makeInitials(name) {
+    var parts = String(name || "QM").trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return "QM";
+    return parts.slice(0, 2).map(function(p) { return p[0].toUpperCase(); }).join("");
+  }
+
+  function renderEmp(info) {
+    if (!info) return;
+    var empName = info.employee_name || info.staff_name || info.operator_name || info.name || "Hojjetaa Kaawuntarii";
+    var counterNo = info.counter_number || info.counter_no || info.counter || info.window || "1";
+    var photoUrl = cleanPhotoUrl(info.employee_photo || info.photo || info.avatar || info.image);
+    var ticketNo = info.ticket_number || info.ticket || info.current_ticket || "";
+
+    if (nameEl) nameEl.textContent = empName;
+    if (badgeEl) badgeEl.textContent = "COUNTER #" + counterNo;
+    if (ticketEl) {
+      ticketEl.textContent = ticketNo ? ("Tikkeettii: " + ticketNo) : ("Kaawuntarii #" + counterNo);
+    }
+
+    if (photoEl && initEl) {
+      if (photoUrl) {
+        photoEl.onload = function() {
+          photoEl.style.display = "block";
+          initEl.style.display = "none";
+        };
+        photoEl.onerror = function() {
+          photoEl.style.display = "none";
+          initEl.style.display = "block";
+          initEl.textContent = makeInitials(empName);
+        };
+        if (photoEl.src !== photoUrl) photoEl.src = photoUrl;
+      } else {
+        photoEl.style.display = "none";
+        initEl.style.display = "block";
+        initEl.textContent = makeInitials(empName);
+      }
+    }
+  }
+
+  function extractFromPayload(data) {
+    if (!data || typeof data !== "object") return null;
+    if (data.active_call && typeof data.active_call === "object") return data.active_call;
+    if (data.current_call && typeof data.current_call === "object") return data.current_call;
+    if (data.latest_call && typeof data.latest_call === "object") return data.latest_call;
+    if (Array.isArray(data.calls) && data.calls.length > 0) return data.calls[0];
+    if (Array.isArray(data.counters) && data.counters.length > 0) {
+      var active = data.counters.find(function(c) { return c.current_ticket || c.ticket_number || c.active || c.calling; });
+      return active || data.counters[0];
+    }
+    if (data.employee_name || data.counter_number || data.counter) return data;
+    return null;
+  }
+
+  function pollScreenSync() {
+    fetch("/api/screen-sync")
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        var found = extractFromPayload(data);
+        if (found) renderEmp(found);
+      })
+      .catch(function() {});
+  }
+
+  pollScreenSync();
+  setInterval(pollScreenSync, 2000);
+})();
+</script>
+<!-- QMS_TV_EMPLOYEE_CARD_END -->
+
 </body>
 </html>
