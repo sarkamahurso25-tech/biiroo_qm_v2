@@ -1041,24 +1041,69 @@
       if (numInput === null || !numInput.trim()) return;
       const employeeName = prompt("Maqaa Hojjettootaa haaromsi:", current.employee_name || "");
       if (employeeName === null || !employeeName.trim()) return;
+      const phoneInput = prompt("Bilbila haaromsi (duwwaa dhiisuu ni dandeessa):", current.phone || "");
+      if (phoneInput === null) return;
 
-      const payload = {
-        id: Number(id),
-        counter_number: Number(numInput.trim()) || current.counter_number,
-        employee_name: employeeName.trim(),
-        directorate_id: current.directorate_id ?? null,
-        service_id: current.service_id ?? null
-      };
+      const counterNumber = Number(numInput.trim()) || current.counter_number;
+      const cleanName = employeeName.trim();
+      const cleanPhone = phoneInput.trim();
+      const dirId = current.directorate_id ?? "";
+      const srvId = current.service_id ?? "";
 
-      let res = await fetch(`/api/counters/${id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
+      const chosenFile = await new Promise((resolve) => {
+        const picker = document.createElement("input");
+        picker.type = "file";
+        picker.accept = "image/*";
+        picker.style.position = "fixed";
+        picker.style.left = "-9999px";
+        document.body.appendChild(picker);
+
+        let settled = false;
+        const finish = (fileObj) => {
+          if (settled) return;
+          settled = true;
+          window.removeEventListener("focus", onWinFocus);
+          if (picker.parentNode) picker.parentNode.removeChild(picker);
+          resolve(fileObj || null);
+        };
+
+        const onWinFocus = () => {
+          setTimeout(() => {
+            if (!settled) finish(picker.files && picker.files[0] ? picker.files[0] : null);
+          }, 350);
+        };
+
+        picker.addEventListener("change", () => {
+          finish(picker.files && picker.files[0] ? picker.files[0] : null);
+        });
+        window.addEventListener("focus", onWinFocus);
+        picker.click();
       });
 
-      if (res.status === 404 || res.status === 405) {
-        res = await fetch(`/api/counters/${id}`, {
-          method: "POST",
+      let res;
+      if (chosenFile) {
+        const fd = new FormData();
+        fd.append("counter_number", counterNumber);
+        fd.append("employee_name", cleanName);
+        fd.append("phone", cleanPhone);
+        if (dirId !== "" && dirId !== null) fd.append("directorate_id", dirId);
+        if (srvId !== "" && srvId !== null) fd.append("service_id", srvId);
+        fd.append("employee_photo", chosenFile);
+        res = await fetch(`/api/counters/${id}?t=${Date.now()}`, {
+          method: "PUT",
+          body: fd
+        });
+      } else {
+        const payload = {
+          id: Number(id),
+          counter_number: counterNumber,
+          employee_name: cleanName,
+          phone: cleanPhone,
+          directorate_id: current.directorate_id ?? null,
+          service_id: current.service_id ?? null
+        };
+        res = await fetch(`/api/counters/${id}?t=${Date.now()}`, {
+          method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         });
@@ -1069,7 +1114,7 @@
         alert(`Counter edit hin dandeenye (Status ${res.status}). ${errText}`);
         return;
       }
-      showToast("Counter updated");
+      showToast(chosenFile ? "Counter & photo updated" : "Counter updated");
       await loadAdminCounters();
     }
 

@@ -2675,6 +2675,43 @@ for _rule in list(app.url_map.iter_rules()):
 # --- QMS_SCREEN_SYNC_ENRICH_END ---
 
 
+
+# --- QMS_COUNTER_EDIT_PHOTO_START ---
+import uuid as _qms_uuid
+from flask import request as _qms_req, jsonify as _qms_jsonify
+
+for _rule in list(app.url_map.iter_rules()):
+    if _rule.rule == "/api/counters/<int:cnt_id>" and "PUT" in _rule.methods:
+        _orig_cnt_view = app.view_functions[_rule.endpoint]
+        def _wrapped_counter_put(cnt_id, *args, **kwargs):
+            if _qms_req.method == "PUT" and _qms_req.files:
+                f_obj = (
+                    _qms_req.files.get("photo")
+                    or _qms_req.files.get("employee_photo")
+                    or _qms_req.files.get("file")
+                    or _qms_req.files.get("image")
+                )
+                if f_obj and getattr(f_obj, "filename", ""):
+                    ext = os.path.splitext(f_obj.filename)[1].lower()
+                    if ext not in [".png", ".jpg", ".jpeg", ".webp", ".gif"]:
+                        ext = ".jpg"
+                    saved_name = f"emp_{cnt_id}_{_qms_uuid.uuid4().hex[:10]}{ext}"
+                    upload_dir = app.config.get("UPLOAD_FOLDER") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "uploads")
+                    os.makedirs(upload_dir, exist_ok=True)
+                    save_path = os.path.join(upload_dir, saved_name)
+                    f_obj.save(save_path)
+                    try:
+                        conn = get_db()
+                        conn.execute("UPDATE counters SET employee_photo = ? WHERE id = ?", (saved_name, cnt_id))
+                        conn.commit()
+                    except Exception:
+                        pass
+            return _orig_cnt_view(cnt_id, *args, **kwargs)
+        app.view_functions[_rule.endpoint] = _wrapped_counter_put
+        break
+# --- QMS_COUNTER_EDIT_PHOTO_END ---
+
+
 if __name__ == "__main__":
     init_db()
     app.run(host="0.0.0.0", port=5000, debug=True)
