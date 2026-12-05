@@ -1267,7 +1267,6 @@
 
 <!-- QMS_PRINT_CLEAN_START -->
 <style id="qmsPrintCleanStyle">
-  /* Hide giant full-screen emblem/stage backgrounds & unwanted controls */
   [id*="coverBg" i],
   [class*="cover-bg" i],
   [id*="qmsCoverBg" i],
@@ -1429,28 +1428,6 @@
     }
   }
 
-  function clearLargeImages() {
-    document.body.style.backgroundImage = "none";
-    document.documentElement.style.backgroundImage = "none";
-    document.querySelectorAll("*").forEach(function(el) {
-      if (!el || el.id === "qmsPrintTopControls") return;
-      var bg = "";
-      try { bg = window.getComputedStyle(el).backgroundImage || ""; } catch (e) {}
-      if (bg && bg !== "none") {
-        var r = el.getBoundingClientRect();
-        if (r.width > window.innerWidth * 0.65 && r.height > window.innerHeight * 0.35) {
-          el.style.backgroundImage = "none";
-        }
-      }
-    });
-    document.querySelectorAll("img").forEach(function(img) {
-      var r = img.getBoundingClientRect();
-      if (r.width > window.innerWidth * 0.65 && r.height > window.innerHeight * 0.35) {
-        img.style.display = "none";
-      }
-    });
-  }
-
   function applyLang(lang) {
     var target = normLang(lang) || "am";
     curLang = target;
@@ -1496,7 +1473,6 @@
       document.body.appendChild(row);
     }
 
-    clearLargeImages();
     setTheme(getTheme());
     applyLang(normLang(localStorage.getItem("qms_sys_lang")) || "am");
   }
@@ -1775,7 +1751,7 @@
       }
       const commit = () => {
         if (currentUrl === clean) {
-          stage.style.backgroundImage = `url("${clean}")`;
+          stage.style.backgroundImage = "none"; stage.style.display = "none";
         }
       };
       if (preloaded.has(clean)) {
