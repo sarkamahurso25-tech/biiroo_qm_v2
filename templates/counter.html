@@ -236,6 +236,31 @@
       margin-top: 4px;
     }
 
+
+    .srv-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 6px;
+    }
+
+    .srv-pill-btn {
+      border: 1px solid var(--border-soft);
+      background: var(--bg-input);
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .srv-pill-btn.active {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #ffffff;
+    }
+
     .status-msg {
       margin-top: 10px;
       font-size: 0.88rem;
@@ -278,9 +303,10 @@
 
         <div class="field">
           <label for="callServiceSelect" id="txtLblCallSrv">አገልግሎት (Auto / Multi-Service)</label>
-          <select id="callServiceSelect">
+          <select id="callServiceSelect" onchange="syncServiceButtonsFromSelect()">
             <option value="">-- ሁሉም / ራስ-ሰር (Auto) --</option>
           </select>
+          <div class="srv-btn-row" id="serviceButtonsRow"></div>
         </div>
 
         <div class="btn-row">
@@ -545,6 +571,35 @@
             if (firstCOpt) cSrvSel.appendChild(firstCOpt);
           }
 
+          var assignedIds = [];
+          if (cnt && cnt.service_ids) {
+            String(cnt.service_ids).split(",").forEach(function(p) {
+              var v = Number(p.trim());
+              if (!Number.isNaN(v) && v > 0 && assignedIds.indexOf(v) === -1) assignedIds.push(v);
+            });
+          }
+          if (cnt && cnt.service_id) {
+            var pv = Number(cnt.service_id);
+            if (!Number.isNaN(pv) && pv > 0 && assignedIds.indexOf(pv) === -1) assignedIds.unshift(pv);
+          }
+
+          var visibleSrvs = assignedIds.length > 0
+            ? srvs.filter(function(s) { return assignedIds.indexOf(Number(s.id)) !== -1; })
+            : srvs;
+          if (visibleSrvs.length === 0) visibleSrvs = srvs;
+
+          var btnRow = document.getElementById("serviceButtonsRow");
+          if (btnRow) {
+            btnRow.innerHTML = "";
+            var autoBtn = document.createElement("button");
+            autoBtn.type = "button";
+            autoBtn.className = "srv-pill-btn" + (!prevCSrv ? " active" : "");
+            autoBtn.setAttribute("data-srv-id", "");
+            autoBtn.textContent = "Auto / All";
+            autoBtn.onclick = function() { selectServiceButton(""); };
+            btnRow.appendChild(autoBtn);
+          }
+
           srvs.forEach(function(s) {
             var opt = document.createElement("option");
             opt.value = s.id;
@@ -559,10 +614,35 @@
             }
           });
 
+          if (btnRow) {
+            visibleSrvs.forEach(function(s) {
+              var b = document.createElement("button");
+              b.type = "button";
+              b.className = "srv-pill-btn" + (String(prevCSrv) === String(s.id) ? " active" : "");
+              b.setAttribute("data-srv-id", String(s.id));
+              b.textContent = s.name || s.service_name || ("Service " + s.id);
+              b.onclick = function() { selectServiceButton(String(s.id)); };
+              btnRow.appendChild(b);
+            });
+          }
+
           if (cSrvSel && prevCSrv) {
             cSrvSel.value = prevCSrv;
           }
         }
+
+        window.selectServiceButton = function(srvId) {
+          var sel = document.getElementById("callServiceSelect");
+          if (sel) sel.value = srvId || "";
+          document.querySelectorAll("#serviceButtonsRow .srv-pill-btn").forEach(function(el) {
+            el.classList.toggle("active", (el.getAttribute("data-srv-id") || "") === (srvId || ""));
+          });
+        };
+
+        window.syncServiceButtonsFromSelect = function() {
+          var sel = document.getElementById("callServiceSelect");
+          window.selectServiceButton(sel ? sel.value : "");
+        };
       }
 
       async function loadLatestTicket() {
