@@ -5284,4 +5284,54 @@
 })();
 </script>
 
+
+<script id="qmsEditCounterPillsSync">
+(function() {
+  window.applyCounterServiceIdsToPills = function(srvIds) {
+    var ids = Array.isArray(srvIds)
+      ? srvIds.map(function(x) { return String(x); })
+      : String(srvIds || "").split(",").map(function(x) { return x.trim(); }).filter(Boolean);
+    var srvSel = document.getElementById("newCounterSrvSelect");
+    if (srvSel) {
+      Array.from(srvSel.options || []).forEach(function(opt) {
+        opt.selected = ids.indexOf(String(opt.value)) !== -1;
+      });
+      srvSel.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    var box = document.getElementById("adminSrvButtons");
+    if (box) {
+      box.setAttribute("data-sig", "");
+      if (typeof buildAdminServicePills === "function") buildAdminServicePills();
+      box.querySelectorAll(".adm-srv-pill").forEach(function(pill) {
+        var txt = (pill.textContent || "").trim();
+        var matchOpt = srvSel && Array.from(srvSel.options || []).find(function(o) {
+          return (o.textContent || "").trim() === txt;
+        });
+        var isSel = matchOpt ? ids.indexOf(String(matchOpt.value)) !== -1 : false;
+        pill.classList.toggle("selected", isSel);
+      });
+    }
+  };
+
+  document.addEventListener("click", function(ev) {
+    var btn = ev.target.closest("button.btn-edit");
+    if (!btn) return;
+    var oc = btn.getAttribute("onclick") || "";
+    var m = oc.match(/editCounter\((\d+)\)/);
+    if (!m) return;
+    var cid = Number(m[1]);
+    setTimeout(function() {
+      var list = window.cachedCounters || [];
+      var c = list.find(function(item) { return Number(item.id) === cid; });
+      if (!c) return;
+      var ids = [];
+      if (Array.isArray(c.service_ids)) ids = c.service_ids;
+      else if (c.service_ids) ids = String(c.service_ids).split(",");
+      else if (c.service_id) ids = [c.service_id];
+      window.applyCounterServiceIdsToPills(ids);
+    }, 80);
+  });
+})();
+</script>
+
 </body>
