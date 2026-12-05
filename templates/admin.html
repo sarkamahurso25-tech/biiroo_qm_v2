@@ -3727,14 +3727,15 @@
 
 
 
-<!-- QMS_ADMIN_UNIFIED_CLEAN_START -->
-<style id="qmsAdminUnifiedCleanStyle">
+
+<!-- QMS_ADMIN_MASTER_CLEAN_START -->
+<style id="qmsAdminMasterCleanStyle">
   body {
-    padding-top: 44px !important;
+    padding-top: 48px !important;
     padding-bottom: 110px !important;
     overflow-x: hidden !important;
   }
-  .card, .card *, div, span, button, input, label {
+  .card, .card *, div, span, button, input, label, select, textarea {
     max-width: 100% !important;
     box-sizing: border-box !important;
   }
@@ -3746,49 +3747,48 @@
   input[placeholder*="Code" i], input[name*="code" i] {
     min-width: 130px !important;
   }
-  #qmsCleanAdminTickerCard {
+  #qmsAdminTickerBox {
     margin: 14px 0;
     padding: 14px;
     border-radius: 14px;
     border: 1px solid #475569;
   }
   @media print {
-    #qmsCleanAdminTickerCard { display: none !important; }
+    #qmsAdminTickerBox { display: none !important; }
   }
 </style>
 
-<div id="qmsCleanAdminTickerCard" class="card">
+<div id="qmsAdminTickerBox" class="card">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
     <strong style="font-size:15px;">Live Text Jala TV Irra Deemu (Ticker Edit)</strong>
     <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;cursor:pointer;">
-      <input type="checkbox" id="qmsCleanTickerEnabled" checked /> Mul'isi (Active)
+      <input type="checkbox" id="qmsAdminTickerActive" checked /> Mul'isi (Active)
     </label>
   </div>
-  <textarea id="qmsCleanTickerInput" rows="3" placeholder="Barreeffama jala TV irra deemu asitti gulaali..." style="width:100%;padding:10px;border-radius:8px;font-size:14px;"></textarea>
+  <textarea id="qmsAdminTickerText" rows="3" placeholder="Barreeffama jala TV irra deemu asitti gulaali..." style="width:100%;padding:10px;border-radius:8px;font-size:14px;"></textarea>
   <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;">
     <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;">
       Saffisa (sec):
-      <input type="number" id="qmsCleanTickerSpeed" min="5" max="120" value="26" style="width:70px;padding:6px 8px;border-radius:6px;" />
+      <input type="number" id="qmsAdminTickerSpeed" min="5" max="120" value="26" style="width:70px;padding:6px 8px;border-radius:6px;" />
     </label>
-    <button type="button" id="qmsCleanTickerSave" style="padding:8px 16px;border-radius:8px;border:none;background:#16a34a;color:#fff;font-weight:700;cursor:pointer;">Ol Kaayi & Live Jijjiiri</button>
-    <span id="qmsCleanTickerStatus" style="font-size:13px;font-weight:700;"></span>
+    <button type="button" id="qmsAdminTickerSaveBtn" style="padding:8px 16px;border-radius:8px;border:none;background:#16a34a;color:#fff;font-weight:700;cursor:pointer;">Ol Kaayi & Live Jijjiiri</button>
+    <span id="qmsAdminTickerMsg" style="font-size:13px;font-weight:700;"></span>
   </div>
 </div>
 
-<script id="qmsCleanAdminScript">
+<script id="qmsAdminMasterCleanScript">
 (function() {
-  // Clean dangling "(" at end of labels
   document.querySelectorAll("button, a, h1, h2, h3, h4, span, div").forEach(function(el) {
     if (!el || el.children.length > 0) return;
     var t = (el.textContent || "").trim();
     if (t.endsWith("(")) el.textContent = t.slice(0, -1).trim();
   });
 
-  var inp = document.getElementById("qmsCleanTickerInput");
-  var spd = document.getElementById("qmsCleanTickerSpeed");
-  var chk = document.getElementById("qmsCleanTickerEnabled");
-  var btn = document.getElementById("qmsCleanTickerSave");
-  var st  = document.getElementById("qmsCleanTickerStatus");
+  var inp = document.getElementById("qmsAdminTickerText");
+  var spd = document.getElementById("qmsAdminTickerSpeed");
+  var chk = document.getElementById("qmsAdminTickerActive");
+  var btn = document.getElementById("qmsAdminTickerSaveBtn");
+  var msg = document.getElementById("qmsAdminTickerMsg");
 
   fetch("/api/ticker-text?t=" + Date.now(), { cache: "no-store" })
     .then(function(r) { return r.json(); })
@@ -3807,7 +3807,7 @@
         speed: spd ? parseInt(spd.value || "26", 10) : 26,
         enabled: chk ? !!chk.checked : true
       };
-      if (st) { st.style.color = "#eab308"; st.textContent = "Ol kaa'amaa jira..."; }
+      if (msg) { msg.style.color = "#eab308"; msg.textContent = "Ol kaa'amaa jira..."; }
       fetch("/api/ticker-text", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -3815,18 +3815,18 @@
       })
       .then(function(r) { return r.json(); })
       .then(function(res) {
-        if (res && res.ok && st) {
-          st.style.color = "#16a34a";
-          st.textContent = "Live jijjiirameera!";
+        if (res && res.ok && msg) {
+          msg.style.color = "#16a34a";
+          msg.textContent = "Live jijjiirameera!";
         }
       })
       .catch(function() {
-        if (st) { st.style.color = "#dc2626"; st.textContent = "Dogoggora uumame"; }
+        if (msg) { msg.style.color = "#dc2626"; msg.textContent = "Dogoggora uumame"; }
       });
     });
   }
 })();
 </script>
-<!-- QMS_ADMIN_UNIFIED_CLEAN_END -->
+<!-- QMS_ADMIN_MASTER_CLEAN_END -->
 
 </body>

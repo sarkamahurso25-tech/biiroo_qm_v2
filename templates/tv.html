@@ -1052,22 +1052,23 @@
 
 
 
-<!-- QMS_TV_UNIFIED_CLEAN_START -->
-<style id="qmsTvUnifiedCleanStyle">
+
+<!-- QMS_TV_MASTER_SYNC_START -->
+<style id="qmsTvMasterSyncStyle">
   body {
-    padding-bottom: 54px !important;
+    padding-bottom: 58px !important;
     overflow-x: hidden !important;
   }
-  /* Clean header spacing so Full Screen and Sync never overlap */
-  header, .topbar, .top-bar, .tv-header, [class*="header" i] {
+  /* Prevent top header items (Room, Full Screen, Sync) from overlapping */
+  header, .topbar, .top-bar, .tv-header {
     display: flex !important;
     flex-wrap: wrap !important;
     align-items: center !important;
     justify-content: space-between !important;
     gap: 8px !important;
   }
-  /* Employee call card (photo/initials, name, counter #) */
-  #qmsCleanEmpCard {
+  /* Active Employee Card (bottom-right above ticker) */
+  #qmsTvActiveEmpCard {
     position: fixed;
     right: 12px;
     bottom: 50px;
@@ -1077,15 +1078,15 @@
     gap: 10px;
     padding: 8px 14px;
     border-radius: 14px;
-    background: rgba(15, 23, 42, 0.94);
+    background: rgba(15, 23, 42, 0.95);
     border: 2px solid #38bdf8;
     color: #f8fafc;
-    max-width: 340px;
-    box-shadow: 0 10px 24px rgba(0,0,0,0.45);
+    max-width: 350px;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
   }
-  #qmsCleanEmpAvatar {
-    width: 52px;
-    height: 52px;
+  #qmsTvActiveEmpAvatar {
+    width: 54px;
+    height: 54px;
     border-radius: 50%;
     overflow: hidden;
     flex-shrink: 0;
@@ -1096,14 +1097,15 @@
     justify-content: center;
     font-weight: 800;
     font-size: 18px;
+    color: #fff;
   }
-  #qmsCleanEmpAvatar img {
+  #qmsTvActiveEmpAvatar img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
   }
-  #qmsCleanEmpBadge {
+  #qmsTvActiveEmpBadge {
     display: inline-block;
     padding: 2px 8px;
     border-radius: 999px;
@@ -1112,39 +1114,41 @@
     font-size: 11px;
     font-weight: 800;
   }
-  #qmsCleanEmpName {
+  #qmsTvActiveEmpName {
     font-size: 16px;
     font-weight: 800;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  #qmsCleanEmpSub {
+  #qmsTvActiveEmpSub {
     font-size: 12px;
     color: #cbd5e1;
   }
-  /* Newly printed tickets paired with assigned employee & counter */
-  #qmsCleanPairedBox {
-    margin: 12px 14px 66px 14px;
+
+  /* Newly Printed & Waiting Tickets paired with Assigned Employee & Counter */
+  #qmsTvPairedTicketsBox {
+    margin: 12px 14px 72px 14px;
     padding: 12px;
     border-radius: 14px;
-    background: rgba(15, 23, 42, 0.90);
-    border: 1px solid rgba(56, 189, 248, 0.45);
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid rgba(56, 189, 248, 0.5);
     color: #f8fafc;
   }
-  #qmsCleanPairedTitle {
+  #qmsTvPairedTicketsHeader {
     font-size: 12px;
     font-weight: 800;
     color: #38bdf8;
     margin-bottom: 8px;
+    letter-spacing: 0.4px;
     text-transform: uppercase;
   }
-  #qmsCleanPairedGrid {
+  #qmsTvPairedTicketsGrid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
     gap: 8px;
   }
-  .qms-clean-pair {
+  .qms-tv-pair-item {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -1153,9 +1157,9 @@
     background: #1e293b;
     border: 1px solid #475569;
   }
-  .qms-clean-pair-av {
-    width: 40px;
-    height: 40px;
+  .qms-tv-pair-av {
+    width: 42px;
+    height: 42px;
     border-radius: 50%;
     overflow: hidden;
     flex-shrink: 0;
@@ -1166,15 +1170,17 @@
     justify-content: center;
     font-weight: 800;
     font-size: 14px;
+    color: #fff;
   }
-  .qms-clean-pair-av img {
+  .qms-tv-pair-av img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
   }
-  /* Single clean bottom LIVE ticker */
-  #qmsCleanTickerBar {
+
+  /* Single Clean LIVE Bottom Ticker */
+  #qmsTvLiveTickerBar {
     position: fixed;
     left: 0;
     right: 0;
@@ -1187,7 +1193,7 @@
     border-top: 2px solid #22c55e;
     overflow: hidden;
   }
-  #qmsCleanTickerLive {
+  #qmsTvLiveTickerTag {
     flex-shrink: 0;
     padding: 0 12px;
     display: flex;
@@ -1197,57 +1203,56 @@
     font-size: 12px;
     font-weight: 900;
   }
-  #qmsCleanTickerTrack {
+  #qmsTvLiveTickerTrack {
     flex: 1;
     min-width: 0;
     overflow: hidden;
     display: flex;
     align-items: center;
   }
-  #qmsCleanTickerText {
+  #qmsTvLiveTickerText {
     display: inline-block;
     white-space: nowrap;
     font-size: 16px;
     font-weight: 700;
     color: #f8fafc;
-    animation: qmsCleanScroll 26s linear infinite;
+    animation: qmsTvTickerRun 26s linear infinite;
   }
-  @keyframes qmsCleanScroll {
+  @keyframes qmsTvTickerRun {
     0%   { transform: translateX(65%); }
     100% { transform: translateX(-100%); }
   }
   @media print {
-    #qmsCleanEmpCard, #qmsCleanPairedBox, #qmsCleanTickerBar { display: none !important; }
+    #qmsTvActiveEmpCard, #qmsTvPairedTicketsBox, #qmsTvLiveTickerBar { display: none !important; }
   }
 </style>
 
-<div id="qmsCleanEmpCard">
-  <div id="qmsCleanEmpAvatar"><span id="qmsCleanEmpInit">QM</span></div>
-  <div>
-    <span id="qmsCleanEmpBadge">COUNTER #1</span>
-    <div id="qmsCleanEmpName">Hojjetaa Kaawuntarii</div>
-    <div id="qmsCleanEmpSub">Tikkeettii: ---</div>
+<div id="qmsTvActiveEmpCard">
+  <div id="qmsTvActiveEmpAvatar"><span id="qmsTvActiveEmpInit">QM</span></div>
+  <div style="min-width:0;">
+    <span id="qmsTvActiveEmpBadge">COUNTER #1</span>
+    <div id="qmsTvActiveEmpName">Hojjetaa Kaawuntarii</div>
+    <div id="qmsTvActiveEmpSub">Tikkeettii: ---</div>
   </div>
 </div>
 
-<div id="qmsCleanPairedBox">
-  <div id="qmsCleanPairedTitle">TIKKEETTII HAARAA & HOJJETAA ITTI MURAME</div>
-  <div id="qmsCleanPairedGrid"><div style="font-size:12px;color:#94a3b8;">Eegamaa jira...</div></div>
+<div id="qmsTvPairedTicketsBox">
+  <div id="qmsTvPairedTicketsHeader">TIKKEETTII HAARAA & HOJJETAA ITTI MURAME</div>
+  <div id="qmsTvPairedTicketsGrid"><div style="font-size:12px;color:#94a3b8;">Eegamaa jira...</div></div>
 </div>
 
-<div id="qmsCleanTickerBar">
-  <div id="qmsCleanTickerLive">LIVE</div>
-  <div id="qmsCleanTickerTrack"><span id="qmsCleanTickerText">Baga Nagaan Dhuftan!</span></div>
+<div id="qmsTvLiveTickerBar">
+  <div id="qmsTvLiveTickerTag">LIVE</div>
+  <div id="qmsTvLiveTickerTrack"><span id="qmsTvLiveTickerText">Baga Nagaan Dhuftan!</span></div>
 </div>
 
-<script id="qmsCleanTvScript">
+<script id="qmsTvMasterSyncScript">
 (function() {
-  // Hide any duplicate old ticker bars so only one clean bar shows
   document.querySelectorAll("marquee, .ticker, .ticker-bar, .marquee, .marquee-bar").forEach(function(el) {
-    if (!el.closest("#qmsCleanTickerBar")) el.style.display = "none";
+    if (!el.closest("#qmsTvLiveTickerBar")) el.style.display = "none";
   });
 
-  function photoUrl(src) {
+  function resolvePhoto(src) {
     if (!src) return "";
     src = String(src).trim();
     if (!src || src === "None" || src === "null" || src === "undefined") return "";
@@ -1256,82 +1261,107 @@
     return "/uploads/" + encodeURIComponent(src);
   }
 
-  function initials(n) {
-    var p = String(n || "QM").trim().split(/\s+/).filter(Boolean);
-    return p.length ? p.slice(0, 2).map(function(x){ return x[0].toUpperCase(); }).join("") : "QM";
+  function getInitials(name) {
+    var parts = String(name || "QM").trim().split(/\s+/).filter(Boolean);
+    return parts.length ? parts.slice(0, 2).map(function(p) { return p[0].toUpperCase(); }).join("") : "QM";
   }
 
-  function setAvatar(boxEl, name, url) {
-    if (!boxEl) return;
+  function renderAvatar(el, name, url) {
+    if (!el) return;
     if (url) {
-      boxEl.innerHTML = '<img src="' + url + '" alt="' + name + '" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><span style="display:none;width:100%;height:100%;align-items:center;justify-content:center;">' + initials(name) + '</span>';
+      el.innerHTML =
+        '<img src="' + url + '" alt="' + name + '" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />' +
+        '<span style="display:none;width:100%;height:100%;align-items:center;justify-content:center;">' + getInitials(name) + '</span>';
     } else {
-      boxEl.innerHTML = '<span>' + initials(name) + '</span>';
+      el.innerHTML = '<span>' + getInitials(name) + '</span>';
     }
   }
 
-  function syncState() {
-    fetch("/api/screen-sync?t=" + Date.now(), { cache: "no-store" })
+  function pollTvActiveAndTicker() {
+    fetch("/api/tv/active?t=" + Date.now(), { cache: "no-store" })
       .then(function(r) { return r.json(); })
-      .then(function(d) {
-        var pl = (d && d.state && d.state.payload) || d || {};
-        var counters = Array.isArray(pl.counters) ? pl.counters : [];
-        var cMap = {};
+      .then(function(data) {
+        if (!data) return;
+
+        var counters = Array.isArray(data.counters) ? data.counters : [];
+        var byCounter = {};
+        var byService = {};
         counters.forEach(function(c) {
-          var cn = String(c.counter_number || c.counter_no || c.counter || "").trim();
-          if (cn) cMap[cn] = c;
+          var cn = String(c.counter_number || c.id || "").trim();
+          if (cn) byCounter[cn] = c;
+          if (c.service_id != null && !byService[String(c.service_id)]) {
+            byService[String(c.service_id)] = c;
+          }
         });
 
-        var tickets = pl.new_tickets || pl.waiting_tickets || pl.tickets || [];
-        var active = pl.active_call || (Array.isArray(tickets) && tickets.find(function(t){
-          var s = String(t.status || "").toLowerCase();
-          return s === "called" || s === "serving";
-        })) || (Array.isArray(tickets) && tickets[0]) || null;
-
+        // 1. Update bottom-right active employee card
+        var active = data.active || (Array.isArray(data.recent) && data.recent[0]) || counters[0] || null;
         if (active) {
-          var acNo = String(active.counter_number || active.counter_no || "1").trim();
-          var cInfo = cMap[acNo] || {};
-          var aName = active.employee_name || cInfo.employee_name || ("Hojjetaa Kaawuntarii #" + acNo);
-          var aPhoto = photoUrl(active.employee_photo || cInfo.employee_photo || "");
-          var aTkt = active.ticket_number || "";
-          document.getElementById("qmsCleanEmpBadge").textContent = "COUNTER #" + acNo;
-          document.getElementById("qmsCleanEmpName").textContent = aName;
-          document.getElementById("qmsCleanEmpSub").textContent = aTkt ? ("Tikkeettii: " + aTkt) : ("Kaawuntarii #" + acNo);
-          setAvatar(document.getElementById("qmsCleanEmpAvatar"), aName, aPhoto);
+          var cNo = String(active.counter_number || "1").trim();
+          var cRef = byCounter[cNo] || {};
+          var empName = active.employee_name || cRef.employee_name || ("Hojjetaa Kaawuntarii #" + cNo);
+          var empPhoto = resolvePhoto(active.employee_photo || cRef.employee_photo || "");
+          var tktNum = active.ticket_number || active.current_ticket_number || "";
+          document.getElementById("qmsTvActiveEmpBadge").textContent = "COUNTER #" + cNo;
+          document.getElementById("qmsTvActiveEmpName").textContent = empName;
+          document.getElementById("qmsTvActiveEmpSub").textContent = tktNum ? ("Tikkeettii: " + tktNum) : ("Kaawuntarii #" + cNo);
+          renderAvatar(document.getElementById("qmsTvActiveEmpAvatar"), empName, empPhoto);
         }
+
+        // 2. Pair all waiting + active/recent printed tickets with assigned employee & counter
+        var combined = [];
+        if (data.active) combined.push(data.active);
+        if (Array.isArray(data.waiting)) combined = combined.concat(data.waiting);
+        if (Array.isArray(data.recent)) combined = combined.concat(data.recent);
 
         var seen = {};
         var paired = [];
-        (Array.isArray(tickets) ? tickets : []).forEach(function(t) {
-          var code = String(t.ticket_number || t.ticket || t.code || "").trim();
+        combined.forEach(function(t) {
+          if (!t || !t.ticket_number) return;
+          var code = String(t.ticket_number).trim();
           if (!code || seen[code]) return;
           seen[code] = true;
-          var cn = String(t.counter_number || t.counter_no || "1").trim();
-          var ci = cMap[cn] || {};
-          var ename = t.employee_name || ci.employee_name || ("Hojjetaa Kaawuntarii #" + cn);
-          var ephoto = photoUrl(t.employee_photo || ci.employee_photo || "");
-          var svc = t.service_name || t.status || "waiting";
-          paired.push({ code: code, cn: cn, ename: ename, ephoto: ephoto, svc: svc });
+
+          var assignedCounter =
+            (t.counter_number != null ? byCounter[String(t.counter_number)] : null) ||
+            (t.service_id != null ? byService[String(t.service_id)] : null) ||
+            counters[0] || {};
+
+          var cn = String(t.counter_number || assignedCounter.counter_number || "1").trim();
+          var ename = t.employee_name || assignedCounter.employee_name || ("Hojjetaa Kaawuntarii #" + cn);
+          var ephoto = resolvePhoto(t.employee_photo || assignedCounter.employee_photo || "");
+          var svc = String(t.service_name || t.status || "waiting").trim();
+
+          paired.push({
+            code: code,
+            status: String(t.status || "waiting").toUpperCase(),
+            cn: cn,
+            ename: ename,
+            ephoto: ephoto,
+            svc: svc
+          });
         });
 
-        var grid = document.getElementById("qmsCleanPairedGrid");
+        var grid = document.getElementById("qmsTvPairedTicketsGrid");
         if (!paired.length) {
           grid.innerHTML = '<div style="font-size:12px;color:#94a3b8;">Tikkeettiin haaraa murame hin jiru</div>';
         } else {
-          grid.innerHTML = paired.slice(0, 8).map(function(p) {
-            var av = p.ephoto
-              ? ('<img src="' + p.ephoto + '" alt="' + p.ename + '" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><span style="display:none;width:100%;height:100%;align-items:center;justify-content:center;">' + initials(p.ename) + '</span>')
-              : ('<span>' + initials(p.ename) + '</span>');
+          grid.innerHTML = paired.slice(0, 10).map(function(p) {
+            var avHtml = p.ephoto
+              ? ('<img src="' + p.ephoto + '" alt="' + p.ename + '" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />' +
+                 '<span style="display:none;width:100%;height:100%;align-items:center;justify-content:center;">' + getInitials(p.ename) + '</span>')
+              : ('<span>' + getInitials(p.ename) + '</span>');
+
             return (
-              '<div class="qms-clean-pair">' +
-                '<div class="qms-clean-pair-av">' + av + '</div>' +
+              '<div class="qms-tv-pair-item">' +
+                '<div class="qms-tv-pair-av">' + avHtml + '</div>' +
                 '<div style="min-width:0;flex:1;">' +
-                  '<div style="display:flex;justify-content:space-between;gap:6px;align-items:center;">' +
-                    '<strong style="font-size:15px;">' + p.code + '</strong>' +
+                  '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">' +
+                    '<strong style="font-size:15px;color:#fff;">' + p.code + '</strong>' +
                     '<span style="font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;background:#16a34a;color:#fff;">COUNTER #' + p.cn + '</span>' +
                   '</div>' +
-                  '<div style="font-size:12px;font-weight:700;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + p.ename + '</div>' +
-                  '<div style="font-size:11px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + p.svc + '</div>' +
+                  '<div style="font-size:13px;font-weight:700;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + p.ename + '</div>' +
+                  '<div style="font-size:11px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + p.svc + ' • ' + p.status + '</div>' +
                 '</div>' +
               '</div>'
             );
@@ -1343,8 +1373,8 @@
     fetch("/api/ticker-text?t=" + Date.now(), { cache: "no-store" })
       .then(function(r) { return r.json(); })
       .then(function(cfg) {
-        var bar = document.getElementById("qmsCleanTickerBar");
-        var sp = document.getElementById("qmsCleanTickerText");
+        var bar = document.getElementById("qmsTvLiveTickerBar");
+        var sp = document.getElementById("qmsTvLiveTickerText");
         if (!cfg || !cfg.ok) return;
         bar.style.display = (cfg.enabled === false) ? "none" : "flex";
         if (cfg.text && String(cfg.text).trim()) sp.textContent = String(cfg.text).trim();
@@ -1354,11 +1384,11 @@
       .catch(function() {});
   }
 
-  syncState();
-  setInterval(syncState, 2000);
+  pollTvActiveAndTicker();
+  setInterval(pollTvActiveAndTicker, 2000);
 })();
 </script>
-<!-- QMS_TV_UNIFIED_CLEAN_END -->
+<!-- QMS_TV_MASTER_SYNC_END -->
 
 </body>
 </html>

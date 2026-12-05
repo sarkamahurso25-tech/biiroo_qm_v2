@@ -702,60 +702,26 @@
 </style>
 
 
-<!-- QMS_SINGLE_PAGE_PRINT_START -->
-<style id="qmsSinglePagePrintStyle">
-  @media print {
-    @page {
-      size: auto;
-      margin: 4mm;
-    }
-    html, body {
-      height: auto !important;
-      min-height: 0 !important;
-      max-height: none !important;
-      overflow: visible !important;
-      margin: 0 !important;
-      padding: 0 !important;
-      background: #ffffff !important;
-      color: #000000 !important;
-    }
-    body > * {
-      page-break-inside: avoid !important;
-      break-inside: avoid !important;
-    }
-    body > *:last-child,
-    .print-ticket,
-    .ticket,
-    .receipt,
-    .ticket-box,
-    #ticketPrintArea,
-    #printArea,
-    [class*="ticket" i],
-    [class*="receipt" i],
-    [id*="ticket" i],
-    [id*="print" i] {
-      page-break-before: avoid !important;
-      page-break-after: avoid !important;
-      break-before: avoid !important;
-      break-after: avoid !important;
-      page-break-inside: avoid !important;
-      break-inside: avoid !important;
-      max-height: 96vh !important;
-    }
-    /* Hide floating toolbars / navs / switchers when printing */
-    #qmsAdminTopThemeBar,
-    #qmsMultiLangServiceBox,
-    .toast,
-    nav,
-    header,
-    footer,
-    button,
-    .no-print {
-      display: none !important;
-    }
+
+<!-- QMS_KIOSK_SCROLL_CLEAN_START -->
+<style id="qmsKioskScrollCleanStyle">
+  html, body {
+    height: auto !important;
+    min-height: 100vh !important;
+    max-height: none !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    position: static !important;
+    padding-bottom: 48px !important;
+  }
+  main, .container, .wrapper, .page {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
   }
 </style>
-<!-- QMS_SINGLE_PAGE_PRINT_END -->
+<!-- QMS_KIOSK_SCROLL_CLEAN_END -->
 
 </head>
 <body>
@@ -3125,258 +3091,6 @@
 </script>
 
 
-<!-- QMS_TV_MOBILE_LAPTOP_LINK_START -->
-<style id="qmsScreenLinkStyle">
-  #qmsLinkBar {
-    position: fixed;
-    top: 8px;
-    left: 10px;
-    z-index: 2147483630;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 9px;
-    border-radius: 8px;
-    background: rgba(15, 23, 42, 0.85);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    color: #e2e8f0;
-    font-family: Arial, sans-serif;
-    font-size: 11px;
-  }
-  #qmsLinkBar input {
-    width: 82px;
-    padding: 3px 6px;
-    border-radius: 5px;
-    border: 1px solid #475569;
-    background: #0f172a;
-    color: #fff;
-    font-size: 11px;
-  }
-  #qmsLinkBar button {
-    padding: 4px 8px;
-    border-radius: 5px;
-    border: none;
-    background: #2563eb;
-    color: #fff;
-    font-weight: 700;
-    font-size: 11px;
-    cursor: pointer;
-  }
-  #qmsLinkDot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #22c55e;
-    display: inline-block;
-  }
-</style>
-
-<div id="qmsLinkBar" title="TV, Mobaayila fi Laptop Room Wal-Qabsiisuu">
-  <span id="qmsLinkDot"></span>
-  <span>Room:</span>
-  <input type="text" id="qmsRoomInput" value="BIIROO-1" />
-  <button type="button" id="qmsSendSyncBtn">Sync</button>
-</div>
-
-<script id="qmsScreenLinkScript">
-(function() {
-  var ROOM_KEY = "qms_linked_room_v1";
-  var lastSeenTs = 0;
-
-  function getRoom() {
-    var inp = document.getElementById("qmsRoomInput");
-    var saved = "";
-    try { saved = localStorage.getItem(ROOM_KEY) || ""; } catch (e) {}
-    var r = (inp && inp.value ? inp.value : saved || "BIIROO-1").trim() || "BIIROO-1";
-    if (inp && inp.value !== r) inp.value = r;
-    try { localStorage.setItem(ROOM_KEY, r); } catch (e) {}
-    return r;
-  }
-
-  function applyRemoteState(state) {
-    if (!state || typeof state !== "object") return;
-    var ts = Number(state.updated_at || 0);
-    if (!ts || ts <= lastSeenTs) return;
-    if (state.room && state.room !== getRoom()) return;
-    lastSeenTs = ts;
-
-    var p = state.payload || {};
-    if (typeof p.live_text === "string" && p.live_text.trim()) {
-      try { localStorage.setItem("qms_live_ticker_text", p.live_text.trim()); } catch (e) {}
-      var mq = document.getElementById("qmsLiveMarquee");
-      if (mq) mq.textContent = p.live_text.trim();
-    }
-    if (typeof p.volume !== "undefined" && p.volume !== null) {
-      var volNum = Math.max(0, Math.min(100, parseInt(p.volume, 10) || 0));
-      var sl = document.getElementById("qmsVolSlider");
-      var pct = document.getElementById("qmsVolPct");
-      if (sl) sl.value = String(volNum);
-      if (pct) pct.textContent = volNum + "%";
-      document.querySelectorAll("video, audio").forEach(function(m) {
-        try {
-          m.muted = (volNum === 0);
-          m.volume = volNum / 100;
-        } catch (e) {}
-      });
-    }
-    var v = document.querySelector("video");
-    if (v && p.video_action) {
-      try {
-        if (p.video_action === "pause") v.pause();
-        else if (p.video_action === "play") {
-          v.muted = false;
-          var pr = v.play();
-          if (pr && pr.catch) pr.catch(function(){});
-        } else if (p.video_action === "stop") {
-          v.pause();
-          v.currentTime = 0;
-        }
-      } catch (e) {}
-    }
-  }
-
-  function pushSync(cmd, extraPayload) {
-    var payload = Object.assign({
-      volume: (document.getElementById("qmsVolSlider") ? parseInt(document.getElementById("qmsVolSlider").value, 10) : 80),
-      live_text: (document.getElementById("qmsLiveMarquee") ? document.getElementById("qmsLiveMarquee").textContent : "")
-    }, extraPayload || {});
-
-    fetch("/api/screen-sync", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        room: getRoom(),
-        command: cmd || "ping",
-        payload: payload
-      })
-    }).then(function(r) { return r.ok ? r.json() : null; })
-      .then(function(d) {
-        if (d && d.ok && d.state) {
-          lastSeenTs = Number(d.state.updated_at || Date.now() / 1000);
-        }
-      }).catch(function(){});
-  }
-
-  function pollSync() {
-    fetch("/api/screen-sync?room=" + encodeURIComponent(getRoom()), { cache: "no-store" })
-      .then(function(r) { return r.ok ? r.json() : null; })
-      .then(function(d) {
-        var dot = document.getElementById("qmsLinkDot");
-        if (dot) dot.style.background = (d && d.ok) ? "#22c55e" : "#ef4444";
-        if (d && d.ok && d.state) applyRemoteState(d.state);
-      }).catch(function() {
-        var dot = document.getElementById("qmsLinkDot");
-        if (dot) dot.style.background = "#ef4444";
-      });
-  }
-
-  var roomInp = document.getElementById("qmsRoomInput");
-  if (roomInp) {
-    roomInp.addEventListener("change", function() { getRoom(); pollSync(); });
-  }
-  var syncBtn = document.getElementById("qmsSendSyncBtn");
-  if (syncBtn) {
-    syncBtn.addEventListener("click", function() { pushSync("manual_sync"); });
-  }
-
-  // Also broadcast when user changes volume or play/pause
-  var volEl = document.getElementById("qmsVolSlider");
-  if (volEl) {
-    volEl.addEventListener("change", function() {
-      pushSync("volume_change", { volume: parseInt(volEl.value, 10) || 0 });
-    });
-  }
-  var ppEl = document.getElementById("qmsPlayPauseBtn");
-  if (ppEl) {
-    ppEl.addEventListener("click", function() {
-      var v = document.querySelector("video");
-      var act = (v && !v.paused) ? "pause" : "play";
-      setTimeout(function() { pushSync("video_toggle", { video_action: act }); }, 120);
-    });
-  }
-
-  getRoom();
-  pollSync();
-  setInterval(pollSync, 1500);
-})();
-</script>
-<!-- QMS_TV_MOBILE_LAPTOP_LINK_END -->
-
-
-
-
-<!-- QMS_DISPLAY_TICKER_SYNC_START -->
-<script id="qmsDisplayTickerSyncScript">
-(function() {
-  var LOCAL_KEY = "qms_live_ticker_config";
-
-  function applyTicker(cfg) {
-    if (!cfg) return;
-    var text = (cfg.text || "").trim();
-    var enabled = (cfg.enabled !== false);
-    var speed = parseInt(cfg.speed || 30, 10) || 30;
-
-    var selectors = [
-      "marquee",
-      "#tickerText",
-      "#liveTicker",
-      "#bottomTicker",
-      "#marqueeText",
-      ".ticker-text",
-      ".marquee-text",
-      "[data-ticker]"
-    ];
-    var targets = [];
-    selectors.forEach(function(sel) {
-      document.querySelectorAll(sel).forEach(function(el) {
-        if (targets.indexOf(el) === -1) targets.push(el);
-      });
-    });
-
-    targets.forEach(function(el) {
-      var wrapper = el.closest(".ticker, .ticker-bar, .marquee, .marquee-bar, [class*='ticker' i], [id*='ticker' i]") || el;
-      if (!enabled) {
-        wrapper.style.display = "none";
-        return;
-      }
-      wrapper.style.display = "";
-      if (text) {
-        el.innerHTML = "";
-        el.textContent = text;
-      }
-      if (el.tagName === "MARQUEE") {
-        el.setAttribute("scrollamount", Math.max(2, Math.round(180 / speed)));
-      } else if (el.style && el.style.animationDuration) {
-        el.style.animationDuration = speed + "s";
-      }
-    });
-  }
-
-  function pollTicker() {
-    fetch("/api/ticker-text")
-      .then(function(r) { return r.json(); })
-      .then(function(res) {
-        if (res && res.ok) {
-          try { localStorage.setItem(LOCAL_KEY, JSON.stringify(res)); } catch (e) {}
-          applyTicker(res);
-        }
-      })
-      .catch(function() {
-        try { applyTicker(JSON.parse(localStorage.getItem(LOCAL_KEY) || "null")); } catch (e) {}
-      });
-  }
-
-  window.addEventListener("storage", function(ev) {
-    if (ev.key === LOCAL_KEY && ev.newValue) {
-      try { applyTicker(JSON.parse(ev.newValue)); } catch (e) {}
-    }
-  });
-
-  pollTicker();
-  setInterval(pollTicker, 2500);
-})();
-</script>
-<!-- QMS_DISPLAY_TICKER_SYNC_END -->
 
 </body>
 </html>
