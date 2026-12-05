@@ -433,6 +433,36 @@
         window.selectServiceButton(sel ? sel.value : "");
       };
 
+      window.renderCounterServicePills = function(servicesList, activeSrvId) {
+        var btnRow = document.getElementById("serviceButtonsRow");
+        if (!btnRow) return;
+        var target = (activeSrvId === undefined || activeSrvId === null) ? "" : String(activeSrvId);
+        var autoLabel = (typeof currentLang !== "undefined" && currentLang === "om")
+          ? "Hunda / Ofumaan (Auto)"
+          : ((typeof currentLang !== "undefined" && currentLang === "en")
+            ? "Auto / All"
+            : "ሁሉም / ራስ-ሰር (Auto)");
+
+        btnRow.innerHTML = "";
+        var autoBtn = document.createElement("button");
+        autoBtn.type = "button";
+        autoBtn.className = "srv-pill-btn" + (!target ? " active" : "");
+        autoBtn.setAttribute("data-srv-id", "");
+        autoBtn.textContent = autoLabel;
+        autoBtn.onclick = function() { window.selectServiceButton(""); };
+        btnRow.appendChild(autoBtn);
+
+        (servicesList || []).forEach(function(s) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "srv-pill-btn" + (target === String(s.id) ? " active" : "");
+          b.setAttribute("data-srv-id", String(s.id));
+          b.textContent = s.name || s.service_name || ("Service " + s.id);
+          b.onclick = function() { window.selectServiceButton(String(s.id)); };
+          btnRow.appendChild(b);
+        });
+      };
+
       async function ensureServicesFallback(cnt) {
         var btnRow = document.getElementById("serviceButtonsRow");
         if (!btnRow || btnRow.children.length > 0) return;
@@ -443,15 +473,6 @@
           if (!Array.isArray(list) || list.length === 0) return;
           var cSrvSel = document.getElementById("callServiceSelect");
           var tSel = document.getElementById("transferServiceSelect");
-          btnRow.innerHTML = "";
-          var autoBtn = document.createElement("button");
-          autoBtn.type = "button";
-          autoBtn.className = "srv-pill-btn active";
-          autoBtn.setAttribute("data-srv-id", "");
-          autoBtn.textContent = "Auto / All";
-          autoBtn.onclick = function() { window.selectServiceButton(""); };
-          btnRow.appendChild(autoBtn);
-
           list.forEach(function(s) {
             if (cSrvSel && !Array.from(cSrvSel.options).some(function(o) { return String(o.value) === String(s.id); })) {
               var opt2 = document.createElement("option");
@@ -465,14 +486,9 @@
               opt1.textContent = s.name || s.service_name || ("Service " + s.id);
               tSel.appendChild(opt1);
             }
-            var b = document.createElement("button");
-            b.type = "button";
-            b.className = "srv-pill-btn";
-            b.setAttribute("data-srv-id", String(s.id));
-            b.textContent = s.name || s.service_name || ("Service " + s.id);
-            b.onclick = function() { window.selectServiceButton(String(s.id)); };
-            btnRow.appendChild(b);
           });
+          var curVal = cSrvSel ? cSrvSel.value : "";
+          window.renderCounterServicePills(list, curVal);
         } catch (e) {}
       }
 
@@ -646,18 +662,6 @@
             : srvs;
           if (visibleSrvs.length === 0) visibleSrvs = srvs;
 
-          var btnRow = document.getElementById("serviceButtonsRow");
-          if (btnRow) {
-            btnRow.innerHTML = "";
-            var autoBtn = document.createElement("button");
-            autoBtn.type = "button";
-            autoBtn.className = "srv-pill-btn" + (!prevCSrv ? " active" : "");
-            autoBtn.setAttribute("data-srv-id", "");
-            autoBtn.textContent = "Auto / All";
-            autoBtn.onclick = function() { selectServiceButton(""); };
-            btnRow.appendChild(autoBtn);
-          }
-
           srvs.forEach(function(s) {
             var opt = document.createElement("option");
             opt.value = s.id;
@@ -672,16 +676,8 @@
             }
           });
 
-          if (btnRow) {
-            visibleSrvs.forEach(function(s) {
-              var b = document.createElement("button");
-              b.type = "button";
-              b.className = "srv-pill-btn" + (String(prevCSrv) === String(s.id) ? " active" : "");
-              b.setAttribute("data-srv-id", String(s.id));
-              b.textContent = s.name || s.service_name || ("Service " + s.id);
-              b.onclick = function() { selectServiceButton(String(s.id)); };
-              btnRow.appendChild(b);
-            });
+          if (typeof window.renderCounterServicePills === "function") {
+            window.renderCounterServicePills(visibleSrvs, prevCSrv);
           }
 
           if (cSrvSel && prevCSrv) {
