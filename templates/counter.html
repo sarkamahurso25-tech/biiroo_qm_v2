@@ -2853,5 +2853,152 @@
 </script>
 <!-- QMS_GLOBAL_SYS_LANG_SYNC_END -->
 
+
+<!-- QMS_COUNTER_LANG_CLEAN_START -->
+<script id="qmsCounterLangCleanScript">
+(function() {
+  var LANGS = ["am", "om", "en"];
+
+  var TEXTS = {
+    am: {
+      pageTitle: "ካውንተር — የወረፋ መቆጣጠሪያ",
+      autoOn: "🔄 አውቶ-ፎሎው: በርቷል",
+      autoOff: "🔒 በተመረጠው ተቆልፏል",
+      callNext: "ቀጣይ ትኬት ጥራ",
+      miniScreen: "ሚኒ ስክሪን",
+      ticketPh: "የትኬት ቁጥር",
+      otherSrvOpt: "ሌላ አገልግሎት ይምረጡ...",
+      otherCntOpt: "ካውንተር ይምረጡ (አማራጭ)...",
+      transferBtn: "ወደ ሌላ አገልግሎት ያዛውሩ",
+      servingNow: "አሁን እየተስተናገደ ያለ"
+    },
+    om: {
+      pageTitle: "Kaawuntara — To'annoo Tarree",
+      autoOn: "🔄 Auto-Follow: ON",
+      autoOff: "🔒 Locked to Selected",
+      callNext: "Tikeetii Itti Aanu Waami",
+      miniScreen: "Mini Screen",
+      ticketPh: "Lakk. Ticket",
+      otherSrvOpt: "Tajaajila biraa filadhu...",
+      otherCntOpt: "Counter filadhu (filannoo)...",
+      transferBtn: "Gara Tajaajila Birraa",
+      servingNow: "Amma Keessummeeffamaa Jira"
+    },
+    en: {
+      pageTitle: "Counter — Queue Control",
+      autoOn: "🔄 Auto-Follow: ON",
+      autoOff: "🔒 Locked to Selected",
+      callNext: "Call Next Ticket",
+      miniScreen: "Mini Screen",
+      ticketPh: "Ticket No.",
+      otherSrvOpt: "Select another service...",
+      otherCntOpt: "Select counter (optional)...",
+      transferBtn: "Transfer to Service",
+      servingNow: "Now Serving"
+    }
+  };
+
+  var busy = false;
+
+  function normLang(v) {
+    if (!v) return "";
+    var s = String(v).trim().toLowerCase();
+    if (s === "am" || s.indexOf("amh") === 0 || s.indexOf("አማ") === 0) return "am";
+    if (s === "om" || s.indexOf("orm") === 0 || s.indexOf("oro") === 0 || s.indexOf("afaan") === 0) return "om";
+    if (s === "en" || s.indexOf("eng") === 0) return "en";
+    return "";
+  }
+
+  function currentLang() {
+    return normLang(localStorage.getItem("qms_sys_lang")) || "om";
+  }
+
+  function buildMap(target) {
+    var dst = TEXTS[target] || TEXTS.om;
+    var map = {};
+    LANGS.forEach(function(srcLang) {
+      var src = TEXTS[srcLang];
+      Object.keys(src).forEach(function(k) {
+        if (src[k] && dst[k]) map[src[k]] = dst[k];
+      });
+    });
+    return map;
+  }
+
+  function applyCounterLang(lang) {
+    var target = normLang(lang) || "om";
+    busy = true;
+    try {
+      try { localStorage.setItem("qms_sys_lang", target); } catch (e) {}
+      document.documentElement.setAttribute("lang", target);
+      if (TEXTS[target] && TEXTS[target].pageTitle) {
+        document.title = TEXTS[target].pageTitle;
+      }
+
+      var map = buildMap(target);
+
+      var tInp = document.getElementById("qmsTransferTicketNum");
+      if (tInp && TEXTS[target].ticketPh && tInp.getAttribute("placeholder") !== TEXTS[target].ticketPh) {
+        tInp.setAttribute("placeholder", TEXTS[target].ticketPh);
+      }
+
+      var sSel = document.getElementById("qmsTransferServiceSelect");
+      if (sSel && sSel.options.length > 0 && sSel.options[0].value === "" && sSel.options[0].textContent !== TEXTS[target].otherSrvOpt) {
+        sSel.options[0].textContent = TEXTS[target].otherSrvOpt;
+      }
+
+      var cSel = document.getElementById("qmsTransferCounterSelect");
+      if (cSel && cSel.options.length > 0 && cSel.options[0].value === "" && cSel.options[0].textContent !== TEXTS[target].otherCntOpt) {
+        cSel.options[0].textContent = TEXTS[target].otherCntOpt;
+      }
+
+      var trBtn = document.getElementById("btnTransferOtherService");
+      if (trBtn && trBtn.textContent.trim() !== TEXTS[target].transferBtn) {
+        trBtn.textContent = TEXTS[target].transferBtn;
+      }
+
+      var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+      var node;
+      while ((node = walker.nextNode())) {
+        var p = node.parentElement;
+        if (!p || /^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA)$/i.test(p.tagName)) continue;
+        var orig = node.nodeValue || "";
+        var tr = orig.trim();
+        if (!tr) continue;
+        if (map[tr]) {
+          var nextVal = orig.replace(tr, map[tr]);
+          if (node.nodeValue !== nextVal) node.nodeValue = nextVal;
+        }
+      }
+    } finally {
+      busy = false;
+    }
+  }
+
+  applyCounterLang(currentLang());
+
+  fetch("/api/sys/config?t=" + Date.now(), { cache: "no-store" })
+    .then(function(r) { return r.json(); })
+    .then(function(cfg) {
+      var srv = normLang(cfg && (cfg.default_lang || cfg.lang || cfg.afaan || cfg.system_lang));
+      if (srv) applyCounterLang(srv);
+    })
+    .catch(function() {});
+
+  window.addEventListener("storage", function(ev) {
+    if (ev && ev.key === "qms_sys_lang") {
+      applyCounterLang(ev.newValue);
+    }
+  });
+
+  var obs = new MutationObserver(function() {
+    if (busy) return;
+    applyCounterLang(currentLang());
+  });
+  obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+})();
+</script>
+<!-- QMS_COUNTER_LANG_CLEAN_END -->
+
 </body>
 </html>
