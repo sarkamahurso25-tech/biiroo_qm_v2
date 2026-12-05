@@ -1291,10 +1291,10 @@
     var s = String(raw).trim();
     if (!s || s === "None" || s === "null" || s === "undefined") return "";
     if (s.startsWith("http://") || s.startsWith("https://") || s.startsWith("/")) {
-      return s + (s.indexOf("?") === -1 ? "?v=" + Date.now() : "");
+      return s ;
     }
-    if (s.startsWith("static/")) return "/" + s + "?v=" + Date.now();
-    return "/uploads/" + encodeURIComponent(s) + "?v=" + Date.now();
+    if (s.startsWith("static/")) return "/" + s;
+    return "/uploads/" + encodeURIComponent(s);
   }
 
   function ensureSections() {
@@ -1539,10 +1539,10 @@
     var s = String(raw).trim();
     if (!s || s === "None" || s === "null" || s === "undefined") return "";
     if (s.startsWith("http://") || s.startsWith("https://") || s.startsWith("/")) {
-      return s + (s.indexOf("?") === -1 ? "?v=" + Date.now() : "");
+      return s ;
     }
-    if (s.startsWith("static/")) return "/" + s + "?v=" + Date.now();
-    return "/uploads/" + encodeURIComponent(s) + "?v=" + Date.now();
+    if (s.startsWith("static/")) return "/" + s;
+    return "/uploads/" + encodeURIComponent(s);
   }
 
   function appendRowsBelow() {
@@ -2031,10 +2031,10 @@
     var s = String(raw).trim();
     if (!s || s === "None" || s === "null" || s === "undefined") return "";
     if (s.startsWith("http://") || s.startsWith("https://") || s.startsWith("/")) {
-      return s + (s.indexOf("?") === -1 ? "?v=" + Date.now() : "");
+      return s ;
     }
-    if (s.startsWith("static/")) return "/" + s + "?v=" + Date.now();
-    return "/uploads/" + encodeURIComponent(s) + "?v=" + Date.now();
+    if (s.startsWith("static/")) return "/" + s;
+    return "/uploads/" + encodeURIComponent(s);
   }
 
   function isRealOfficerName(name) {
@@ -2154,6 +2154,32 @@
 })();
 </script>
 <!-- QMS_TV_HIDE_HUNDEE_AND_CARDS_END -->
+
+
+<!-- QMS_TV_TABLE_STILL_START -->
+<script id="qmsTvTableStillScript">
+(function() {
+  var prevHtml = "";
+
+  function guardTableStillness() {
+    var bodyEl = document.getElementById("qmsTvUnifiedBody");
+    if (!bodyEl) return;
+
+    var rows = bodyEl.querySelectorAll(".qms-tv-unified-row");
+    if (!rows.length) return;
+
+    var currentHtml = bodyEl.innerHTML;
+    if (currentHtml === prevHtml) {
+      return;
+    }
+    prevHtml = currentHtml;
+  }
+
+  guardTableStillness();
+  setInterval(guardTableStillness, 1000);
+})();
+</script>
+<!-- QMS_TV_TABLE_STILL_END -->
 
 </body>
 </html>
