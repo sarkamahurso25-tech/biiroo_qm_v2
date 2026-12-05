@@ -295,61 +295,6 @@
 </style>
 
 
-<!-- QMS_SINGLE_PAGE_PRINT_START -->
-<style id="qmsSinglePagePrintStyle">
-  @media print {
-    @page {
-      size: auto;
-      margin: 4mm;
-    }
-    html, body {
-      height: auto !important;
-      min-height: 0 !important;
-      max-height: none !important;
-      overflow: visible !important;
-      margin: 0 !important;
-      padding: 0 !important;
-      background: #ffffff !important;
-      color: #000000 !important;
-    }
-    body > * {
-      page-break-inside: avoid !important;
-      break-inside: avoid !important;
-    }
-    body > *:last-child,
-    .print-ticket,
-    .ticket,
-    .receipt,
-    .ticket-box,
-    #ticketPrintArea,
-    #printArea,
-    [class*="ticket" i],
-    [class*="receipt" i],
-    [id*="ticket" i],
-    [id*="print" i] {
-      page-break-before: avoid !important;
-      page-break-after: avoid !important;
-      break-before: avoid !important;
-      break-after: avoid !important;
-      page-break-inside: avoid !important;
-      break-inside: avoid !important;
-      max-height: 96vh !important;
-    }
-    /* Hide floating toolbars / navs / switchers when printing */
-    #qmsAdminTopThemeBar,
-    #qmsMultiLangServiceBox,
-    .toast,
-    nav,
-    header,
-    footer,
-    button,
-    .no-print {
-      display: none !important;
-    }
-  }
-</style>
-<!-- QMS_SINGLE_PAGE_PRINT_END -->
-
 </head>
 <body data-page="admin">
   <div class="container">
@@ -3775,822 +3720,21 @@
 
 
 
-<!-- QMS_ADMIN_FINAL_CLEAN_START -->
-<style id="qmsAdminFinalCleanStyle">
-  /* Hide top language notice banner completely */
-  .qms-lang-notice,
-  .lang-banner,
-  .language-banner,
-  [data-lang-banner],
-  [id*="langBanner" i],
-  [id*="lang-banner" i],
-  [class*="lang-banner" i],
-  [class*="langBanner" i] {
-    display: none !important;
-    visibility: hidden !important;
-    height: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    overflow: hidden !important;
-  }
 
-  /* Clear Dark & Light mode toggle buttons on admin */
-  #qmsAdminTopThemeBar {
-    position: fixed;
-    top: 8px;
-    right: 8px;
-    z-index: 2147483647;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 4px 6px;
-    border-radius: 999px;
-    background: #1e293b;
-    border: 1px solid #475569;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-  }
-  #qmsAdminTopThemeBar button {
-    padding: 5px 10px;
-    border-radius: 999px;
-    border: none;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    background: transparent;
-    color: #f8fafc;
-  }
-  #qmsAdminTopThemeBar button.active {
-    background: #2563eb;
-    color: #ffffff;
-  }
 
-  /* Light Mode */
-  html.qms-mode-light,
-  html.qms-mode-light body {
-    background: #f1f5f9 !important;
-    background-color: #f1f5f9 !important;
-    color: #0f172a !important;
-  }
-  html.qms-mode-light .card,
-  html.qms-mode-light .panel,
-  html.qms-mode-light .box,
-  html.qms-mode-light .section,
-  html.qms-mode-light .table-wrap,
-  html.qms-mode-light [class*="card" i],
-  html.qms-mode-light [class*="panel" i] {
-    background: #ffffff !important;
-    background-color: #ffffff !important;
-    color: #0f172a !important;
-    border-color: #cbd5e1 !important;
-  }
-  html.qms-mode-light input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),
-  html.qms-mode-light select,
-  html.qms-mode-light textarea {
-    background: #f8fafc !important;
-    background-color: #f8fafc !important;
-    color: #0f172a !important;
-    border-color: #94a3b8 !important;
-  }
-  html.qms-mode-light #qmsAdminTopThemeBar {
-    background: #ffffff;
-    border-color: #cbd5e1;
-  }
-  html.qms-mode-light #qmsAdminTopThemeBar button {
-    color: #0f172a;
-  }
-  html.qms-mode-light #qmsAdminTopThemeBar button.active {
-    background: #1d4ed8;
-    color: #ffffff;
-  }
 
-  /* Dark Mode */
-  html.qms-mode-dark,
-  html.qms-mode-dark body {
-    background: #07111f !important;
-    background-color: #07111f !important;
-    color: #f8fafc !important;
-  }
 
-  /* Multi-language service box */
-  #qmsMultiLangServiceBox {
-    margin: 14px 0;
-    padding: 14px;
-    border-radius: 10px;
-    font-family: Arial, sans-serif;
-    background: #0f172a;
-    border: 1px solid #334155;
-    color: #f8fafc;
-  }
-  html.qms-mode-light #qmsMultiLangServiceBox {
-    background: #ffffff !important;
-    border-color: #cbd5e1 !important;
-    color: #0f172a !important;
-  }
-  #qmsMultiLangServiceBox .qms-svc-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-    gap: 8px;
-  }
-  #qmsMultiLangServiceBox input {
-    padding: 8px 10px;
-    border-radius: 6px;
-    border: 1px solid #475569;
-    background: #07111f;
-    color: #f8fafc;
-    font-size: 13px;
-  }
-  html.qms-mode-light #qmsMultiLangServiceBox input {
-    background: #f8fafc !important;
-    border-color: #94a3b8 !important;
-    color: #0f172a !important;
-  }
-  #qmsMultiLangServiceBox .qms-svc-foot {
-    margin-top: 10px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-  #qmsSaveSvcLangBtn {
-    padding: 8px 14px;
-    border-radius: 7px;
-    border: none;
-    background: #16a34a;
-    color: #ffffff;
-    font-weight: 700;
-    cursor: pointer;
-  }
-</style>
 
-<div id="qmsMultiLangServiceBox">
-  <div style="font-weight:700;font-size:14px;margin-bottom:10px;">Service Name Afaan Hundaaf (Oromo, Amharic, English, Somali, Arabic)</div>
-  <div class="qms-svc-grid">
-    <input type="text" id="qmsSvcKeyInput" placeholder="Maqaa Service Bu'uuraa" />
-    <input type="text" id="qmsSvcOmInput" placeholder="Afaan Oromo" />
-    <input type="text" id="qmsSvcAmInput" placeholder="አማርኛ" />
-    <input type="text" id="qmsSvcEnInput" placeholder="English" />
-    <input type="text" id="qmsSvcSoInput" placeholder="Af-Soomaali" />
-    <input type="text" id="qmsSvcArInput" placeholder="العربية" dir="auto" />
-  </div>
-  <div class="qms-svc-foot">
-    <button type="button" id="qmsSaveSvcLangBtn">Afaan 5aniin Ol Kaayi</button>
-    <span id="qmsSvcLangMsg" style="font-size:13px;font-weight:600;"></span>
-  </div>
-</div>
 
-<div id="qmsAdminTopThemeBar" role="group" aria-label="Dark and Light Mode">
-  <button type="button" id="qmsDarkBtn">Dark</button>
-  <button type="button" id="qmsLightBtn">Light</button>
-</div>
 
-<script id="qmsAdminFinalCleanScript">
-(function() {
-  var THEME_KEY = "qms_admin_theme_mode";
-  var SVC_KEY = "qms_service_translations_v1";
-
-  function hideTopLangNotice() {
-    var needles = [
-      "afaan asirratti filatame",
-      "fuula sirna guutuu irratti ofumaan hojjeta",
-      "sochii jiru"
-    ];
-    document.querySelectorAll("div, section, p, span, header, aside").forEach(function(el) {
-      if (!el || !el.textContent) return;
-      if (["HTML", "BODY", "MAIN"].indexOf(el.tagName) !== -1) return;
-      if (el.id === "qmsMultiLangServiceBox" || el.id === "qmsAdminTopThemeBar") return;
-      var txt = el.textContent.replace(/\s+/g, " ").trim().toLowerCase();
-      if (!txt || txt.length > 260) return;
-      if (needles.some(function(n) { return txt.indexOf(n) !== -1; })) {
-        el.style.setProperty("display", "none", "important");
-      }
-    });
-  }
-
-  function getMode() {
-    try {
-      var m = localStorage.getItem(THEME_KEY);
-      if (m === "light" || m === "dark") return m;
-    } catch (e) {}
-    return "light";
-  }
-
-  function setMode(mode) {
-    var clean = (mode === "dark") ? "dark" : "light";
-    try { localStorage.setItem(THEME_KEY, clean); } catch (e) {}
-    var isLight = (clean === "light");
-    document.documentElement.classList.toggle("qms-mode-light", isLight);
-    document.documentElement.classList.toggle("qms-mode-dark", !isLight);
-    if (document.body) {
-      document.body.classList.toggle("qms-mode-light", isLight);
-      document.body.classList.toggle("qms-mode-dark", !isLight);
-    }
-    var bDark = document.getElementById("qmsDarkBtn");
-    var bLight = document.getElementById("qmsLightBtn");
-    if (bDark) bDark.classList.toggle("active", !isLight);
-    if (bLight) bLight.classList.toggle("active", isLight);
-  }
-
-  function loadSvc() {
-    try { return JSON.parse(localStorage.getItem(SVC_KEY) || "{}"); } catch (e) { return {}; }
-  }
-  function saveSvc(m) {
-    try { localStorage.setItem(SVC_KEY, JSON.stringify(m)); } catch (e) {}
-  }
-
-  var bDark = document.getElementById("qmsDarkBtn");
-  var bLight = document.getElementById("qmsLightBtn");
-  if (bDark) bDark.addEventListener("click", function() { setMode("dark"); });
-  if (bLight) bLight.addEventListener("click", function() { setMode("light"); });
-
-  var saveBtn = document.getElementById("qmsSaveSvcLangBtn");
-  if (saveBtn) {
-    saveBtn.addEventListener("click", function() {
-      var k = (document.getElementById("qmsSvcKeyInput").value || "").trim();
-      var om = (document.getElementById("qmsSvcOmInput").value || "").trim();
-      var am = (document.getElementById("qmsSvcAmInput").value || "").trim();
-      var en = (document.getElementById("qmsSvcEnInput").value || "").trim();
-      var so = (document.getElementById("qmsSvcSoInput").value || "").trim();
-      var ar = (document.getElementById("qmsSvcArInput").value || "").trim();
-      var msg = document.getElementById("qmsSvcLangMsg");
-
-      if (!k) {
-        if (msg) { msg.style.color = "#ef4444"; msg.textContent = "Maqaa service bu'uuraa galchi"; }
-        return;
-      }
-      var payload = {
-        service_key: k,
-        om: om || k,
-        am: am || om || k,
-        en: en || k,
-        so: so || om || k,
-        ar: ar || en || k
-      };
-      var map = loadSvc();
-      map[k] = { om: payload.om, am: payload.am, en: payload.en, so: payload.so, ar: payload.ar };
-      saveSvc(map);
-
-      fetch("/api/service-translations", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      }).then(function(r) { return r.json(); })
-        .then(function(res) {
-          if (res && res.ok && res.all) {
-            saveSvc(Object.assign({}, loadSvc(), res.all));
-          }
-          if (msg) { msg.style.color = "#16a34a"; msg.textContent = "Galmaa'eera: " + k; }
-        }).catch(function() {
-          if (msg) { msg.style.color = "#16a34a"; msg.textContent = "Galmaa'eera (local): " + k; }
-        });
-    });
-  }
-
-  setMode(getMode());
-  hideTopLangNotice();
-  var mo = new MutationObserver(hideTopLangNotice);
-  if (document.body) mo.observe(document.body, { childList: true, subtree: true });
-  setTimeout(hideTopLangNotice, 350);
-  setTimeout(hideTopLangNotice, 1200);
-})();
-</script>
-<!-- QMS_ADMIN_FINAL_CLEAN_END -->
-
-
-<!-- QMS_ADMIN_FULL_THEME_SYNC_START -->
-<style id="qmsAdminFullThemeSyncStyle">
-  /* Light mode across all admin cards, rows, inputs, selects, and inline dark backgrounds */
-  html.qms-mode-light,
-  html.qms-mode-light body {
-    background: #f1f5f9 !important;
-    background-color: #f1f5f9 !important;
-    color: #0f172a !important;
-  }
-  html.qms-mode-light .card,
-  html.qms-mode-light .item-row,
-  html.qms-mode-light .dir-item,
-  html.qms-mode-light .color-group,
-  html.qms-mode-light .badge {
-    background: #ffffff !important;
-    background-color: #ffffff !important;
-    color: #0f172a !important;
-    border-color: #cbd5e1 !important;
-  }
-  html.qms-mode-light .dir-item.active {
-    background: #dcfce7 !important;
-    border-color: #16a34a !important;
-    color: #052e16 !important;
-  }
-  html.qms-mode-light input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),
-  html.qms-mode-light select,
-  html.qms-mode-light textarea {
-    background: #f8fafc !important;
-    background-color: #f8fafc !important;
-    color: #0f172a !important;
-    border-color: #94a3b8 !important;
-  }
-  html.qms-mode-light [style*="background:#0f172a"],
-  html.qms-mode-light [style*="background: #0f172a"],
-  html.qms-mode-light [style*="background-color:#0f172a"],
-  html.qms-mode-light [style*="background-color: #0f172a"],
-  html.qms-mode-light [style*="background:#1e293b"],
-  html.qms-mode-light [style*="background: #1e293b"],
-  html.qms-mode-light [style*="background-color:#1e293b"],
-  html.qms-mode-light [style*="background-color: #1e293b"] {
-    background-color: #f8fafc !important;
-    color: #0f172a !important;
-    border-color: #cbd5e1 !important;
-  }
-
-  /* Dark mode restoration */
-  html.qms-mode-dark,
-  html.qms-mode-dark body {
-    background: #0f172a !important;
-    background-color: #0f172a !important;
-    color: #f8fafc !important;
-  }
-</style>
-
-<script id="qmsAdminFullThemeSyncScript">
-(function() {
-  function syncInlineDarkElements(isLight) {
-    var darkHexes = ["#0f172a", "#1e293b", "#07111f", "#111827"];
-    document.querySelectorAll("*").forEach(function(el) {
-      if (!el || !el.style) return;
-      if (el.id === "qmsAdminTopThemeBar" || (el.closest && el.closest("#qmsAdminTopThemeBar"))) return;
-      var bg = (el.style.backgroundColor || "").replace(/\s+/g, "").toLowerCase();
-      var matchesDark = (
-        bg === "rgb(15,23,42)" ||
-        bg === "rgb(30,41,59)" ||
-        bg === "rgb(7,17,31)" ||
-        bg === "rgb(17,24,39)" ||
-        darkHexes.indexOf(bg) !== -1
-      );
-      if (isLight && matchesDark) {
-        if (!el.dataset.qmsOrigBg) {
-          el.dataset.qmsOrigBg = el.style.backgroundColor || "#0f172a";
-          el.dataset.qmsOrigColor = el.style.color || "#f8fafc";
-        }
-        el.style.setProperty("background-color", el.tagName === "INPUT" || el.tagName === "SELECT" || el.tagName === "TEXTAREA" ? "#f8fafc" : "#ffffff", "important");
-        el.style.setProperty("color", "#0f172a", "important");
-      } else if (!isLight && el.dataset.qmsOrigBg) {
-        el.style.setProperty("background-color", el.dataset.qmsOrigBg, "important");
-        el.style.setProperty("color", el.dataset.qmsOrigColor || "#f8fafc", "important");
-      }
-
-      // Keep Background Image section visible after refresh
-      var t = (el.textContent || "").toLowerCase();
-      if (t.length < 400 && (t.indexOf("background image") !== -1 || t.indexOf("bg image") !== -1)) {
-        if (el.style.display === "none") {
-          el.style.display = "";
-        }
-        el.style.visibility = "visible";
-        el.style.opacity = "1";
-      }
-    });
-  }
-
-  function runSync() {
-    var isLight = document.documentElement.classList.contains("qms-mode-light");
-    syncInlineDarkElements(isLight);
-  }
-
-  runSync();
-  document.addEventListener("click", function() { setTimeout(runSync, 50); });
-  setInterval(runSync, 700);
-})();
-</script>
-<!-- QMS_ADMIN_FULL_THEME_SYNC_END -->
-
-
-<!-- QMS_ADMIN_POLISH_V3_START -->
-<style id="qmsAdminPolishV3Style">
-  /* 1. Light mode: force dark TV/Media card & all dark sections to light */
-  html.qms-mode-light .card,
-  html.qms-mode-light .item-row,
-  html.qms-mode-light .dir-item,
-  html.qms-mode-light .color-group,
-  html.qms-mode-light .badge,
-  html.qms-mode-light [class*="tv" i][class*="card" i],
-  html.qms-mode-light [class*="media" i][class*="card" i],
-  html.qms-mode-light [class*="box" i],
-  html.qms-mode-light [class*="panel" i],
-  html.qms-mode-light section,
-  html.qms-mode-light article {
-    background-color: #ffffff !important;
-    color: #0f172a !important;
-    border-color: #cbd5e1 !important;
-  }
-
-  /* Keep primary action buttons readable in light mode */
-  html.qms-mode-light button.btn-save,
-  html.qms-mode-light .btn-save {
-    background-color: #16a34a !important;
-    color: #ffffff !important;
-  }
-  html.qms-mode-light button.btn-open,
-  html.qms-mode-light .btn-open {
-    background-color: #0284c7 !important;
-    color: #ffffff !important;
-  }
-  html.qms-mode-light button.btn-delete,
-  html.qms-mode-light .btn-delete {
-    background-color: #dc2626 !important;
-    color: #ffffff !important;
-  }
-
-  /* 2. Prevent bottom controls overlap */
-  body {
-    padding-bottom: 92px !important;
-  }
-
-  /* 3. Clean Dark & Light switcher bar */
-  #qmsAdminTopThemeBar {
-    position: fixed;
-    top: 8px;
-    right: 8px;
-    z-index: 2147483647;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 4px 6px;
-    border-radius: 999px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-  }
-  #qmsAdminTopThemeBar button {
-    padding: 5px 10px;
-    border-radius: 999px;
-    border: none;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-</style>
-
-<script id="qmsAdminPolishV3Script">
-(function() {
-  function fixLightDarkCardsAndOverlap() {
-    var isLight = document.documentElement.classList.contains("qms-mode-light");
-
-    // Fix any container/card/div with dark inline/computed background when in Light mode
-    document.querySelectorAll("div, section, article, aside, form, fieldset").forEach(function(el) {
-      if (!el || !el.style) return;
-      if (el.id === "qmsAdminTopThemeBar" || (el.closest && el.closest("#qmsAdminTopThemeBar"))) return;
-      if (["HTML", "BODY"].indexOf(el.tagName) !== -1) return;
-
-      var inlineBg = (el.style.backgroundColor || el.style.background || "").replace(/\s+/g, "").toLowerCase();
-      var hasDarkInline = (
-        inlineBg.indexOf("#07111f") !== -1 ||
-        inlineBg.indexOf("#0f172a") !== -1 ||
-        inlineBg.indexOf("#1e293b") !== -1 ||
-        inlineBg.indexOf("rgb(7,17,31)") !== -1 ||
-        inlineBg.indexOf("rgb(15,23,42)") !== -1 ||
-        inlineBg.indexOf("rgb(30,41,59)") !== -1
-      );
-
-      if (isLight && hasDarkInline) {
-        if (!el.dataset.qmsV3DarkBg) {
-          el.dataset.qmsV3DarkBg = el.style.backgroundColor || el.style.background || "#0f172a";
-          el.dataset.qmsV3DarkColor = el.style.color || "#f8fafc";
-        }
-        el.style.setProperty("background-color", "#ffffff", "important");
-        el.style.setProperty("background-image", "none", "important");
-        el.style.setProperty("color", "#0f172a", "important");
-        el.style.setProperty("border-color", "#cbd5e1", "important");
-      } else if (!isLight && el.dataset.qmsV3DarkBg) {
-        el.style.setProperty("background-color", el.dataset.qmsV3DarkBg, "important");
-        el.style.setProperty("color", el.dataset.qmsV3DarkColor || "#f8fafc", "important");
-      }
-    });
-
-    // Separate overlapping fixed/floating bottom elements if any
-    var fixedEls = [];
-    document.querySelectorAll("*").forEach(function(el) {
-      if (!el || el.id === "qmsAdminTopThemeBar") return;
-      var st = window.getComputedStyle(el);
-      if (st.position === "fixed" && st.display !== "none") {
-        var r = el.getBoundingClientRect();
-        if (r.width > 0 && r.height > 0 && r.bottom > window.innerHeight - 120) {
-          fixedEls.push({ el: el, rect: r });
-        }
-      }
-    });
-    for (var i = 0; i < fixedEls.length; i++) {
-      for (var j = i + 1; j < fixedEls.length; j++) {
-        var a = fixedEls[i].rect, b = fixedEls[j].rect;
-        var overlap = !(a.right < b.left || a.left > b.right || a.bottom < b.top || a.top > b.bottom);
-        if (overlap) {
-          fixedEls[j].el.style.setProperty("bottom", (window.innerHeight - a.top + 8) + "px", "important");
-        }
-      }
-    }
-  }
-
-  fixLightDarkCardsAndOverlap();
-  document.addEventListener("click", function() { setTimeout(fixLightDarkCardsAndOverlap, 60); });
-  setInterval(fixLightDarkCardsAndOverlap, 800);
-})();
-</script>
-<!-- QMS_ADMIN_POLISH_V3_END -->
-
-
-<!-- QMS_ADMIN_POLISH_V4_START -->
-<style id="qmsAdminPolishV4Style">
-  /* 1. Improve readability on orange route/permission banners */
-  [style*="background: #f97316"],
-  [style*="background:#f97316"],
-  [style*="background: #ea580c"],
-  [style*="background:#ea580c"],
-  [style*="orange"] {
-    color: #0f172a !important;
-    font-weight: 700 !important;
-  }
-
-  /* 2. Light mode support for Background Image Manager & dark cards */
-  html.qms-mode-light #qmsAdminTopThemeBar {
-    background: #ffffff !important;
-    border: 1px solid #cbd5e1 !important;
-  }
-  html.qms-mode-light #qmsAdminTopThemeBar button {
-    color: #0f172a !important;
-  }
-  html.qms-mode-light #qmsAdminTopThemeBar button.active {
-    background: #1d4ed8 !important;
-    color: #ffffff !important;
-  }
-
-  /* 3. Extra bottom breathing room for floating voice/sound controls */
-  body {
-    padding-bottom: 110px !important;
-  }
-</style>
-
-<script id="qmsAdminPolishV4Script">
-(function() {
-  function polishV4() {
-    var isLight = document.documentElement.classList.contains("qms-mode-light");
-
-    // Ensure orange banners have high-contrast dark text & clear links
-    document.querySelectorAll("div, p, span, a, strong").forEach(function(el) {
-      if (!el || !el.style) return;
-      var bg = (el.style.backgroundColor || el.style.background || "").replace(/\s+/g, "").toLowerCase();
-      if (bg.indexOf("249,115,22") !== -1 || bg.indexOf("234,88,12") !== -1 || bg.indexOf("#f97316") !== -1 || bg.indexOf("#ea580c") !== -1) {
-        el.style.setProperty("color", "#0f172a", "important");
-        el.querySelectorAll("a, span, strong, code").forEach(function(ch) {
-          ch.style.setProperty("color", "#0f172a", "important");
-          ch.style.setProperty("font-weight", "700", "important");
-        });
-      }
-    });
-
-    // Fix dark cards in Light mode
-    if (isLight) {
-      document.querySelectorAll("div, section, article").forEach(function(el) {
-        if (!el || !el.style) return;
-        if (el.id === "qmsAdminTopThemeBar" || (el.closest && el.closest("#qmsAdminTopThemeBar"))) return;
-        var st = window.getComputedStyle(el);
-        var bg = (st.backgroundColor || "").replace(/\s+/g, "");
-        if (bg === "rgb(30,41,59)" || bg === "rgb(15,23,42)" || bg === "rgb(7,17,31)") {
-          if (el.getBoundingClientRect().height > 80) {
-            el.style.setProperty("background-color", "#ffffff", "important");
-            el.style.setProperty("color", "#0f172a", "important");
-            el.style.setProperty("border-color", "#cbd5e1", "important");
-          }
-        }
-      });
-    }
-  }
-
-  polishV4();
-  document.addEventListener("click", function() { setTimeout(polishV4, 60); });
-  setInterval(polishV4, 900);
-})();
-</script>
-<!-- QMS_ADMIN_POLISH_V4_END -->
-
-
-<!-- QMS_ADMIN_FINAL_FIX_V5_START -->
-<style id="qmsAdminFinalFixV5Style">
-  /* Guarantee Dark/Light bar is always visible at top-right */
-  #qmsAdminTopThemeBar {
-    position: fixed !important;
-    top: 8px !important;
-    right: 8px !important;
-    left: auto !important;
-    bottom: auto !important;
-    z-index: 2147483647 !important;
-    display: inline-flex !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-    align-items: center !important;
-    gap: 5px !important;
-    padding: 4px 7px !important;
-    border-radius: 999px !important;
-    background: #1e293b !important;
-    border: 1px solid #64748b !important;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35) !important;
-  }
-  #qmsAdminTopThemeBar button {
-    display: inline-block !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-    padding: 5px 11px !important;
-    border-radius: 999px !important;
-    border: none !important;
-    font-size: 12px !important;
-    font-weight: 700 !important;
-    cursor: pointer !important;
-    background: transparent !important;
-    color: #f8fafc !important;
-  }
-  #qmsAdminTopThemeBar button.active {
-    background: #2563eb !important;
-    color: #ffffff !important;
-  }
-
-  /* Light mode styling for #qmsAdminTopThemeBar */
-  html.qms-mode-light #qmsAdminTopThemeBar {
-    background: #ffffff !important;
-    border: 1px solid #cbd5e1 !important;
-  }
-  html.qms-mode-light #qmsAdminTopThemeBar button {
-    color: #0f172a !important;
-  }
-  html.qms-mode-light #qmsAdminTopThemeBar button.active {
-    background: #1d4ed8 !important;
-    color: #ffffff !important;
-  }
-
-  /* Keep bottom content above floating sound/voice buttons */
-  body {
-    padding-bottom: 120px !important;
-  }
-</style>
-
-<script id="qmsAdminFinalFixV5Script">
-(function() {
-  var THEME_KEY = "qms_admin_theme_mode";
-
-  function ensureTopThemeBar() {
-    var bar = document.getElementById("qmsAdminTopThemeBar");
-    if (!bar) {
-      bar = document.createElement("div");
-      bar.id = "qmsAdminTopThemeBar";
-      bar.setAttribute("role", "group");
-      bar.setAttribute("aria-label", "Dark and Light Mode");
-
-      var bDark = document.createElement("button");
-      bDark.type = "button";
-      bDark.id = "qmsDarkBtn";
-      bDark.textContent = "Dark";
-
-      var bLight = document.createElement("button");
-      bLight.type = "button";
-      bLight.id = "qmsLightBtn";
-      bLight.textContent = "Light";
-
-      bar.appendChild(bDark);
-      bar.appendChild(bLight);
-      document.body.appendChild(bar);
-    }
-
-    var bDark = document.getElementById("qmsDarkBtn");
-    var bLight = document.getElementById("qmsLightBtn");
-
-    function apply(m) {
-      var clean = (m === "light") ? "light" : "dark";
-      try { localStorage.setItem(THEME_KEY, clean); } catch (e) {}
-      var isLight = (clean === "light");
-      document.documentElement.classList.toggle("qms-mode-light", isLight);
-      document.documentElement.classList.toggle("qms-mode-dark", !isLight);
-      if (document.body) {
-        document.body.classList.toggle("qms-mode-light", isLight);
-        document.body.classList.toggle("qms-mode-dark", !isLight);
-      }
-      if (bDark) bDark.classList.toggle("active", !isLight);
-      if (bLight) bLight.classList.toggle("active", isLight);
-    }
-
-    if (bDark && !bDark.dataset.qmsBound) {
-      bDark.dataset.qmsBound = "1";
-      bDark.addEventListener("click", function() { apply("dark"); });
-    }
-    if (bLight && !bLight.dataset.qmsBound) {
-      bLight.dataset.qmsBound = "1";
-      bLight.addEventListener("click", function() { apply("light"); });
-    }
-
-    var saved = "dark";
-    try {
-      var v = localStorage.getItem(THEME_KEY);
-      if (v === "light" || v === "dark") saved = v;
-    } catch (e) {}
-    apply(saved);
-  }
-
-  ensureTopThemeBar();
-  setInterval(ensureTopThemeBar, 1000);
-})();
-</script>
-<!-- QMS_ADMIN_FINAL_FIX_V5_END -->
-
-
-<!-- QMS_ADMIN_TICKER_EDITOR_START -->
-<div id="qmsLiveTickerAdminCard" class="card" style="margin:14px 0;padding:16px;border-radius:14px;">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-    <strong style="font-size:15px;">Live Text Jala TV Irra Deemu (Ticker / Marquee Edit)</strong>
-    <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;cursor:pointer;">
-      <input type="checkbox" id="qmsTickerEnabledChk" checked /> Mul'isi (Active)
-    </label>
-  </div>
-  <textarea id="qmsLiveTickerInput" rows="3" placeholder="Barreeffama jala TV irra deemu asitti barreessi yookaan gulaali..." style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;font-size:14px;resize:vertical;"></textarea>
-  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;">
-    <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;">
-      Saffisa (Speed sec):
-      <input type="number" id="qmsTickerSpeedInput" min="5" max="120" value="30" style="width:72px;padding:6px 8px;border-radius:6px;" />
-    </label>
-    <button type="button" id="qmsSaveTickerBtn" class="btn-save" style="padding:8px 16px;border-radius:8px;border:none;font-weight:700;cursor:pointer;">Ol Kaayi & Live Jijjiiri</button>
-    <span id="qmsTickerStatusMsg" style="font-size:13px;font-weight:700;"></span>
-  </div>
-</div>
-
-<script id="qmsAdminTickerEditorScript">
-(function() {
-  var LOCAL_KEY = "qms_live_ticker_config";
-  var txtEl = document.getElementById("qmsLiveTickerInput");
-  var spdEl = document.getElementById("qmsTickerSpeedInput");
-  var chkEl = document.getElementById("qmsTickerEnabledChk");
-  var btnEl = document.getElementById("qmsSaveTickerBtn");
-  var msgEl = document.getElementById("qmsTickerStatusMsg");
-
-  function fillForm(data) {
-    if (!data) return;
-    if (txtEl && typeof data.text === "string" && data.text.trim()) txtEl.value = data.text;
-    if (spdEl && data.speed) spdEl.value = data.speed;
-    if (chkEl && typeof data.enabled === "boolean") chkEl.checked = data.enabled;
-  }
-
-  try {
-    fillForm(JSON.parse(localStorage.getItem(LOCAL_KEY) || "null"));
-  } catch (e) {}
-
-  fetch("/api/ticker-text")
-    .then(function(r) { return r.json(); })
-    .then(function(res) {
-      if (res && res.ok) {
-        fillForm(res);
-        try { localStorage.setItem(LOCAL_KEY, JSON.stringify(res)); } catch (e) {}
-      }
-    }).catch(function() {});
-
-  if (btnEl) {
-    btnEl.addEventListener("click", function() {
-      var payload = {
-        text: txtEl ? txtEl.value.trim() : "",
-        speed: spdEl ? parseInt(spdEl.value || "30", 10) : 30,
-        enabled: chkEl ? !!chkEl.checked : true
-      };
-      try { localStorage.setItem(LOCAL_KEY, JSON.stringify(payload)); } catch (e) {}
-      if (msgEl) { msgEl.style.color = "#eab308"; msgEl.textContent = "Ol kaa'amaa jira..."; }
-
-      fetch("/api/ticker-text", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      })
-      .then(function(r) { return r.json(); })
-      .then(function(res) {
-        if (res && res.ok) {
-          try { localStorage.setItem(LOCAL_KEY, JSON.stringify(res)); } catch (e) {}
-          if (msgEl) { msgEl.style.color = "#16a34a"; msgEl.textContent = "Live jijjiirameera!"; }
-        }
-      })
-      .catch(function() {
-        if (msgEl) { msgEl.style.color = "#16a34a"; msgEl.textContent = "Ol kaa'ameera (Local)!"; }
-      });
-    });
-  }
-})();
-</script>
-<!-- QMS_ADMIN_TICKER_EDITOR_END -->
-
-
-<!-- QMS_ADMIN_LAYOUT_FIX_V7_START -->
-<style id="qmsAdminLayoutFixV7Style">
-  /* 1. Prevent fixed Dark/Light pill from overlapping page title */
+<!-- QMS_ADMIN_UNIFIED_CLEAN_START -->
+<style id="qmsAdminUnifiedCleanStyle">
   body {
     padding-top: 44px !important;
-    padding-bottom: 120px !important;
+    padding-bottom: 110px !important;
     overflow-x: hidden !important;
   }
-  #qmsAdminTopThemeBar {
-    top: 6px !important;
-    right: 8px !important;
-    transform: scale(0.92);
-    transform-origin: top right;
-  }
-
-  /* 2. Allow wrapped, non-clipped labels and full text inside admin cards */
-  .card, .card * , div, span, button, input, label {
+  .card, .card *, div, span, button, input, label {
     max-width: 100% !important;
     box-sizing: border-box !important;
   }
@@ -4599,44 +3743,90 @@
     line-height: 1.25 !important;
     height: auto !important;
   }
-
-  /* 3. Keep orange/colored inner banners fitting cleanly without horizontal cut-off */
-  [style*="overflow-x: auto"], [style*="overflow-x:scroll"] {
-    overflow-x: visible !important;
-    flex-wrap: wrap !important;
-  }
-
-  /* 4. Prevent Code input from shrinking too narrow next to long labels */
   input[placeholder*="Code" i], input[name*="code" i] {
     min-width: 130px !important;
   }
+  #qmsCleanAdminTickerCard {
+    margin: 14px 0;
+    padding: 14px;
+    border-radius: 14px;
+    border: 1px solid #475569;
+  }
+  @media print {
+    #qmsCleanAdminTickerCard { display: none !important; }
+  }
 </style>
 
-<script id="qmsAdminLayoutFixV7Script">
-(function() {
-  function fixAdminTextAndOverflow() {
-    // Fix dangling "(" at end of button/heading labels like "TV Screen (" or "Mini Screen ("
-    document.querySelectorAll("button, a, h1, h2, h3, h4, span, div").forEach(function(el) {
-      if (!el || el.children.length > 0) return;
-      var t = (el.textContent || "").trim();
-      if (t.endsWith("(")) {
-        el.textContent = t.slice(0, -1).trim();
-      }
-    });
+<div id="qmsCleanAdminTickerCard" class="card">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+    <strong style="font-size:15px;">Live Text Jala TV Irra Deemu (Ticker Edit)</strong>
+    <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;cursor:pointer;">
+      <input type="checkbox" id="qmsCleanTickerEnabled" checked /> Mul'isi (Active)
+    </label>
+  </div>
+  <textarea id="qmsCleanTickerInput" rows="3" placeholder="Barreeffama jala TV irra deemu asitti gulaali..." style="width:100%;padding:10px;border-radius:8px;font-size:14px;"></textarea>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;">
+    <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;">
+      Saffisa (sec):
+      <input type="number" id="qmsCleanTickerSpeed" min="5" max="120" value="26" style="width:70px;padding:6px 8px;border-radius:6px;" />
+    </label>
+    <button type="button" id="qmsCleanTickerSave" style="padding:8px 16px;border-radius:8px;border:none;background:#16a34a;color:#fff;font-weight:700;cursor:pointer;">Ol Kaayi & Live Jijjiiri</button>
+    <span id="qmsCleanTickerStatus" style="font-size:13px;font-weight:700;"></span>
+  </div>
+</div>
 
-    // Ensure cards do not clip horizontal rows tightly
-    document.querySelectorAll("div").forEach(function(d) {
-      if (!d || !d.style) return;
-      if (d.scrollWidth > d.clientWidth + 2) {
-        d.style.setProperty("overflow-x", "auto", "important");
+<script id="qmsCleanAdminScript">
+(function() {
+  // Clean dangling "(" at end of labels
+  document.querySelectorAll("button, a, h1, h2, h3, h4, span, div").forEach(function(el) {
+    if (!el || el.children.length > 0) return;
+    var t = (el.textContent || "").trim();
+    if (t.endsWith("(")) el.textContent = t.slice(0, -1).trim();
+  });
+
+  var inp = document.getElementById("qmsCleanTickerInput");
+  var spd = document.getElementById("qmsCleanTickerSpeed");
+  var chk = document.getElementById("qmsCleanTickerEnabled");
+  var btn = document.getElementById("qmsCleanTickerSave");
+  var st  = document.getElementById("qmsCleanTickerStatus");
+
+  fetch("/api/ticker-text?t=" + Date.now(), { cache: "no-store" })
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      if (d && d.ok) {
+        if (inp && typeof d.text === "string") inp.value = d.text;
+        if (spd && d.speed) spd.value = d.speed;
+        if (chk && typeof d.enabled === "boolean") chk.checked = d.enabled;
       }
+    }).catch(function() {});
+
+  if (btn) {
+    btn.addEventListener("click", function() {
+      var payload = {
+        text: inp ? inp.value.trim() : "",
+        speed: spd ? parseInt(spd.value || "26", 10) : 26,
+        enabled: chk ? !!chk.checked : true
+      };
+      if (st) { st.style.color = "#eab308"; st.textContent = "Ol kaa'amaa jira..."; }
+      fetch("/api/ticker-text", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(res) {
+        if (res && res.ok && st) {
+          st.style.color = "#16a34a";
+          st.textContent = "Live jijjiirameera!";
+        }
+      })
+      .catch(function() {
+        if (st) { st.style.color = "#dc2626"; st.textContent = "Dogoggora uumame"; }
+      });
     });
   }
-
-  fixAdminTextAndOverflow();
-  setInterval(fixAdminTextAndOverflow, 1500);
 })();
 </script>
-<!-- QMS_ADMIN_LAYOUT_FIX_V7_END -->
+<!-- QMS_ADMIN_UNIFIED_CLEAN_END -->
 
 </body>
