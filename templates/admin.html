@@ -3875,4 +3875,28 @@
 </script>
 <!-- QMS_STOP_OLD_RECORDED_AUDIO_END -->
 
+
+<!-- QMS_BG_MANAGER_FIX_START -->
+<style id="qmsBgManagerFixStyle">
+  body {
+    padding-bottom: 115px !important;
+  }
+  /* Ensure background image preview cards show all action buttons clearly above bottom bar */
+  [class*="bg" i] .card, [id*="bg" i] .card,
+  .background-card, .bg-card, .media-card {
+    margin-bottom: 16px !important;
+    padding-bottom: 14px !important;
+    overflow: visible !important;
+  }
+  [class*="bg" i] button, [id*="bg" i] button {
+    margin-top: 6px !important;
+    position: relative !important;
+    z-index: 2 !important;
+  }
+  @media print {
+    #qmsBgManagerFixStyle { display: none !important; }
+  }
+</style>
+<!-- QMS_BG_MANAGER_FIX_END -->
+
 </body>
