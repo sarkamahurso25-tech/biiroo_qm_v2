@@ -1498,5 +1498,149 @@
 </script>
 <!-- QMS_GLOBAL_LANGUAGE_SYNC_END -->
 
+
+<!-- QMS_TV_EMP_TICKET_ROW_START -->
+<style id="qmsTvEmpTicketRowStyle">
+  #qmsTvHeroEmpStrip {
+    margin-top: 12px !important;
+    padding: 10px 14px !important;
+    border-radius: 12px !important;
+    background: rgba(2, 6, 23, 0.72) !important;
+    border: 1px solid rgba(56, 189, 248, 0.45) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    flex-wrap: wrap !important;
+  }
+  #qmsTvHeroEmpLeft {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    min-width: 0 !important;
+  }
+  #qmsTvHeroPhoto {
+    width: 54px !important;
+    height: 54px !important;
+    border-radius: 50% !important;
+    object-fit: cover !important;
+    object-position: center top !important;
+    border: 2px solid #22c55e !important;
+    background: #1e293b !important;
+    flex-shrink: 0 !important;
+  }
+  #qmsTvHeroEmpName {
+    font-size: 16px !important;
+    font-weight: 800 !important;
+    color: #f8fafc !important;
+    line-height: 1.25 !important;
+  }
+  #qmsTvHeroEmpPhone {
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    color: #4ade80 !important;
+    margin-top: 2px !important;
+  }
+  #qmsTvHeroTicketBadge {
+    padding: 6px 12px !important;
+    border-radius: 10px !important;
+    background: rgba(34, 197, 94, 0.16) !important;
+    border: 1px solid #22c55e !important;
+    color: #86efac !important;
+    font-size: 14px !important;
+    font-weight: 900 !important;
+    white-space: nowrap !important;
+  }
+  @media print {
+    #qmsTvHeroEmpStrip { display: none !important; }
+  }
+</style>
+
+<script id="qmsTvEmpTicketRowScript">
+(function() {
+  function fmtPhoto(src) {
+    if (!src) return "";
+    src = String(src).trim();
+    if (!src || src === "None" || src === "null" || src === "undefined") return "";
+    if (src.startsWith("http://") || src.startsWith("https://") || src.startsWith("/")) {
+      return src + (src.indexOf("?") === -1 ? "?v=" + Date.now() : "");
+    }
+    if (src.startsWith("static/")) return "/" + src + "?v=" + Date.now();
+    return "/uploads/" + encodeURIComponent(src) + "?v=" + Date.now();
+  }
+
+  function ensureHeroEmpStrip() {
+    var hero = document.getElementById("heroCard");
+    if (!hero) return null;
+    var strip = document.getElementById("qmsTvHeroEmpStrip");
+    if (!strip) {
+      strip = document.createElement("div");
+      strip.id = "qmsTvHeroEmpStrip";
+      strip.innerHTML =
+        '<div id="qmsTvHeroEmpLeft">' +
+          '<img id="qmsTvHeroPhoto" src="" alt="Officer" style="display:none;" />' +
+          '<div>' +
+            '<div id="qmsTvHeroEmpName">Hojjetaa Kaawuntarii</div>' +
+            '<div id="qmsTvHeroEmpPhone">📞 ---</div>' +
+          '</div>' +
+        '</div>' +
+        '<div id="qmsTvHeroTicketBadge">TICKET: ---</div>';
+      hero.appendChild(strip);
+    }
+    return strip;
+  }
+
+  function syncEmpNamePhoneAndTicket() {
+    ensureHeroEmpStrip();
+    fetch("/api/tv/active?t=" + Date.now(), { cache: "no-store" })
+      .then(function(r) { return r.json(); })
+      .then(function(d) {
+        if (!d) return;
+        var act = d.active || (Array.isArray(d.active_tickets) && d.active_tickets[0]) || (Array.isArray(d.recent) && d.recent[0]) || null;
+        var cntFallback = (!act && Array.isArray(d.counters) && d.counters[0]) ? d.counters[0] : null;
+        var item = act || cntFallback;
+        if (!item) return;
+
+        var empName = item.employee_name || ("Kaawuntarii #" + (item.counter_number || ""));
+        var empPhone = item.phone ? ("📞 " + item.phone) : "📞 ---";
+        var tktNo = item.ticket_number || (document.getElementById("heroTicket") && document.getElementById("heroTicket").textContent.trim()) || "---";
+        var photoUrl = fmtPhoto(item.employee_photo || "");
+
+        var hImg = document.getElementById("qmsTvHeroPhoto");
+        var hName = document.getElementById("qmsTvHeroEmpName");
+        var hPhone = document.getElementById("qmsTvHeroEmpPhone");
+        var hTkt = document.getElementById("qmsTvHeroTicketBadge");
+
+        if (hName) hName.textContent = empName;
+        if (hPhone) hPhone.textContent = empPhone;
+        if (hTkt) hTkt.textContent = "TICKET: " + tktNo;
+        if (hImg) {
+          if (photoUrl) {
+            hImg.src = photoUrl;
+            hImg.style.display = "block";
+          } else {
+            hImg.style.display = "none";
+          }
+        }
+
+        // Also enrich bottom counter card with phone + ticket side by side
+        var fEmp = document.getElementById("qmsTvFooterEmpName");
+        var fSvc = document.getElementById("qmsTvFooterService");
+        if (fEmp) {
+          fEmp.textContent = empName + (item.phone ? (" • 📞 " + item.phone) : "");
+        }
+        if (fSvc) {
+          fSvc.textContent = "Tikkeettii: " + tktNo + (item.service_name ? (" • " + item.service_name) : "");
+        }
+      })
+      .catch(function() {});
+  }
+
+  syncEmpNamePhoneAndTicket();
+  setInterval(syncEmpNamePhoneAndTicket, 2500);
+})();
+</script>
+<!-- QMS_TV_EMP_TICKET_ROW_END -->
+
 </body>
 </html>
