@@ -2282,5 +2282,79 @@
 </script>
 <!-- QMS_TV_SINGLE_STABLE_TABLE_END -->
 
+
+<!-- QMS_TV_STATUS_BOX_LOCK_START -->
+<script id="qmsTvStatusBoxLockScript">
+(function() {
+  var STATUS_MAP = {
+    am: {
+      called: "ተጠርቷል",
+      serving: "በአገልግሎት ላይ",
+      waiting: "በመጠባበቅ ላይ"
+    },
+    om: {
+      called: "Waamameera",
+      serving: "Tajaajilaa Jira",
+      waiting: "Eegaa Jira"
+    },
+    en: {
+      called: "Called",
+      serving: "Serving",
+      waiting: "Waiting"
+    }
+  };
+
+  function normLang(raw) {
+    if (!raw) return "";
+    var s = String(raw).toLowerCase().trim();
+    if (s === "am" || s.indexOf("amh") === 0 || s.indexOf("አማ") === 0) return "am";
+    if (s === "om" || s.indexOf("orm") === 0 || s.indexOf("oro") === 0 || s.indexOf("afaan") === 0) return "om";
+    if (s === "en" || s.indexOf("eng") === 0) return "en";
+    return "";
+  }
+
+  function detectLang() {
+    var txt = (document.body && document.body.innerText) || "";
+    if (/ቀጥታ የወረፋ ማሳያ|አሁን በአገልግሎት ላይ|ካውንተር\s*\/\s*ሁኔታ|ተጠርቷል/.test(txt)) return "am";
+    if (/AGARSIISA TARREE KALLATTII|AMMA TAJAAJILAMAA JIRA|Waamameera/.test(txt)) return "om";
+    try {
+      var q = new URLSearchParams(window.location.search || "");
+      var ql = normLang(q.get("lang") || q.get("afaan") || "");
+      if (ql) return ql;
+    } catch (e) {}
+    return "en";
+  }
+
+  function lockStatusText() {
+    var lang = detectLang();
+    var map = STATUS_MAP[lang] || STATUS_MAP.en;
+
+    var heroCard = document.getElementById("heroCard");
+    var scopes = heroCard ? [heroCard, document.body] : [document.body];
+
+    scopes.forEach(function(scope) {
+      if (!scope) return;
+      scope.querySelectorAll("div, span, p, strong, b").forEach(function(el) {
+        if (!el || el.children.length > 0) return;
+        var raw = (el.textContent || "").trim();
+        if (!raw) return;
+
+        if (/^(called|waamameera|ተጠርቷል)$/i.test(raw)) {
+          if (el.textContent !== map.called) el.textContent = map.called;
+        } else if (/^(serving|tajaajilaa jira|በአገልግሎት ላይ)$/i.test(raw)) {
+          if (el.textContent !== map.serving) el.textContent = map.serving;
+        } else if (/^(waiting|eegaa jira|በመጠባበቅ ላይ)$/i.test(raw)) {
+          if (el.textContent !== map.waiting) el.textContent = map.waiting;
+        }
+      });
+    });
+  }
+
+  lockStatusText();
+  setInterval(lockStatusText, 600);
+})();
+</script>
+<!-- QMS_TV_STATUS_BOX_LOCK_END -->
+
 </body>
 </html>
