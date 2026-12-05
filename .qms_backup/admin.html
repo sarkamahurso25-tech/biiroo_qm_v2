@@ -965,7 +965,7 @@
             <div class="item-row">
               <div class="item-meta">
                 <div style="display:flex;align-items:center;gap:10px;">
-                  ${c.employee_photo ? `<img src="/uploads/${encodeURIComponent(c.employee_photo)}" alt="${escHtml(c.employee_name || "")}" style="width:42px;height:42px;border-radius:50%;object-fit:cover;border:1.5px solid #38bdf8;flex-shrink:0;">` : `<div style="width:42px;height:42px;border-radius:50%;background:#1e293b;border:1px solid #475569;display:flex;align-items:center;justify-content:center;font-weight:800;color:#94a3b8;flex-shrink:0;">#${escHtml(c.counter_number)}</div>`}
+                  ${c.employee_photo ? `<img src="/uploads/${encodeURIComponent(c.employee_photo)}?v=${Date.now()}" alt="${escHtml(c.employee_name || "")}" style="width:42px;height:42px;border-radius:50%;object-fit:cover;border:1.5px solid #38bdf8;flex-shrink:0;">` : `<div style="width:42px;height:42px;border-radius:50%;background:#1e293b;border:1px solid #475569;display:flex;align-items:center;justify-content:center;font-weight:800;color:#94a3b8;flex-shrink:0;">#${escHtml(c.counter_number)}</div>`}
                   <div>
                     <span class="badge">Counter ${escHtml(c.counter_number)}</span>
                     <strong style="margin-left:6px;">${escHtml(c.employee_name || "Officer")}</strong>
@@ -1041,24 +1041,69 @@
       if (numInput === null || !numInput.trim()) return;
       const employeeName = prompt("Maqaa Hojjettootaa haaromsi:", current.employee_name || "");
       if (employeeName === null || !employeeName.trim()) return;
+      const phoneInput = prompt("Bilbila haaromsi (duwwaa dhiisuu ni dandeessa):", current.phone || "");
+      if (phoneInput === null) return;
 
-      const payload = {
-        id: Number(id),
-        counter_number: Number(numInput.trim()) || current.counter_number,
-        employee_name: employeeName.trim(),
-        directorate_id: current.directorate_id ?? null,
-        service_id: current.service_id ?? null
-      };
+      const counterNumber = Number(numInput.trim()) || current.counter_number;
+      const cleanName = employeeName.trim();
+      const cleanPhone = phoneInput.trim();
+      const dirId = current.directorate_id ?? "";
+      const srvId = current.service_id ?? "";
 
-      let res = await fetch(`/api/counters/${id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
+      const chosenFile = await new Promise((resolve) => {
+        const picker = document.createElement("input");
+        picker.type = "file";
+        picker.accept = "image/*";
+        picker.style.position = "fixed";
+        picker.style.left = "-9999px";
+        document.body.appendChild(picker);
+
+        let settled = false;
+        const finish = (fileObj) => {
+          if (settled) return;
+          settled = true;
+          window.removeEventListener("focus", onWinFocus);
+          if (picker.parentNode) picker.parentNode.removeChild(picker);
+          resolve(fileObj || null);
+        };
+
+        const onWinFocus = () => {
+          setTimeout(() => {
+            if (!settled) finish(picker.files && picker.files[0] ? picker.files[0] : null);
+          }, 350);
+        };
+
+        picker.addEventListener("change", () => {
+          finish(picker.files && picker.files[0] ? picker.files[0] : null);
+        });
+        window.addEventListener("focus", onWinFocus);
+        picker.click();
       });
 
-      if (res.status === 404 || res.status === 405) {
-        res = await fetch(`/api/counters/${id}`, {
-          method: "POST",
+      let res;
+      if (chosenFile) {
+        const fd = new FormData();
+        fd.append("counter_number", counterNumber);
+        fd.append("employee_name", cleanName);
+        fd.append("phone", cleanPhone);
+        if (dirId !== "" && dirId !== null) fd.append("directorate_id", dirId);
+        if (srvId !== "" && srvId !== null) fd.append("service_id", srvId);
+        fd.append("employee_photo", chosenFile);
+        res = await fetch(`/api/counters/${id}?t=${Date.now()}`, {
+          method: "PUT",
+          body: fd
+        });
+      } else {
+        const payload = {
+          id: Number(id),
+          counter_number: counterNumber,
+          employee_name: cleanName,
+          phone: cleanPhone,
+          directorate_id: current.directorate_id ?? null,
+          service_id: current.service_id ?? null
+        };
+        res = await fetch(`/api/counters/${id}?t=${Date.now()}`, {
+          method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         });
@@ -1069,7 +1114,7 @@
         alert(`Counter edit hin dandeenye (Status ${res.status}). ${errText}`);
         return;
       }
-      showToast("Counter updated");
+      showToast(chosenFile ? "Counter & photo updated" : "Counter updated");
       await loadAdminCounters();
     }
 
@@ -4122,5 +4167,77 @@
 })();
 </script>
 <!-- QMS_ADMIN_COUNTER_PHOTO_EDIT_END -->
+
+
+
+<!-- QMS_ADMIN_FILE_INPUT_AND_LANG_FIX_START -->
+<style id="qmsAdminFileInputAndLangStyle">
+  /* Prevent file input filename (e.g. 1000005009.jpg) from overflowing outside its card */
+  input[type="file"] {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .form-group, .field, .input-group, .card, .box {
+    max-width: 100% !important;
+    overflow-x: clip !important;
+  }
+</style>
+
+<script id="qmsAdminFileInputAndLangScript">
+(function() {
+  var AM_MAP = {
+    "Maqaa Hojjettootaa (Officer)": "የሰራተኛ ስም (Officer)",
+    "Bilbila (fkn +251...)": "ስልክ (ምሳሌ +251...)",
+    "Suuraa": "ፎቶ",
+    "Counter # (e.g. 1)": "የካውንተር ቁጥር (ምሳሌ 1)"
+  };
+  var OM_MAP = {
+    "ካውንተሮች": "Kaawuntariiwwan",
+    "አስቀምጥ": "Ol Kaayi",
+    "አርም": "Gulaali",
+    "ሰርዝ": "Haqi",
+    "የሰራተኛ ስም (Officer)": "Maqaa Hojjettootaa (Officer)",
+    "ስልክ (ምሳሌ +251...)": "Bilbila (fkn +251...)",
+    "ፎቶ": "Suuraa",
+    "የካውንተር ቁጥር (ምሳሌ 1)": "Counter # (e.g. 1)"
+  };
+
+  function currentLangMode() {
+    var bodyTxt = (document.body && document.body.innerText) || "";
+    if (/Afaan:\s*AM/i.test(bodyTxt)) return "am";
+    if (/Afaan:\s*OM/i.test(bodyTxt)) return "om";
+    try {
+      var v = (localStorage.getItem("qms_selected_lang") || localStorage.getItem("lang") || "").toLowerCase();
+      if (v.indexOf("am") === 0) return "am";
+      if (v.indexOf("om") === 0) return "om";
+    } catch (e) {}
+    return "";
+  }
+
+  function syncAdminLangLabels() {
+    var mode = currentLangMode();
+    if (!mode) return;
+    var dict = mode === "am" ? AM_MAP : OM_MAP;
+
+    document.querySelectorAll("label, span, div, button, h1, h2, h3, h4").forEach(function(el) {
+      if (!el || el.children.length > 0) return;
+      var t = (el.textContent || "").trim();
+      if (dict[t]) el.textContent = dict[t];
+    });
+    document.querySelectorAll("input, textarea").forEach(function(inp) {
+      var ph = (inp.getAttribute("placeholder") || "").trim();
+      if (dict[ph]) inp.setAttribute("placeholder", dict[ph]);
+    });
+  }
+
+  syncAdminLangLabels();
+  setInterval(syncAdminLangLabels, 2000);
+})();
+</script>
+<!-- QMS_ADMIN_FILE_INPUT_AND_LANG_FIX_END -->
 
 </body>

@@ -2712,6 +2712,36 @@ for _rule in list(app.url_map.iter_rules()):
 # --- QMS_COUNTER_EDIT_PHOTO_END ---
 
 
+
+# --- QMS_KIOSK_COUNTER_TV_SYNC_START ---
+for _rule in list(app.url_map.iter_rules()):
+    if _rule.rule == "/api/tv/active":
+        _orig_tv_active = app.view_functions[_rule.endpoint]
+        def _wrapped_tv_active(*args, **kwargs):
+            resp = _orig_tv_active(*args, **kwargs)
+            try:
+                from flask import Response
+                import json as _json
+                if isinstance(resp, Response):
+                    payload = _json.loads(resp.get_data(as_text=True))
+                elif isinstance(resp, tuple):
+                    payload = resp[0].get_json(silent=True) or {}
+                else:
+                    payload = resp.get_json(silent=True) or {}
+
+                active_list = payload.get("active_tickets") or []
+                counters_list = payload.get("counters") or []
+                if not active_list and counters_list:
+                    first_cnt = counters_list[0]
+                    payload["active_counter"] = first_cnt
+            except Exception:
+                pass
+            return resp
+        app.view_functions[_rule.endpoint] = _wrapped_tv_active
+        break
+# --- QMS_KIOSK_COUNTER_TV_SYNC_END ---
+
+
 if __name__ == "__main__":
     init_db()
     app.run(host="0.0.0.0", port=5000, debug=True)

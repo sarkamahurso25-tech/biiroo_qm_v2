@@ -4240,4 +4240,163 @@
 </script>
 <!-- QMS_ADMIN_FILE_INPUT_AND_LANG_FIX_END -->
 
+
+<!-- QMS_ADMIN_REGISTERED_TICKETS_START -->
+<style id="qmsAdminRegTicketsStyle">
+  #qmsRegTicketsCard {
+    margin: 18px 0 !important;
+    padding: 16px !important;
+    border-radius: 14px !important;
+    background: rgba(15, 23, 42, 0.88) !important;
+    border: 1px solid rgba(56, 189, 248, 0.35) !important;
+    color: #f8fafc !important;
+  }
+  #qmsRegTicketsHeader {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    flex-wrap: wrap !important;
+    margin-bottom: 12px !important;
+  }
+  #qmsRegTicketsTitle {
+    font-size: 16px !important;
+    font-weight: 800 !important;
+    color: #38bdf8 !important;
+  }
+  #qmsRefreshTicketsBtn {
+    padding: 6px 12px !important;
+    border-radius: 8px !important;
+    border: 1px solid #38bdf8 !important;
+    background: rgba(56, 189, 248, 0.14) !important;
+    color: #e0f2fe !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+  }
+  .qms-tkt-row {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    padding: 10px 12px !important;
+    margin-bottom: 8px !important;
+    border-radius: 10px !important;
+    background: rgba(2, 6, 23, 0.65) !important;
+    border: 1px solid rgba(148, 163, 184, 0.2) !important;
+    flex-wrap: wrap !important;
+  }
+  .qms-tkt-meta {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex-wrap: wrap !important;
+  }
+  .qms-tkt-num {
+    font-weight: 900 !important;
+    color: #4ade80 !important;
+    font-size: 14px !important;
+  }
+  .qms-tkt-status {
+    padding: 2px 8px !important;
+    border-radius: 999px !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    background: rgba(56, 189, 248, 0.18) !important;
+    color: #7dd3fc !important;
+  }
+  .qms-tkt-del-btn {
+    padding: 6px 12px !important;
+    border-radius: 8px !important;
+    border: none !important;
+    background: #ef4444 !important;
+    color: #ffffff !important;
+    font-weight: 800 !important;
+    cursor: pointer !important;
+  }
+</style>
+
+<script id="qmsAdminRegTicketsScript">
+(function() {
+  function esc(v) {
+    return String(v == null ? "" : v)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function ensureCard() {
+    if (document.getElementById("qmsRegTicketsCard")) return document.getElementById("qmsRegTicketsCard");
+    var card = document.createElement("section");
+    card.id = "qmsRegTicketsCard";
+    card.innerHTML =
+      '<div id="qmsRegTicketsHeader">' +
+        '<div id="qmsRegTicketsTitle">Tikkeettiiwwan Galmaa'an (Haquu / Delete)</div>' +
+        '<button type="button" id="qmsRefreshTicketsBtn">Haaromsi</button>' +
+      '</div>' +
+      '<div id="qmsRegTicketsList"><div style="color:#94a3b8;font-size:13px;">Fe'aa jira...</div></div>';
+
+    var target = document.getElementById("adminCountersList") || document.querySelector("main") || document.body;
+    if (target && target.parentNode) {
+      target.parentNode.insertBefore(card, target.nextSibling);
+    } else {
+      document.body.appendChild(card);
+    }
+    document.getElementById("qmsRefreshTicketsBtn").addEventListener("click", loadRegisteredTickets);
+    return card;
+  }
+
+  window.deleteRegisteredTicket = async function(ticketId, ticketCode) {
+    if (!confirm("Tikkeettii " + (ticketCode || ("#" + ticketId)) + " haquu barbaaddaa? TV irrattis battalumatti ni bada.")) return;
+    try {
+      var res = await fetch("/api/tickets/" + encodeURIComponent(ticketId) + "?t=" + Date.now(), {
+        method: "DELETE"
+      });
+      if (!res.ok) {
+        alert("Tikkeettii haquu hin dandeenye.");
+        return;
+      }
+      if (typeof showToast === "function") showToast("Tikkeettiin haqameera");
+      await loadRegisteredTickets();
+    } catch (e) {
+      alert("Dogoggora qunnamtii uumameera.");
+    }
+  };
+
+  async function loadRegisteredTickets() {
+    ensureCard();
+    var listEl = document.getElementById("qmsRegTicketsList");
+    if (!listEl) return;
+    try {
+      var res = await fetch("/api/tickets?t=" + Date.now(), { cache: "no-store" });
+      if (!res.ok) return;
+      var items = await res.json();
+      if (!Array.isArray(items) || items.length === 0) {
+        listEl.innerHTML = '<div style="color:#94a3b8;font-size:13px;">Tikkeettiin galmaa'e hin jiru.</div>';
+        return;
+      }
+      listEl.innerHTML = items.map(function(t) {
+        var cntLabel = t.counter_number ? (" • Counter #" + esc(t.counter_number)) : "";
+        var svcLabel = t.service_name ? (" • " + esc(t.service_name)) : "";
+        return (
+          '<div class="qms-tkt-row">' +
+            '<div class="qms-tkt-meta">' +
+              '<span class="qms-tkt-num">' + esc(t.ticket_number || ("#" + t.id)) + '</span>' +
+              '<span class="qms-tkt-status">' + esc(t.status || "waiting") + '</span>' +
+              '<span style="font-size:12px;color:#cbd5e1;">' + esc(t.created_at || "") + cntLabel + svcLabel + '</span>' +
+            '</div>' +
+            '<button type="button" class="qms-tkt-del-btn" onclick="deleteRegisteredTicket(' + Number(t.id) + ', '' + esc(t.ticket_number || "") + '')">Haqi</button>' +
+          '</div>'
+        );
+      }).join("");
+    } catch (e) {}
+  }
+
+  ensureCard();
+  loadRegisteredTickets();
+  setInterval(loadRegisteredTickets, 4000);
+})();
+</script>
+<!-- QMS_ADMIN_REGISTERED_TICKETS_END -->
+
 </body>

@@ -2742,6 +2742,44 @@ for _rule in list(app.url_map.iter_rules()):
 # --- QMS_KIOSK_COUNTER_TV_SYNC_END ---
 
 
+
+# --- QMS_ADMIN_TICKET_DELETE_API_START ---
+@app.route("/api/tickets", methods=["GET"])
+def api_list_tickets():
+    conn = get_db()
+    cur = conn.cursor()
+    rows = cur.execute("""
+        SELECT t.id, t.ticket_number, t.status, t.created_at, t.called_at,
+               t.directorate_id, t.service_id, t.counter_id,
+               d.name AS directorate_name,
+               s.name AS service_name,
+               c.counter_number, c.employee_name
+        FROM tickets t
+        LEFT JOIN directorates d ON t.directorate_id = d.id
+        LEFT JOIN services s ON t.service_id = s.id
+        LEFT JOIN counters c ON t.counter_id = c.id
+        ORDER BY t.id DESC
+        LIMIT 200
+    """).fetchall()
+    conn.close()
+    return jsonify([dict(r) for r in rows])
+
+
+@app.route("/api/tickets/<int:ticket_id>", methods=["DELETE"])
+def api_delete_ticket(ticket_id):
+    conn = get_db()
+    cur = conn.cursor()
+    existing = cur.execute("SELECT id FROM tickets WHERE id = ?", (ticket_id,)).fetchone()
+    if not existing:
+        conn.close()
+        return jsonify({"error": "Ticket not found"}), 404
+    cur.execute("DELETE FROM tickets WHERE id = ?", (ticket_id,))
+    conn.commit()
+    conn.close()
+    return jsonify({"ok": True, "deleted_id": ticket_id})
+# --- QMS_ADMIN_TICKET_DELETE_API_END ---
+
+
 if __name__ == "__main__":
     init_db()
     app.run(host="0.0.0.0", port=5000, debug=True)
