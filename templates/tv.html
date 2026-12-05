@@ -1265,5 +1265,91 @@
 </script>
 <!-- QMS_TV_SINGLE_CLEAN_FIX_END -->
 
+
+<!-- QMS_TV_EMP_PHOTO_CARD_START -->
+<style id="qmsTvEmpPhotoCardStyle">
+  #qmsTvEmpPhotoBox {
+    width: 48px !important;
+    height: 48px !important;
+    border-radius: 50% !important;
+    overflow: hidden !important;
+    flex-shrink: 0 !important;
+    border: 2px solid #22c55e !important;
+    background: #1e293b !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    color: #ffffff !important;
+    font-weight: 800 !important;
+    font-size: 16px !important;
+  }
+  #qmsTvEmpPhotoBox img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center top !important;
+    display: block !important;
+  }
+  @media print {
+    #qmsTvEmpPhotoBox { display: none !important; }
+  }
+</style>
+
+<script id="qmsTvEmpPhotoCardScript">
+(function() {
+  function resolveEmpPhotoUrl(src) {
+    if (!src) return "";
+    src = String(src).trim();
+    if (!src || src === "None" || src === "null" || src === "undefined") return "";
+    if (src.startsWith("http://") || src.startsWith("https://") || src.startsWith("/")) return src;
+    if (src.startsWith("static/")) return "/" + src;
+    return "/uploads/" + encodeURIComponent(src);
+  }
+
+  function empInitials(name) {
+    var parts = String(name || "QM").trim().split(/\s+/).filter(Boolean);
+    return parts.length ? parts.slice(0, 2).map(function(p) { return p[0].toUpperCase(); }).join("") : "QM";
+  }
+
+  function ensurePhotoInFooterCard() {
+    var footer = document.getElementById("qmsTvCounterFooterCard");
+    if (!footer) return;
+    if (!document.getElementById("qmsTvEmpPhotoBox")) {
+      var box = document.createElement("div");
+      box.id = "qmsTvEmpPhotoBox";
+      box.innerHTML = '<span id="qmsTvEmpPhotoInit">QM</span>';
+      footer.insertBefore(box, footer.firstChild);
+    }
+  }
+
+  function syncEmpPhoto() {
+    ensurePhotoInFooterCard();
+    fetch("/api/tv/active?t=" + Date.now(), { cache: "no-store" })
+      .then(function(r) { return r.json(); })
+      .then(function(d) {
+        if (!d) return;
+        var act = d.active || (Array.isArray(d.recent) && d.recent[0]) || (Array.isArray(d.counters) && d.counters[0]) || null;
+        if (!act) return;
+        var name = act.employee_name || ("Kaawuntarii #" + (act.counter_number || "1"));
+        var url = resolveEmpPhotoUrl(act.employee_photo || "");
+        var box = document.getElementById("qmsTvEmpPhotoBox");
+        if (!box) return;
+        if (url) {
+          box.innerHTML =
+            '<img src="' + url + '" alt="' + name + '" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />' +
+            '<span style="display:none;width:100%;height:100%;align-items:center;justify-content:center;">' + empInitials(name) + '</span>';
+        } else {
+          box.innerHTML = '<span>' + empInitials(name) + '</span>';
+        }
+      })
+      .catch(function() {});
+  }
+
+  syncEmpPhoto();
+  setInterval(syncEmpPhoto, 2500);
+})();
+</script>
+<!-- QMS_TV_EMP_PHOTO_CARD_END -->
+
 </body>
 </html>
