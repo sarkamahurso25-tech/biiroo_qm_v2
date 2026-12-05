@@ -1905,5 +1905,166 @@
 </script>
 <!-- QMS_TV_COUNTER_ROWS_TABLE_END -->
 
+
+<!-- QMS_TV_SELECTED_LANG_SYNC_START -->
+<script id="qmsTvSelectedLangSyncScript">
+(function() {
+  var I18N = {
+    am: {
+      liveDisplay: "ቀጥታ የወረፋ ማሳያ",
+      nowServing: "አሁን በአገልግሎት ላይ",
+      counterStatus: "ካውንተር / ሁኔታ",
+      called: "ተጠርቷል",
+      serving: "በአገልግሎት ላይ",
+      waiting: "በመጠባበቅ ላይ",
+      ticketPrefix: "ቲኬት",
+      counterPrefix: "ካውንተር",
+      otherTickets: "ሌሎች ቲኬቶች / በመጠባበቅ እና የቅርብ ጊዜ",
+      colEmp: "ሰራተኛ / ፎቶ / ስልክ",
+      colTicket: "ቲኬት",
+      colService: "አገልግሎት",
+      colCounter: "ካውንተር"
+    },
+    om: {
+      liveDisplay: "AGARSIISA TARREE KALLATTII",
+      nowServing: "AMMA TAJAAJILAMAA JIRA",
+      counterStatus: "KAAWUNTARII / HAALA",
+      called: "WAAMAMEERA",
+      serving: "TAJAAJILAA JIRA",
+      waiting: "EEGAA JIRA",
+      ticketPrefix: "TIKKEETTII",
+      counterPrefix: "Kaawuntarii",
+      otherTickets: "TIKKEETTIIWWAN BIRAAN / EEGAA JIRAN & DHIYOON",
+      colEmp: "HOJJETAA / SUURAA / BILBILA",
+      colTicket: "TIKKEETTII",
+      colService: "TAJAAJILA",
+      colCounter: "KAAWUNTARII"
+    },
+    en: {
+      liveDisplay: "LIVE QUEUE DISPLAY",
+      nowServing: "NOW SERVING",
+      counterStatus: "COUNTER / STATUS",
+      called: "CALLED",
+      serving: "SERVING",
+      waiting: "WAITING",
+      ticketPrefix: "TICKET",
+      counterPrefix: "Counter",
+      otherTickets: "OTHER TICKETS / WAITING & RECENT",
+      colEmp: "OFFICER / PHOTO / PHONE",
+      colTicket: "TICKET",
+      colService: "SERVICE",
+      colCounter: "COUNTER"
+    }
+  };
+
+  function normLang(raw) {
+    if (!raw) return "";
+    var s = String(raw).toLowerCase().trim();
+    if (s === "am" || s.indexOf("amh") === 0 || s.indexOf("አማ") === 0) return "am";
+    if (s === "om" || s.indexOf("orm") === 0 || s.indexOf("oro") === 0 || s.indexOf("afaan") === 0) return "om";
+    if (s === "en" || s.indexOf("eng") === 0) return "en";
+    return "";
+  }
+
+  function detectLang(apiData) {
+    var fromApi = normLang(
+      (apiData && (apiData.lang || apiData.language || apiData.afaan || (apiData.config && (apiData.config.lang || apiData.config.language || apiData.config.afaan)))) || ""
+    );
+    if (fromApi) return fromApi;
+
+    try {
+      var params = new URLSearchParams(window.location.search || "");
+      var qLang = normLang(params.get("lang") || params.get("afaan") || "");
+      if (qLang) return qLang;
+    } catch (e) {}
+
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i) || "";
+        if (/lang|afaan|locale/i.test(k)) {
+          var v = normLang(localStorage.getItem(k));
+          if (v) return v;
+        }
+      }
+    } catch (e) {}
+
+    var txt = (document.body && document.body.innerText) || "";
+    if (/Afaan:\s*AM/i.test(txt)) return "am";
+    if (/Afaan:\s*OM/i.test(txt)) return "om";
+    if (/Afaan:\s*EN/i.test(txt)) return "en";
+    return "om";
+  }
+
+  function applyTvLanguage(apiData) {
+    var lang = detectLang(apiData);
+    var t = I18N[lang] || I18N.om;
+
+    // 1. Update counter table headers cleanly
+    var hdr = document.getElementById("qmsTvCounterRowsHeader");
+    if (hdr && hdr.children && hdr.children.length >= 4) {
+      hdr.children[0].textContent = t.colEmp;
+      hdr.children[1].textContent = t.colTicket;
+      hdr.children[2].textContent = t.colService;
+      hdr.children[3].textContent = t.colCounter;
+    }
+
+    // 2. Update ticket badge prefix
+    var badge = document.getElementById("qmsTvHeroTicketBadge");
+    if (badge) {
+      var curTxt = badge.textContent || "";
+      var parts = curTxt.split(":");
+      var valPart = parts.length > 1 ? parts.slice(1).join(":").trim() : curTxt.trim();
+      badge.textContent = t.ticketPrefix + ": " + (valPart || "---");
+    }
+
+    // 3. Translate known leaf labels across TV
+    var replacements = {
+      "LIVE QUEUE DISPLAY": t.liveDisplay,
+      "AGARSIISA TARREE KALLATTII": t.liveDisplay,
+      "ቀጥታ የወረፋ ማሳያ": t.liveDisplay,
+      "NOW SERVING": t.nowServing,
+      "AMMA TAJAAJILAMAA JIRA": t.nowServing,
+      "አሁን በአገልግሎት ላይ": t.nowServing,
+      "COUNTER / STATUS": t.counterStatus,
+      "KAAWUNTARII / HAALA": t.counterStatus,
+      "ካውንተር / ሁኔታ": t.counterStatus,
+      "OTHER TICKETS / WAITING & RECENT": t.otherTickets,
+      "TIKKEETTIIWWAN BIRAAN / EEGAA JIRAN & DHIYOON": t.otherTickets,
+      "ሌሎች ቲኬቶች / በመጠባበቅ እና የቅርብ ጊዜ": t.otherTickets
+    };
+
+    document.querySelectorAll("div, span, p, h1, h2, h3, h4, button").forEach(function(el) {
+      if (!el || el.children.length > 0) return;
+      if (el.id === "qmsTvCounterRowsHeader" || el.closest("#qmsTvCounterRowsHeader")) return;
+      var raw = (el.textContent || "").trim();
+      if (replacements[raw]) {
+        el.textContent = replacements[raw];
+      } else if (/^(called|waamameera|ተጠርቷል)$/i.test(raw)) {
+        el.textContent = t.called;
+      } else if (/^(serving|tajaajilaa jira|በአገልግሎት ላይ)$/i.test(raw)) {
+        el.textContent = t.serving;
+      } else if (/^(waiting|eegaa jira|በመጠባበቅ ላይ)$/i.test(raw)) {
+        el.textContent = t.waiting;
+      } else if (/^Counter\s+#?(\d+)$/i.test(raw)) {
+        el.textContent = raw.replace(/^Counter/i, t.counterPrefix);
+      } else if (/^Tikkeettii:/i.test(raw)) {
+        el.textContent = raw.replace(/^Tikkeettii:/i, t.ticketPrefix + ":");
+      }
+    });
+  }
+
+  function pollAndApplyLang() {
+    fetch("/api/tv/active?t=" + Date.now(), { cache: "no-store" })
+      .then(function(r) { return r.json(); })
+      .then(function(d) { applyTvLanguage(d); })
+      .catch(function() { applyTvLanguage(null); });
+  }
+
+  pollAndApplyLang();
+  setInterval(pollAndApplyLang, 2000);
+})();
+</script>
+<!-- QMS_TV_SELECTED_LANG_SYNC_END -->
+
 </body>
 </html>

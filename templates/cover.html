@@ -1841,14 +1841,14 @@
       document.documentElement.style.setProperty("height", "100vh", "important");
       document.documentElement.style.setProperty("margin", "0", "important");
       document.documentElement.style.setProperty("padding", "0", "important");
-      document.documentElement.style.setProperty("overflow", "hidden", "important");
+      document.documentElement.style.setProperty("overflow-y", "auto", "important"); document.documentElement.style.setProperty("overflow-x", "hidden", "important");
 
       if (document.body) {
         document.body.style.setProperty("width", "100vw", "important");
         document.body.style.setProperty("height", "100vh", "important");
         document.body.style.setProperty("margin", "0", "important");
         document.body.style.setProperty("padding", "0", "important");
-        document.body.style.setProperty("overflow", "hidden", "important");
+        document.body.style.setProperty("overflow-y", "auto", "important"); document.body.style.setProperty("overflow-x", "hidden", "important");
       }
 
       window.scrollTo(0, 0);
@@ -2319,6 +2319,44 @@
 })();
 </script>
 <!-- QMS_GLOBAL_LANGUAGE_SYNC_END -->
+
+
+<!-- QMS_COVER_SCROLL_UNLOCK_START -->
+<style id="qmsCoverScrollUnlockStyle">
+  html, body {
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    height: auto !important;
+    min-height: 100% !important;
+    max-height: none !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y pinch-zoom !important;
+    position: static !important;
+  }
+  .page, .wrapper, .container, .main, .content, .cover-wrap, .grid-wrap {
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+</style>
+<script id="qmsCoverScrollUnlockScript">
+(function() {
+  function unlockScroll() {
+    [document.documentElement, document.body].forEach(function(el) {
+      if (!el) return;
+      el.style.setProperty("overflow-y", "auto", "important");
+      el.style.setProperty("overflow-x", "hidden", "important");
+      el.style.setProperty("height", "auto", "important");
+      el.style.setProperty("max-height", "none", "important");
+      el.style.setProperty("-webkit-overflow-scrolling", "touch", "important");
+      el.style.setProperty("touch-action", "pan-y pinch-zoom", "important");
+    });
+  }
+  unlockScroll();
+  setInterval(unlockScroll, 1500);
+})();
+</script>
+<!-- QMS_COVER_SCROLL_UNLOCK_END -->
 
 </body>
 </html>
