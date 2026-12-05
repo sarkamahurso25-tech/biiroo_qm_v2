@@ -2356,5 +2356,77 @@
 </script>
 <!-- QMS_TV_STATUS_BOX_LOCK_END -->
 
+
+<!-- QMS_TV_HERO_COUNTER_LOCK_START -->
+<script id="qmsTvHeroCounterLockScript">
+(function() {
+  var STATUS_WORDS = {
+    am: {
+      called: "ተጠርቷል",
+      serving: "በአገልግሎት ላይ",
+      waiting: "በመጠባበቅ ላይ"
+    },
+    om: {
+      called: "Waamameera",
+      serving: "Tajaajilaa Jira",
+      waiting: "Eegaa Jira"
+    },
+    en: {
+      called: "Called",
+      serving: "Serving",
+      waiting: "Waiting"
+    }
+  };
+
+  function normLang(raw) {
+    if (!raw) return "";
+    var s = String(raw).toLowerCase().trim();
+    if (s === "am" || s.indexOf("amh") === 0 || s.indexOf("አማ") === 0) return "am";
+    if (s === "om" || s.indexOf("orm") === 0 || s.indexOf("oro") === 0 || s.indexOf("afaan") === 0) return "om";
+    if (s === "en" || s.indexOf("eng") === 0) return "en";
+    return "";
+  }
+
+  function detectLang() {
+    var txt = (document.body && document.body.innerText) || "";
+    if (/ቀጥታ የወረፋ ማሳያ|አሁን በአገልግሎት ላይ|ካውንተር\s*\/\s*ሁኔታ|ተጠርቷል/.test(txt)) return "am";
+    if (/AGARSIISA TARREE KALLATTII|AMMA TAJAAJILAMAA JIRA|Waamameera/.test(txt)) return "om";
+    try {
+      var q = new URLSearchParams(window.location.search || "");
+      var ql = normLang(q.get("lang") || q.get("afaan") || "");
+      if (ql) return ql;
+    } catch (e) {}
+    return "en";
+  }
+
+  function syncHeroCounterStatus() {
+    var el = document.getElementById("heroCounter");
+    if (!el) return;
+    var cur = (el.textContent || "").trim();
+    if (!cur || cur === "---") return;
+
+    var lang = detectLang();
+    var W = STATUS_WORDS[lang] || STATUS_WORDS.en;
+    var nextVal = cur;
+
+    if (/^(called|waamameera|ተጠርቷል)$/i.test(cur)) {
+      nextVal = W.called;
+    } else if (/^(serving|tajaajilaa jira|በአገልግሎት ላይ)$/i.test(cur)) {
+      nextVal = W.serving;
+    } else if (/^(waiting|eegaa jira|በመጠባበቅ ላይ)$/i.test(cur)) {
+      nextVal = W.waiting;
+    }
+
+    if (el.textContent !== nextVal) {
+      el.textContent = nextVal;
+    }
+  }
+
+  syncHeroCounterStatus();
+  setInterval(syncHeroCounterStatus, 500);
+})();
+</script>
+<!-- QMS_TV_HERO_COUNTER_LOCK_END -->
+
 </body>
 </html>
