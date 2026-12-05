@@ -950,7 +950,9 @@
       const url = dirId ? `/api/services?directorate_id=${dirId}&t=${Date.now()}` : `/api/services?t=${Date.now()}`;
       const res = await fetch(url, { cache: "no-store" });
       const srvs = res.ok ? await res.json() : [];
-      srvSel.innerHTML = `<option value="">Tajaajila Filadhu</option>` + srvs.map(s =>
+      srvSel.setAttribute("multiple", "multiple");
+      srvSel.style.minHeight = "96px";
+      srvSel.innerHTML = srvs.map(s =>
         `<option value="${s.id}">${escHtml(s.code)} — ${escHtml(s.name)}</option>`
       ).join("");
       if (prevSrv) srvSel.value = prevSrv;
@@ -1009,6 +1011,7 @@
         fd.append("phone", phoneVal);
         if (directorateId !== null) fd.append("directorate_id", directorateId);
         if (serviceId !== null) fd.append("service_id", serviceId);
+        if (selectedSrvIds.length > 0) fd.append("service_ids", selectedSrvIds.join(","));
         fd.append("employee_photo", photoFile);
         res = await fetch("/api/counters", { method: "POST", body: fd });
       } else {
@@ -1020,7 +1023,8 @@
             employee_name: employeeName,
             phone: phoneVal,
             directorate_id: directorateId,
-            service_id: serviceId
+            service_id: serviceId,
+            service_ids: selectedSrvIds
           })
         });
       }

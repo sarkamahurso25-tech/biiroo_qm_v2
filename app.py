@@ -263,6 +263,28 @@ def api_counters():
         phone = (data.get("phone") or "").strip()
         raw_dir = data.get("directorate_id")
         raw_srv = data.get("service_id")
+        raw_srvs = data.get("service_ids")
+        if not raw_srvs and hasattr(request, "form") and request.form:
+            form_list = request.form.getlist("service_ids") or request.form.getlist("service_ids[]")
+            if form_list:
+                raw_srvs = form_list
+        srv_id_list = []
+        if isinstance(raw_srvs, list):
+            for x in raw_srvs:
+                try:
+                    v = int(str(x).strip())
+                    if v not in srv_id_list:
+                        srv_id_list.append(v)
+                except (TypeError, ValueError):
+                    pass
+        elif isinstance(raw_srvs, str) and raw_srvs.strip():
+            for part in raw_srvs.replace(";", ",").split(","):
+                part = part.strip()
+                if part.isdigit():
+                    v = int(part)
+                    if v not in srv_id_list:
+                        srv_id_list.append(v)
+
         try:
             directorate_id = int(raw_dir) if raw_dir not in (None, "", "null") else None
         except (TypeError, ValueError):
@@ -271,6 +293,17 @@ def api_counters():
             service_id = int(raw_srv) if raw_srv not in (None, "", "null") else None
         except (TypeError, ValueError):
             service_id = None
+
+        if srv_id_list and not service_id:
+            service_id = srv_id_list[0]
+        elif service_id and service_id not in srv_id_list:
+            srv_id_list.insert(0, service_id)
+
+        service_ids_str = ",".join(str(x) for x in srv_id_list)
+        cnt_cols = [r[1] for r in cur.execute("PRAGMA table_info(counters)").fetchall()]
+        if "service_ids" not in cnt_cols:
+            cur.execute("ALTER TABLE counters ADD COLUMN service_ids TEXT DEFAULT ''")
+
         photo_filename = ""
         file = request.files.get("employee_photo")
         if file and file.filename:
@@ -279,9 +312,9 @@ def api_counters():
             file.save(os.path.join(app.config["UPLOAD_FOLDER"], photo_filename))
         try:
             cur.execute("""
-                INSERT INTO counters (counter_number, employee_name, employee_photo, phone, directorate_id, service_id)
-                VALUES (?, ?, ?, ?, ?, ?)
-            """, (counter_number, employee_name, photo_filename, phone, directorate_id, service_id))
+                INSERT INTO counters (counter_number, employee_name, employee_photo, phone, directorate_id, service_id, service_ids)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+            """, (counter_number, employee_name, photo_filename, phone, directorate_id, service_id, service_ids_str))
             conn.commit()
         except sqlite3.IntegrityError:
             conn.close()
@@ -487,7 +520,28 @@ def call_next(counter_id):
     eff_srv = req_srv if req_srv else cnt["service_id"]
     cur.execute("UPDATE tickets SET status = 'done' WHERE counter_id = ? AND status IN ('called', 'serving')", (counter_id,))
     nxt = None
-    if eff_srv:
+    cnt_cols_c = [r[1] for r in cur.execute("PRAGMA table_info(counters)").fetchall()]
+    assigned_srvs = []
+    if "service_ids" in cnt_cols_c and cnt["service_ids"]:
+        for part in str(cnt["service_ids"]).split(","):
+            part = part.strip()
+            if part.isdigit():
+                assigned_srvs.append(int(part))
+    if cnt["service_id"] and int(cnt["service_id"]) not in assigned_srvs:
+        assigned_srvs.insert(0, int(cnt["service_id"]))
+
+    if req_srv:
+        nxt = cur.execute("""
+            SELECT t.*, s.name AS service_name FROM tickets t LEFT JOIN services s ON t.service_id = s.id
+            WHERE t.service_id = ? AND t.status = 'waiting' ORDER BY t.id ASC LIMIT 1
+        """, (req_srv,)).fetchone()
+    if not nxt and assigned_srvs:
+        placeholders = ",".join("?" for _ in assigned_srvs)
+        nxt = cur.execute(f"""
+            SELECT t.*, s.name AS service_name FROM tickets t LEFT JOIN services s ON t.service_id = s.id
+            WHERE t.service_id IN ({placeholders}) AND t.status = 'waiting' ORDER BY t.id ASC LIMIT 1
+        """, tuple(assigned_srvs)).fetchone()
+    if not nxt and eff_srv:
         nxt = cur.execute("""
             SELECT t.*, s.name AS service_name FROM tickets t LEFT JOIN services s ON t.service_id = s.id
             WHERE t.service_id = ? AND t.status = 'waiting' ORDER BY t.id ASC LIMIT 1
