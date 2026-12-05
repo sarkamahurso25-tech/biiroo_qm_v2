@@ -4551,47 +4551,90 @@
 
 
 
-<!-- QMS_ADMIN_V2_UNIFIED_START -->
-<style id="qmsAdminV2UnifiedStyle">
-  button[onclick*="theme" i],
-  button[onclick*="Light" i],
-  button[onclick*="Dark" i],
-  button[id*="theme" i],
-  button[class*="theme" i],
+
+<!-- QMS_TOP_BAR_SIDE_BY_SIDE_START -->
+<style id="qmsTopBarSideBySideStyle">
+  button[onclick*="theme" i]:not(#qmsTopThemeBtn),
+  button[onclick*="Light" i]:not(#qmsTopThemeBtn),
+  button[onclick*="Dark" i]:not(#qmsTopThemeBtn),
+  button[id*="theme" i]:not(#qmsTopThemeBtn),
+  button[class*="theme" i]:not(#qmsTopThemeBtn),
   #tvThemeSelect,
   #miniThemeSelect,
   [id*="voice" i],
   [id*="sound" i],
   button[id*="Voice" i],
   button[id*="Sound" i],
-  .qms-hidden-by-lang-clean {
+  .qms-hidden-section {
     display: none !important;
   }
 
-  #qmsSingleLangSwitchBtn {
+  #qmsTopControlsRow {
     position: fixed;
     top: 10px;
     right: 10px;
     z-index: 100000;
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    max-width: calc(100vw - 20px);
+  }
+
+  #qmsTopThemeBtn {
+    background: #1e293b;
+    color: #f8fafc;
+    border: 2px solid rgba(148, 163, 184, 0.55);
+    border-radius: 9px;
+    padding: 6px 11px;
+    font-weight: 800;
+    font-size: 0.82rem;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  }
+
+  #qmsTopLangBtn {
     background: #16a34a;
     color: #ffffff;
-    border: 2px solid rgba(255, 255, 255, 0.3);
-    border-radius: 10px;
-    padding: 7px 13px;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    border-radius: 9px;
+    padding: 6px 11px;
     font-weight: 800;
-    font-size: 0.86rem;
+    font-size: 0.82rem;
     cursor: pointer;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+    white-space: nowrap;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  }
+
+  body.qms-light-mode {
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+  }
+  body.qms-light-mode .card,
+  body.qms-light-mode .panel,
+  body.qms-light-mode .box,
+  body.qms-light-mode section {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+  }
+  body.qms-light-mode input,
+  body.qms-light-mode select,
+  body.qms-light-mode textarea {
+    background: #f8fafc !important;
+    color: #0f172a !important;
+    border-color: #94a3b8 !important;
   }
 </style>
 
-<script id="qmsAdminV2UnifiedScript">
+<script id="qmsTopBarSideBySideScript">
 (function() {
   var LANGS = ["am", "om", "en"];
-  var BTN_TEXT = {
-    am: "🌐 አማርኛ (AM)",
-    om: "🌐 Afaan Oromoo (OM)",
-    en: "🌐 English (EN)"
+  var LANG_LABELS = {
+    am: "🌐 አማርኛ",
+    om: "🌐 Oromoo",
+    en: "🌐 English"
   };
 
   var TERMS = {
@@ -4613,20 +4656,7 @@
       selSrv: "አገልግሎት ይምረጡ",
       phDir: "የአዲስ ዳይሬክቶሬት ስም",
       phCode: "ኮድ (ለምሳሌ SRV)",
-      phSrv: "የአገልግሎት ስም",
-      tvScreen: "የቲቪ ማሳያ (",
-      miniScreen: "አነስተኛ ማሳያ (",
-      qMode: "የወረፋ ሁነታ",
-      mMode: "የሚዲያ ሁነታ",
-      liveTicker: "በቀጥታ የሚንቀሳቀስ ጽሁፍ (Ticker)",
-      showActive: "አሳይ (ንቁ)",
-      speedSec: "ፍጥነት (ሰከንድ):",
-      saveLive: "አስቀምጥ እና ቀጥታ ቀይር",
-      sirna: "ስርዓት (ወረፋ)",
-      suuraaVideo: "ምስል እና ቪዲዮ",
-      faayila: "ፋይል ይምረጡ",
-      fullscreen: "ሙሉ ማያ",
-      tvBani: "ቲቪ ክፈት"
+      phSrv: "የአገልግሎት ስም"
     },
     om: {
       title: "Bulchiinsa QMS — Daayirektoreetota, Tajaajiloota fi Iskiriinota",
@@ -4646,20 +4676,7 @@
       selSrv: "Tajaajila Filadhu",
       phDir: "Maqaa Daayirektoreetii haaraa",
       phCode: "Koodii (fkn SRV)",
-      phSrv: "Maqaa Tajaajilaa",
-      tvScreen: "Iskiriinii TV (",
-      miniScreen: "Mini Iskiriinii (",
-      qMode: "Haala Tarree",
-      mMode: "Haala Miidiyaa",
-      liveTicker: "Barreeffama Kallattii TV Jala Deemu (Ticker)",
-      showActive: "Mul'isi (Active)",
-      speedSec: "Saffisa (sec):",
-      saveLive: "Ol Kaayi & Live Jijjiiri",
-      sirna: "Sirna (Queue)",
-      suuraaVideo: "Suuraa fi Video",
-      faayila: "Faayila Filadhu",
-      fullscreen: "Fullscreen",
-      tvBani: "TV Bani"
+      phSrv: "Maqaa Tajaajilaa"
     },
     en: {
       title: "QMS Admin — Directorates, Services & Screens",
@@ -4679,27 +4696,14 @@
       selSrv: "Select Service",
       phDir: "New Directorate Name",
       phCode: "Code (e.g. SRV)",
-      phSrv: "Service Name",
-      tvScreen: "TV Screen (",
-      miniScreen: "Mini Screen (",
-      qMode: "Queue Mode",
-      mMode: "Media Mode",
-      liveTicker: "Live TV Scrolling Text (Ticker)",
-      showActive: "Show (Active)",
-      speedSec: "Speed (sec):",
-      saveLive: "Save & Switch Live",
-      sirna: "Queue System",
-      suuraaVideo: "Photo & Video",
-      faayila: "Choose File",
-      fullscreen: "Fullscreen",
-      tvBani: "Open TV"
+      phSrv: "Service Name"
     }
   };
 
-  var activeLang = "am";
-  var isApplying = false;
+  var curLang = "am";
+  var busy = false;
 
-  function norm(v) {
+  function normLang(v) {
     if (!v) return "";
     var s = String(v).trim().toLowerCase();
     if (s === "am" || s.indexOf("amh") === 0 || s.indexOf("አማ") === 0) return "am";
@@ -4708,276 +4712,176 @@
     return "";
   }
 
-  function buildMap(target) {
+  function getTheme() {
+    try {
+      var t = (localStorage.getItem("qms_ui_theme") || "").toLowerCase();
+      if (t === "light" || t === "dark") return t;
+    } catch (e) {}
+    return "dark";
+  }
+
+  function setTheme(mode) {
+    var m = (mode === "light") ? "light" : "dark";
+    try { localStorage.setItem("qms_ui_theme", m); } catch (e) {}
+    document.body.classList.toggle("qms-light-mode", m === "light");
+    document.documentElement.setAttribute("data-theme", m);
+
+    var tBtn = document.getElementById("qmsTopThemeBtn");
+    if (tBtn) {
+      tBtn.textContent = (m === "dark") ? "☀️ Light" : "🌙 Dark";
+    }
+  }
+
+  function buildTermMap(target) {
     var dst = TERMS[target] || TERMS.am;
-    var m = {};
-    LANGS.forEach(function(srcCode) {
-      var src = TERMS[srcCode];
+    var map = {};
+    LANGS.forEach(function(srcLang) {
+      var src = TERMS[srcLang];
       Object.keys(src).forEach(function(k) {
-        if (src[k] && dst[k]) {
-          m[src[k]] = dst[k];
-        }
+        if (src[k] && dst[k]) map[src[k]] = dst[k];
       });
     });
-    // Also map mixed/variant strings seen in screenshots
-    m["Live Text Jala TV Irra Deemu (Ticker አርም)"] = dst.liveTicker;
-    m["Live Text Jala TV Irra Deemu (Ticker)"] = dst.liveTicker;
-    m["Mul'isi (Active)"] = dst.showActive;
-    m["Saffisa (sec):"] = dst.speedSec;
-    m["አስቀምጥ & Live Jijjiiri"] = dst.saveLive;
-    m["Sirna (Queue)"] = dst.sirna;
-    m["Suuraa fi Video"] = dst.suuraaVideo;
-    m["Faayila Filadhu"] = dst.faayila;
-    m["TV Bani"] = dst.tvBani;
-    return m;
+    return map;
   }
 
-  function persistLang(lang) {
-    activeLang = lang;
-    try { localStorage.setItem("qms_sys_lang", lang); } catch (e) {}
-    try {
-      var cfg = JSON.parse(localStorage.getItem("qms_admin_config") || "{}");
-      cfg.default_lang = lang;
-      localStorage.setItem("qms_admin_config", JSON.stringify(cfg));
-    } catch (e) {}
-
-    var sel = document.getElementById("cfgDefaultLang");
-    if (sel && sel.value !== lang) {
-      sel.value = lang;
-    }
-    var btn = document.getElementById("qmsSingleLangSwitchBtn");
-    if (btn && btn.textContent !== BTN_TEXT[lang]) {
-      btn.textContent = BTN_TEXT[lang];
-    }
-  }
-
-  function hideUnwantedBlocks() {
+  function hideExtraBlocks() {
     var keepRe = /Directorates|ዳይሬክቶሬቶች|Daayirektoreetota|Services|አገልግሎቶች|Tajaajiloota|System Configuration|የስርዓት ውቅር|Qindaa'ina Sirnaa/i;
-    var hideRe = /TV Screen Management|Mini Screen Management|Counters|Role\s*&\s*Page Permission|የሚና እና የገጽ ፈቃድ|Hayyama Gahee|Background Image Manager|Audio|Sagalee|ድምጽ|Live Text Jala TV|Sirna \(Queue\).*Suuraa fi Video/i;
+    var hideRe = /TV\s*—|Live Text|በቀጥታ የሚንቀሳቀስ|Mini Screen|Counters|Role\s*&\s*Page Permission|የሚና እና የገጽ ፈቃድ|Hayyama Gahee|Background Image Manager|Audio|Sagalee|ድምጽ/i;
 
     document.querySelectorAll("section, .card, .panel, .box, form, div").forEach(function(el) {
-      if (!el || el === document.body || el.id === "qmsSingleLangSwitchBtn") return;
-      if (el.contains(document.getElementById("qmsSingleLangSwitchBtn"))) return;
+      if (!el || el === document.body || el.id === "qmsTopControlsRow") return;
+      if (el.contains(document.getElementById("qmsTopControlsRow"))) return;
       var txt = (el.innerText || el.textContent || "").trim();
-      if (!txt || txt.length > 1200) return;
+      if (!txt || txt.length > 1400) return;
       var firstLine = txt.split("\n")[0].trim();
       if (hideRe.test(firstLine) && !keepRe.test(firstLine)) {
-        el.classList.add("qms-hidden-by-lang-clean");
+        el.classList.add("qms-hidden-section");
       }
     });
 
     document.querySelectorAll("button, div, span, p").forEach(function(el) {
-      if (!el || el.id === "qmsSingleLangSwitchBtn") return;
+      if (!el || el.closest("#qmsTopControlsRow")) return;
       var t = (el.textContent || "").trim();
       if (/^(sound\s*:|rec voice\s*:|am voice\s*:|tap\s*:\s*enable sound)/i.test(t) ||
           /Afaan Oromoo\s*•\s*አማርኛ\s*•\s*English/i.test(t)) {
         if (el.children.length === 0 || el.tagName === "DIV") {
-          el.classList.add("qms-hidden-by-lang-clean");
+          el.classList.add("qms-hidden-section");
         }
       }
     });
   }
 
-  function applyNow(lang) {
-    var target = norm(lang) || "am";
-    isApplying = true;
+  function applyLang(lang) {
+    var target = normLang(lang) || "am";
+    busy = true;
     try {
-      persistLang(target);
-      var map = buildMap(target);
+      curLang = target;
+      try { localStorage.setItem("qms_sys_lang", target); } catch (e) {}
+      var sel = document.getElementById("cfgDefaultLang");
+      if (sel && sel.value !== target) sel.value = target;
 
-      document.querySelectorAll("input[placeholder], textarea[placeholder]").forEach(function(el) {
-        var ph = (el.getAttribute("placeholder") || "").trim();
-        if (ph && map[ph] && el.getAttribute("placeholder") !== map[ph]) {
-          el.setAttribute("placeholder", map[ph]);
+      var lBtn = document.getElementById("qmsTopLangBtn");
+      if (lBtn) lBtn.textContent = LANG_LABELS[target] || target.toUpperCase();
+
+      var map = buildTermMap(target);
+      document.querySelectorAll("input[placeholder], textarea[placeholder]").forEach(function(inp) {
+        var ph = (inp.getAttribute("placeholder") || "").trim();
+        if (ph && map[ph] && inp.getAttribute("placeholder") !== map[ph]) {
+          inp.setAttribute("placeholder", map[ph]);
         }
       });
 
       var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
-      var n;
-      while ((n = walker.nextNode())) {
-        var p = n.parentElement;
-        if (!p) continue;
-        if (p.id === "qmsSingleLangSwitchBtn") continue;
+      var node;
+      while ((node = walker.nextNode())) {
+        var p = node.parentElement;
+        if (!p || p.closest("#qmsTopControlsRow")) continue;
         if (/^(SCRIPT|STYLE|NOSCRIPT|OPTION|TEXTAREA)$/i.test(p.tagName)) continue;
-        var val = n.nodeValue || "";
+        var val = node.nodeValue || "";
         var tr = val.trim();
         if (!tr) continue;
 
         if (map[tr]) {
-          var next1 = val.replace(tr, map[tr]);
-          if (n.nodeValue !== next1) n.nodeValue = next1;
+          var r1 = val.replace(tr, map[tr]);
+          if (node.nodeValue !== r1) node.nodeValue = r1;
           continue;
         }
         Object.keys(map).forEach(function(k) {
           if (k.length >= 4 && val.indexOf(k) !== -1) {
-            var next2 = val.split(k).join(map[k]);
-            if (n.nodeValue !== next2) {
-              n.nodeValue = next2;
-              val = next2;
+            var r2 = val.split(k).join(map[k]);
+            if (node.nodeValue !== r2) {
+              node.nodeValue = r2;
+              val = r2;
             }
           }
         });
       }
 
-      hideUnwantedBlocks();
+      hideExtraBlocks();
     } finally {
-      isApplying = false;
+      busy = false;
     }
   }
 
-  function syncBackend(lang) {
-    fetch("/api/sys/config", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ default_lang: lang })
-    }).catch(function() {});
-  }
+  function mountTopSideBySideRow() {
+    var row = document.getElementById("qmsTopControlsRow");
+    if (!row) {
+      row = document.createElement("div");
+      row.id = "qmsTopControlsRow";
 
-  function createButton() {
-    var btn = document.getElementById("qmsSingleLangSwitchBtn");
-    if (!btn) {
-      btn = document.createElement("button");
-      btn.type = "button";
-      btn.id = "qmsSingleLangSwitchBtn";
-      btn.addEventListener("click", function(ev) {
+      var themeBtn = document.createElement("button");
+      themeBtn.type = "button";
+      themeBtn.id = "qmsTopThemeBtn";
+      themeBtn.addEventListener("click", function(ev) {
         ev.preventDefault();
         ev.stopPropagation();
-        var idx = LANGS.indexOf(activeLang);
-        var nextLang = LANGS[(idx + 1) % LANGS.length];
-        applyNow(nextLang);
-        syncBackend(nextLang);
+        setTheme(getTheme() === "dark" ? "light" : "dark");
       });
-      document.body.appendChild(btn);
+
+      var langBtn = document.createElement("button");
+      langBtn.type = "button";
+      langBtn.id = "qmsTopLangBtn";
+      langBtn.addEventListener("click", function(ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        var next = LANGS[(LANGS.indexOf(curLang) + 1) % LANGS.length];
+        applyLang(next);
+        fetch("/api/sys/config", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ default_lang: next })
+        }).catch(function() {});
+      });
+
+      row.appendChild(themeBtn);
+      row.appendChild(langBtn);
+      document.body.appendChild(row);
     }
-    btn.textContent = BTN_TEXT[activeLang] || BTN_TEXT.am;
+
+    setTheme(getTheme());
+    applyLang(curLang);
   }
 
-  var initial = norm(localStorage.getItem("qms_sys_lang")) || norm(document.getElementById("cfgDefaultLang")?.value) || "am";
-  applyNow(initial);
-  createButton();
+  var startLang = normLang(localStorage.getItem("qms_sys_lang")) ||
+                    normLang(document.getElementById("cfgDefaultLang")?.value) || "am";
+  curLang = startLang;
+  mountTopSideBySideRow();
 
   fetch("/api/sys/config?t=" + Date.now(), { cache: "no-store" })
     .then(function(r) { return r.json(); })
     .then(function(cfg) {
-      var srvLang = norm(cfg && (cfg.default_lang || cfg.lang || cfg.afaan));
-      if (srvLang) {
-        applyNow(srvLang);
-        createButton();
-      }
+      var srv = normLang(cfg && (cfg.default_lang || cfg.lang || cfg.afaan));
+      if (srv) applyLang(srv);
     })
     .catch(function() {});
 
   var obs = new MutationObserver(function() {
-    if (isApplying) return;
-    applyNow(activeLang);
+    if (busy) return;
+    applyLang(curLang);
   });
   obs.observe(document.body, { childList: true, subtree: true, characterData: true });
 })();
 </script>
-<!-- QMS_ADMIN_V2_UNIFIED_END -->
-
-
-<!-- QMS_SINGLE_THEME_BTN_START -->
-<style id="qmsSingleThemeBtnStyle">
-  /* Hide any duplicate dark/light/theme buttons except our single toggle button */
-  button[onclick*="theme" i]:not(#qmsSingleThemeToggleBtn),
-  button[onclick*="Light" i]:not(#qmsSingleThemeToggleBtn),
-  button[onclick*="Dark" i]:not(#qmsSingleThemeToggleBtn),
-  button[id*="theme" i]:not(#qmsSingleThemeToggleBtn),
-  button[class*="theme" i]:not(#qmsSingleThemeToggleBtn) {
-    display: none !important;
-  }
-
-  #qmsSingleThemeToggleBtn {
-    position: fixed;
-    top: 10px;
-    right: 170px;
-    z-index: 100000;
-    background: #1e293b;
-    color: #f8fafc;
-    border: 2px solid rgba(148, 163, 184, 0.45);
-    border-radius: 10px;
-    padding: 7px 13px;
-    font-weight: 800;
-    font-size: 0.85rem;
-    cursor: pointer;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-    white-space: nowrap;
-  }
-
-  body.qms-light-theme {
-    background: #f1f5f9 !important;
-    color: #0f172a !important;
-  }
-  body.qms-light-theme .card,
-  body.qms-light-theme .panel,
-  body.qms-light-theme .box,
-  body.qms-light-theme section {
-    background: #ffffff !important;
-    color: #0f172a !important;
-    border-color: #cbd5e1 !important;
-  }
-  body.qms-light-theme input,
-  body.qms-light-theme select,
-  body.qms-light-theme textarea {
-    background: #f8fafc !important;
-    color: #0f172a !important;
-    border-color: #94a3b8 !important;
-  }
-</style>
-
-<script id="qmsSingleThemeBtnScript">
-(function() {
-  var THEME_KEY = "qms_ui_theme";
-
-  function getTheme() {
-    try {
-      var v = (localStorage.getItem(THEME_KEY) || "").toLowerCase();
-      if (v === "light" || v === "dark") return v;
-    } catch (e) {}
-    return "dark";
-  }
-
-  function applyTheme(mode) {
-    var m = (mode === "light") ? "light" : "dark";
-    try { localStorage.setItem(THEME_KEY, m); } catch (e) {}
-    document.body.classList.toggle("qms-light-theme", m === "light");
-    document.documentElement.setAttribute("data-theme", m);
-
-    var tvSel = document.getElementById("tvThemeSelect");
-    if (tvSel && tvSel.value !== m) {
-      tvSel.value = m;
-      if (typeof window.applyPresetColors === "function") {
-        try { window.applyPresetColors("tv", m); } catch (e) {}
-      }
-    }
-
-    var btn = document.getElementById("qmsSingleThemeToggleBtn");
-    if (btn) {
-      btn.textContent = (m === "dark") ? "☀️ Light" : "🌙 Dark";
-    }
-  }
-
-  function mountThemeBtn() {
-    var btn = document.getElementById("qmsSingleThemeToggleBtn");
-    if (!btn) {
-      btn = document.createElement("button");
-      btn.type = "button";
-      btn.id = "qmsSingleThemeToggleBtn";
-      btn.addEventListener("click", function(ev) {
-        ev.preventDefault();
-        ev.stopPropagation();
-        var next = (getTheme() === "dark") ? "light" : "dark";
-        applyTheme(next);
-      });
-      document.body.appendChild(btn);
-    }
-    applyTheme(getTheme());
-  }
-
-  mountThemeBtn();
-})();
-</script>
-<!-- QMS_SINGLE_THEME_BTN_END -->
+<!-- QMS_TOP_BAR_SIDE_BY_SIDE_END -->
 
 </body>
