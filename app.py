@@ -906,6 +906,7 @@ def ensure_extended_tables():
     cur.execute("INSERT OR IGNORE INTO sys_config (key, value) VALUES ('office_name', 'Biiroo Bulchiinsa Qabeenyaa')")
     cur.execute("INSERT OR IGNORE INTO sys_config (key, value) VALUES ('ticket_prefix', 'T-')")
     cur.execute("INSERT OR IGNORE INTO sys_config (key, value) VALUES ('tv_refresh_sec', '2')")
+    cur.execute("INSERT OR IGNORE INTO sys_config (key, value) VALUES ('default_lang', 'am')")
     conn.commit()
     conn.close()
 
@@ -976,7 +977,10 @@ def api_sys_config():
         return jsonify({"ok": True})
     rows = cur.execute("SELECT key, value FROM sys_config").fetchall()
     conn.close()
-    return jsonify({r["key"]: r["value"] for r in rows})
+    cfg_map = {r["key"]: r["value"] for r in rows}
+    if not cfg_map.get("default_lang"):
+        cfg_map["default_lang"] = "am"
+    return jsonify(cfg_map)
 
 @app.route("/api/sys/reset-tickets", methods=["POST"])
 def api_sys_reset_tickets():

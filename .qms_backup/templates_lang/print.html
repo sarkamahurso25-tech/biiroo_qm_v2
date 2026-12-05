@@ -1,0 +1,2548 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Print Center — Live</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/i18n.js"></script>
+  <style>
+    .print-layout {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 820px) {
+      .print-layout {
+        grid-template-columns: 1.15fr 0.85fr;
+        align-items: start;
+      }
+    }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--green-soft);
+      color: var(--text-main);
+      border: 1px solid var(--green);
+    }
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: pulseLive 1.4s infinite;
+    }
+    @keyframes pulseLive {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.8); }
+    }
+    .slip-card {
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      padding: clamp(18px, 4vw, 28px);
+      border: 2px solid var(--green);
+      border-top: 6px solid var(--green);
+      border-radius: 16px;
+      text-align: center;
+      background: var(--bg-card);
+      color: var(--text-main);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+      transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+    }
+    .slip-dir-badge {
+      display: inline-block;
+      background: var(--blue-soft);
+      color: var(--text-main);
+      border: 1px solid var(--blue);
+      border-radius: 999px;
+      padding: 3px 12px;
+      font-size: clamp(11px, 2.5vw, 13px);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .slip-service {
+      font-size: clamp(17px, 3.6vw, 22px);
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+    .slip-sub-label {
+      font-size: clamp(12px, 2.6vw, 14px);
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .slip-number {
+      font-size: clamp(40px, 9vw, 64px);
+      font-weight: 900;
+      margin: 12px 0;
+      letter-spacing: 2px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--green-soft), var(--blue-soft));
+      border: 1.5px dashed var(--green);
+      color: var(--text-main);
+    }
+    .slip-meta {
+      font-size: clamp(13px, 2.8vw, 15px);
+      margin-bottom: 12px;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .slip-divider {
+      border: none;
+      border-top: 1.5px dashed var(--border-color);
+      margin: 12px 0;
+    }
+    .slip-footer-msg {
+      font-size: clamp(12px, 2.6vw, 14px);
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
+    .edit-panel {
+      display: none;
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--bg-soft);
+      border: 1.5px solid var(--orange);
+      text-align: left;
+    }
+    .edit-panel.open {
+      display: block;
+    }
+    .edit-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 520px) {
+      .edit-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    .edit-grid label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .edit-grid input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 14px;
+    }
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .controls-row select,
+    .controls-row button {
+      flex: 1 1 auto;
+      min-width: 120px;
+    }
+  </style>
+<link rel="manifest" href="/static/manifest.json">
+<meta name="theme-color" content="#16a34a">
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/static/sw.js").catch(() => {});
+    });
+  }
+</script>
+<style id="qmsHideSoundBarNonAdmin">
+  #qmsVoiceBarV6, #qmsVoiceBarV5, #qmsVoiceBarV4, #qmsVoiceBarV3,
+  [id*="qmsVoiceBar" i], [id*="VoiceControlBar" i] {
+    display: none !important;
+  }
+</style>
+<style id="qmsAdminOnlyNavStyle">
+  /* Hide global nav/controls everywhere EXCEPT /admin */
+  body:not([data-page="admin"]) #topBarMount,
+  body:not([data-page="admin"]) .top-bar,
+  body:not([data-page="admin"]) .topbar,
+  body:not([data-page="admin"]) .navbar,
+  body:not([data-page="admin"]) .nav-bar,
+  body:not([data-page="admin"]) select[id*="lang" i],
+  body:not([data-page="admin"]) select[class*="lang" i],
+  body:not([data-page="admin"]) button[onclick*="Cover" i],
+  body:not([data-page="admin"]) button[onclick*="Kiosk" i],
+  body:not([data-page="admin"]) button[onclick*="Print" i],
+  body:not([data-page="admin"]) button[onclick*="Counter" i],
+  body:not([data-page="admin"]) button[onclick*="TV" i],
+  body:not([data-page="admin"]) button[onclick*="Admin" i],
+  body:not([data-page="admin"]) button[onclick*="theme" i],
+  body:not([data-page="admin"]) button[onclick*="Light" i],
+  body:not([data-page="admin"]) button[onclick*="Dark" i],
+  body:not([data-page="admin"]) button[onclick*="Sound" i],
+  body:not([data-page="admin"]) button[onclick*="ድምጽ" i] {
+    display: none !important;
+  }
+
+  /* Ensure clean visibility and layout on /admin */
+  body[data-page="admin"] #topBarMount,
+  body[data-page="admin"] .top-bar,
+  body[data-page="admin"] .topbar,
+  body[data-page="admin"] .navbar,
+  body[data-page="admin"] .nav-bar {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+
+  body[data-page="admin"] button,
+  body[data-page="admin"] select {
+    display: inline-flex !important;
+    align-items: center !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+</style>
+<style id="qmsModernTvCounterMiniStyle">
+  @keyframes qmsSoftPulse {
+    0%, 100% { transform: translateY(0px) scale(1); }
+    50% { transform: translateY(-2px) scale(1.012); }
+  }
+
+  @keyframes qmsGentleGlow {
+    0%, 100% { box-shadow: 0 8px 24px rgba(15, 23, 42, 0.28); }
+    50% { box-shadow: 0 12px 30px rgba(34, 197, 94, 0.22); }
+  }
+
+  .qms-modern-surface {
+    border-radius: 16px !important;
+    backdrop-filter: blur(8px);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
+    animation: qmsGentleGlow 4.5s ease-in-out infinite;
+  }
+
+  .qms-subtle-motion {
+    animation: qmsSoftPulse 3.6s ease-in-out infinite;
+  }
+
+  .qms-page-helper-banner {
+    margin: 10px 0 14px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 0.94rem;
+    font-weight: 600;
+    background: rgba(30, 41, 59, 0.82);
+    color: #f8fafc;
+    border-left: 4px solid #22c55e;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .qms-live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(34, 197, 94, 0.18);
+    color: #4ade80;
+    white-space: nowrap;
+  }
+</style>
+<style id="qmsTvStaticAndSmallDisplayStyle">
+  /* Stop continuous text/card bouncing or floating on TV */
+  .qms-subtle-motion,
+  .qms-modern-surface {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  /* Small office wall display / compact screen scaling so text is never tiny */
+  @media (max-width: 768px), (max-height: 600px) {
+    body {
+      font-size: clamp(16px, 2.4vw, 22px) !important;
+    }
+    .qms-page-helper-banner {
+      font-size: clamp(14px, 2vw, 18px) !important;
+      padding: 10px 14px !important;
+    }
+    .qms-live-pill {
+      font-size: clamp(12px, 1.6vw, 15px) !important;
+    }
+  }
+
+  /* Ensure translated elements stay legible and crisp */
+  [data-qms-i18n-applied="1"] {
+    transition: color 0.15s ease;
+  }
+</style>
+<style id="qmsPrintTextVisibleStyle">
+  /* Ensure all text, headings, labels, cards, and ticket fields on Print page are visible */
+  body,
+  .container,
+  .card,
+  .panel,
+  .box,
+  [class*="card"],
+  [class*="panel"],
+  [class*="box"] {
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+
+  body h1, body h2, body h3, body h4, body h5, body h6,
+  body p, body span, body div, body label, body strong, body small, body button {
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+
+  #pSrv, #pTicketNum, #pAhead, #pTime, #pCounter, #pDir,
+  [id^="tk"], [class*="ticket"] {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    color: inherit !important;
+  }
+
+  /* Prevent dark/light mismatch making text invisible */
+  .container h1, .container h2, .container h3,
+  .card h1, .card h2, .card h3, .card p, .card span, .card div, .card label {
+    color: #f8fafc !important;
+  }
+
+  .card.light-card, .light-surface, .print-ticket-card {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  .card.light-card *, .light-surface *, .print-ticket-card * {
+    color: #0f172a !important;
+  }
+</style>
+<style id="qmsPrintOnePageBlackStyle">
+  @media print {
+    @page {
+      size: auto;
+      margin: 6mm;
+    }
+    html, body {
+      width: 100% !important;
+      height: auto !important;
+      max-height: none !important;
+      overflow: visible !important;
+      background: #ffffff !important;
+      color: #000000 !important;
+    }
+    body * {
+      color: #000000 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      text-shadow: none !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+      page-break-inside: avoid !important;
+      break-inside: avoid !important;
+    }
+    #receiptBox {
+      background: #ffffff !important;
+      color: #000000 !important;
+      page-break-after: avoid !important;
+      break-after: avoid !important;
+    }
+    button, .btn, .no-print, #qmsPageHelperBanner, .qms-live-pill {
+      display: none !important;
+    }
+  }
+</style>
+
+<style id="qmsHideBottomOverflow">
+  html, body {
+    overflow: hidden !important;
+    max-width: 100vw !important;
+    max-height: 100vh !important;
+  }
+  .ticker, .marquee, .bottom-bar, .footer-bar, .toast, .snackbar, [class*="ticker"], [class*="marquee"] {
+    max-height: 44px !important;
+    overflow: hidden !important;
+  }
+</style>
+
+
+<!-- QMS_SINGLE_PAGE_PRINT_START -->
+<style id="qmsSinglePagePrintStyle">
+  @media print {
+    @page {
+      size: auto;
+      margin: 4mm;
+    }
+    html, body {
+      height: auto !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      overflow: visible !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #ffffff !important;
+      color: #000000 !important;
+    }
+    body > * {
+      page-break-inside: avoid !important;
+      break-inside: avoid !important;
+    }
+    body > *:last-child,
+    .print-ticket,
+    .ticket,
+    .receipt,
+    .ticket-box,
+    #ticketPrintArea,
+    #printArea,
+    [class*="ticket" i],
+    [class*="receipt" i],
+    [id*="ticket" i],
+    [id*="print" i] {
+      page-break-before: avoid !important;
+      page-break-after: avoid !important;
+      break-before: avoid !important;
+      break-after: avoid !important;
+      page-break-inside: avoid !important;
+      break-inside: avoid !important;
+      max-height: 96vh !important;
+    }
+    /* Hide floating toolbars / navs / switchers when printing */
+    #qmsAdminTopThemeBar,
+    #qmsMultiLangServiceBox,
+    .toast,
+    nav,
+    header,
+    footer,
+    button,
+    .no-print {
+      display: none !important;
+    }
+  }
+</style>
+<!-- QMS_SINGLE_PAGE_PRINT_END -->
+
+</head>
+<body>
+  <div id="topBarMount" class="no-print"></div>
+
+  <div class="print-layout">
+    <div class="card no-print highlight-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+        <h2 data-i18n="printCenterTitle" style="margin:0;">Print Center</h2>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="live-pill" id="liveStatusBadge"><span class="live-dot"></span> <span id="liveStatusText">LIVE</span></span>
+          <button type="button" class="btn-secondary" id="toggleLiveBtn" onclick="toggleLiveSync()" style="padding:5px 10px;font-size:12px;">Pause</button>
+        </div>
+      </div>
+
+      <div class="controls-row" style="margin-bottom:10px;">
+        <select id="dirSelect" onchange="loadServices()"></select>
+        <select id="srvSelect" onchange="updateAheadPreview()"></select>
+      </div>
+
+      <div class="controls-row">
+        <button type="button" class="btn-create" onclick="issueAndPreview()">+ <span data-i18n="openKiosk">Issue Ticket</span></button>
+        <button type="button" class="btn-primary" onclick="printTicketSlip()" data-i18n="printTicket">Print</button>
+        <button type="button" class="btn-edit" onclick="toggleEditTicket()">✏️ Edit</button>
+        <button type="button" class="btn-secondary" onclick="replayVoice()" data-i18n="testVoiceBtn">Voice</button>
+      </div>
+
+      <div id="editTicketPanel" class="edit-panel">
+        <div style="font-weight:800;font-size:14px;margin-bottom:10px;color:var(--text-main);">✏️ Edit Ticket Preview & Data</div>
+        <div class="edit-grid">
+          <label>
+            Directorate
+            <input type="text" id="editDirInput" oninput="applyLiveEditPreview()">
+          </label>
+          <label>
+            Service Name
+            <input type="text" id="editSrvInput" oninput="applyLiveEditPreview()">
+          </label>
+          <label>
+            Ticket Number
+            <input type="text" id="editNumInput" oninput="applyLiveEditPreview()">
+          </label>
+          <label>
+            People Ahead
+            <input type="number" id="editAheadInput" min="0" oninput="applyLiveEditPreview()">
+          </label>
+          <label>
+            Date & Time
+            <input type="text" id="editTimeInput" oninput="applyLiveEditPreview()">
+          </label>
+          <label>
+            Footer Note
+            <input type="text" id="editFooterInput" oninput="applyLiveEditPreview()">
+          </label>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+          <button type="button" class="btn-create" onclick="saveEditedTicket()">Save Changes</button>
+          <button type="button" class="btn-secondary" onclick="toggleEditTicket()">Close</button>
+        </div>
+        <div id="editSaveStatus" style="font-size:12px;margin-top:6px;font-weight:700;color:var(--green);"></div>
+      </div>
+    </div>
+
+    <div class="slip-card print-ticket-target" id="receiptBox">
+      <div class="slip-dir-badge" id="pDir">Directorate</div>
+      <div class="slip-service" id="pSrv">መረጃ / ሰነድ ኮፒ</div>
+      <div class="slip-sub-label" data-i18n="queueNumLabel">Queue Number</div>
+      <div class="slip-number" id="pTicketNum">YSC010</div>
+      <div class="slip-meta">
+        <div><span data-i18n="aheadLabel">Ahead</span>: <strong id="pAhead">0</strong></div>
+        <div id="pCounter" style="font-weight:700;color:var(--blue);">Counter: ---</div>
+        <div id="pTime">2026-11-26 15:52:00</div>
+      </div>
+      <hr class="slip-divider">
+      <div class="slip-footer-msg" id="pFooter" data-i18n="printFooterNote"></div>
+    </div>
+  </div>
+
+  <script>
+    let lastIssued = null;
+    let servicesCache = [];
+    let dirsCache = [];
+    let isLiveEnabled = true;
+    let isEditing = false;
+    let lastSeenTicketId = null;
+
+    async function initPrintCenter() {
+      dirsCache = await (await fetch("/api/directorates")).json();
+      const sel = document.getElementById("dirSelect");
+      sel.innerHTML = dirsCache.map(d => `<option value="${d.id}">${d.name}</option>`).join("");
+      if (dirsCache.length) {
+        document.getElementById("pDir").textContent = dirsCache[0].name;
+        await loadServices();
+      }
+      const now = new Date();
+      document.getElementById("pTime").textContent = now.toISOString().replace("T", " ").slice(0, 19);
+
+      await pollLatestTicket(true);
+      setInterval(() => {
+        if (isLiveEnabled && !isEditing) {
+          pollLatestTicket(false);
+        }
+      }, 2000);
+    }
+
+    async function pollLatestTicket(initial) {
+      try {
+        const res = await fetch("/api/latest-ticket");
+        if (!res.ok) return;
+        const data = await res.json();
+        const tk = data.latest_ticket;
+        if (!tk) return;
+        if (initial || String(tk.id) !== String(lastSeenTicketId)) {
+          lastSeenTicketId = tk.id;
+          lastIssued = tk;
+          renderReceipt(tk);
+        }
+      } catch (e) {}
+    }
+
+    function toggleLiveSync() {
+      isLiveEnabled = !isLiveEnabled;
+      document.getElementById("liveStatusText").textContent = isLiveEnabled ? "LIVE" : "PAUSED";
+      document.getElementById("toggleLiveBtn").textContent = isLiveEnabled ? "Pause" : "Resume";
+    }
+
+    async function loadServices() {
+      const dirId = document.getElementById("dirSelect").value;
+      if (!dirId) return;
+      const dObj = dirsCache.find(d => String(d.id) === String(dirId));
+      if (dObj) document.getElementById("pDir").textContent = dObj.name;
+
+      servicesCache = await (await fetch(`/api/services?directorate_id=${dirId}`)).json();
+      const sel = document.getElementById("srvSelect");
+      sel.innerHTML = servicesCache.map(s =>
+        `<option value="${s.id}">${s.code} — ${s.name}</option>`
+      ).join("");
+      updateAheadPreview();
+    }
+
+    function updateAheadPreview() {
+      const srvId = Number(document.getElementById("srvSelect").value);
+      const srv = servicesCache.find(s => Number(s.id) === srvId);
+      if (srv) {
+        document.getElementById("pSrv").textContent = srv.name;
+        document.getElementById("pAhead").textContent = srv.waiting_count ?? 0;
+      }
+    }
+
+    async function issueAndPreview() {
+      const dirId = document.getElementById("dirSelect").value;
+      const srvId = document.getElementById("srvSelect").value;
+      if (!dirId || !srvId) return;
+      const currentSrv = servicesCache.find(s => Number(s.id) === Number(srvId));
+      const aheadBefore = currentSrv ? (currentSrv.waiting_count ?? 0) : 0;
+
+      const tk = await (await fetch("/api/tickets/issue", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ directorate_id: dirId, service_id: srvId })
+      })).json();
+
+      tk.ahead_count = aheadBefore;
+      lastSeenTicketId = tk.id;
+      lastIssued = tk;
+      renderReceipt(tk);
+      await loadServices();
+      speakText({ mode: "kiosk", ticket: tk.ticket_number, counter: tk.counter_number, service: tk.service_name }, getLang(), "call");
+    }
+
+    function renderReceipt(tk) {
+      if (tk.directorate_name) document.getElementById("pDir").textContent = tk.directorate_name;
+      document.getElementById("pSrv").textContent = tk.service_name || "";
+      document.getElementById("pTicketNum").textContent = tk.ticket_number || "";
+      document.getElementById("pAhead").textContent = tk.ahead_count ?? 0;
+      document.getElementById("pTime").textContent = tk.created_at || "";
+      const cNum = tk.counter_number ? `Counter ${tk.counter_number}` : "Waiting for Counter";
+      const eName = tk.employee_name ? ` — ${tk.employee_name}` : "";
+      const pCnt = document.getElementById("pCounter");
+      if (pCnt) pCnt.textContent = `${cNum}${eName}`;
+    }
+
+    function toggleEditTicket() {
+      const panel = document.getElementById("editTicketPanel");
+      isEditing = !panel.classList.contains("open");
+      panel.classList.toggle("open", isEditing);
+      if (isEditing) {
+        document.getElementById("editDirInput").value = document.getElementById("pDir").textContent;
+        document.getElementById("editSrvInput").value = document.getElementById("pSrv").textContent;
+        document.getElementById("editNumInput").value = document.getElementById("pTicketNum").textContent;
+        document.getElementById("editAheadInput").value = document.getElementById("pAhead").textContent;
+        document.getElementById("editTimeInput").value = document.getElementById("pTime").textContent;
+        document.getElementById("editFooterInput").value = document.getElementById("pFooter").textContent;
+        document.getElementById("editSaveStatus").textContent = "";
+      }
+    }
+
+    function applyLiveEditPreview() {
+      document.getElementById("pDir").textContent = document.getElementById("editDirInput").value;
+      document.getElementById("pSrv").textContent = document.getElementById("editSrvInput").value;
+      document.getElementById("pTicketNum").textContent = document.getElementById("editNumInput").value;
+      document.getElementById("pAhead").textContent = document.getElementById("editAheadInput").value;
+      document.getElementById("pTime").textContent = document.getElementById("editTimeInput").value;
+      document.getElementById("pFooter").textContent = document.getElementById("editFooterInput").value;
+    }
+
+    async function saveEditedTicket() {
+      applyLiveEditPreview();
+      const statusEl = document.getElementById("editSaveStatus");
+      if (lastIssued && lastIssued.id) {
+        try {
+          const res = await fetch(`/api/tickets/${lastIssued.id}/update`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              ticket_number: document.getElementById("editNumInput").value.trim(),
+              created_at: document.getElementById("editTimeInput").value.trim()
+            })
+          });
+          if (res.ok) {
+            lastIssued.ticket_number = document.getElementById("editNumInput").value.trim();
+            lastIssued.created_at = document.getElementById("editTimeInput").value.trim();
+            statusEl.textContent = "Saved to database & live preview updated.";
+            return;
+          }
+        } catch (e) {}
+      }
+      statusEl.textContent = "Live preview updated.";
+    }
+
+    function printTicketSlip() {
+      const box = document.getElementById("receiptBox");
+      if (!box) {
+        window.print();
+        return;
+      }
+      const win = window.open("", "_blank", "width=460,height=640");
+      if (!win) {
+        window.print();
+        return;
+      }
+      win.document.open();
+      win.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="utf-8">
+          <title>Ticket Print</title>
+          <style>
+            @page { size: auto; margin: 6mm; }
+            html, body {
+              margin: 0;
+              padding: 0;
+              width: 100%;
+              height: auto;
+              background: #ffffff !important;
+              color: #000000 !important;
+              -webkit-print-color-adjust: exact;
+              print-color-adjust: exact;
+            }
+            * {
+              color: #000000 !important;
+              background: #ffffff !important;
+              box-shadow: none !important;
+              text-shadow: none !important;
+              opacity: 1 !important;
+              visibility: visible !important;
+              page-break-inside: avoid !important;
+              break-inside: avoid !important;
+              page-break-after: avoid !important;
+              break-after: avoid !important;
+            }
+            .slip-dir-badge, .slip-service, .slip-sub-label, .slip-number, .slip-meta, .slip-footer-msg {
+              color: #000000 !important;
+            }
+            .slip-number { font-size: 46px; font-weight: 900; margin: 10px 0; letter-spacing: 1px; }
+            .slip-service { font-size: 19px; font-weight: 800; margin-bottom: 6px; }
+            .slip-meta { font-size: 13px; margin-bottom: 10px; }
+            .slip-divider { border: none; border-top: 1px dashed #000000; margin: 10px 0; }
+            .slip-footer-msg { font-size: 12px; line-height: 1.35; }
+          </style>
+        </head>
+        <body>
+          ${box.outerHTML}
+          <script>
+            window.onload = function() {
+              setTimeout(function() {
+                window.print();
+              }, 120);
+            };
+          <\/script>
+        
+
+<script id="qmsFullViewThenHide">
+(function() {
+  var p = (window.location && window.location.pathname || "").toLowerCase();
+  if (p.indexOf("/admin") === 0) return;
+
+  var btnIds = ["qmsTopFsBtn", "qmsSystemFullViewBtn", "qmsAdminStyleTvFsBtn"];
+
+  function applyLayoutFullView() {
+    try {
+      document.documentElement.style.setProperty("width", "100vw", "important");
+      document.documentElement.style.setProperty("height", "100vh", "important");
+      document.documentElement.style.setProperty("margin", "0", "important");
+      document.documentElement.style.setProperty("padding", "0", "important");
+      document.documentElement.style.setProperty("overflow", "hidden", "important");
+
+      if (document.body) {
+        document.body.style.setProperty("width", "100vw", "important");
+        document.body.style.setProperty("height", "100vh", "important");
+        document.body.style.setProperty("margin", "0", "important");
+        document.body.style.setProperty("padding", "0", "important");
+        document.body.style.setProperty("overflow", "hidden", "important");
+      }
+
+      window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+      if (document.body) document.body.scrollTop = 0;
+    } catch (e) {}
+  }
+
+  function triggerBrowserFullscreen() {
+    applyLayoutFullView();
+    var targets = [document.documentElement, document.body].filter(Boolean);
+    for (var i = 0; i < targets.length; i++) {
+      var el = targets[i];
+      var req = el.requestFullscreen ||
+                el.webkitRequestFullscreen ||
+                el.mozRequestFullScreen ||
+                el.msRequestFullscreen;
+      if (req) {
+        try {
+          var res = req.call(el);
+          if (res && typeof res.catch === "function") {
+            res.catch(function(){});
+          }
+          break;
+        } catch (e) {}
+      }
+    }
+  }
+
+  function hideBtns() {
+    btnIds.forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) {
+        el.style.setProperty("display", "none", "important");
+        el.style.setProperty("visibility", "hidden", "important");
+        el.style.setProperty("pointer-events", "none", "important");
+      }
+    });
+  }
+
+  function showBtns() {
+    if (document.fullscreenElement || document.webkitFullscreenElement) return;
+    btnIds.forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) {
+        el.style.removeProperty("display");
+        el.style.removeProperty("visibility");
+        el.style.removeProperty("pointer-events");
+      }
+    });
+  }
+
+  function wireButtons() {
+    btnIds.forEach(function(id) {
+      var btn = document.getElementById(id);
+      if (!btn || btn.dataset.qmsWired === "1") return;
+      btn.dataset.qmsWired = "1";
+      btn.addEventListener("click", function(ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        triggerBrowserFullscreen();
+        setTimeout(hideBtns, 200);
+      });
+    });
+  }
+
+  ["fullscreenchange", "webkitfullscreenchange", "mozfullscreenchange"].forEach(function(ev) {
+    document.addEventListener(ev, function() {
+      if (document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement) {
+        applyLayoutFullView();
+        hideBtns();
+      } else {
+        showBtns();
+      }
+    });
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function() {
+      applyLayoutFullView();
+      wireButtons();
+    });
+  } else {
+    applyLayoutFullView();
+    wireButtons();
+  }
+
+  setTimeout(wireButtons, 400);
+})();
+</script>
+
+
+
+
+<!-- QMS_DISPLAY_TICKER_SYNC_START -->
+<script id="qmsDisplayTickerSyncScript">
+(function() {
+  var LOCAL_KEY = "qms_live_ticker_config";
+
+  function applyTicker(cfg) {
+    if (!cfg) return;
+    var text = (cfg.text || "").trim();
+    var enabled = (cfg.enabled !== false);
+    var speed = parseInt(cfg.speed || 30, 10) || 30;
+
+    var selectors = [
+      "marquee",
+      "#tickerText",
+      "#liveTicker",
+      "#bottomTicker",
+      "#marqueeText",
+      ".ticker-text",
+      ".marquee-text",
+      "[data-ticker]"
+    ];
+    var targets = [];
+    selectors.forEach(function(sel) {
+      document.querySelectorAll(sel).forEach(function(el) {
+        if (targets.indexOf(el) === -1) targets.push(el);
+      });
+    });
+
+    targets.forEach(function(el) {
+      var wrapper = el.closest(".ticker, .ticker-bar, .marquee, .marquee-bar, [class*='ticker' i], [id*='ticker' i]") || el;
+      if (!enabled) {
+        wrapper.style.display = "none";
+        return;
+      }
+      wrapper.style.display = "";
+      if (text) {
+        el.innerHTML = "";
+        el.textContent = text;
+      }
+      if (el.tagName === "MARQUEE") {
+        el.setAttribute("scrollamount", Math.max(2, Math.round(180 / speed)));
+      } else if (el.style && el.style.animationDuration) {
+        el.style.animationDuration = speed + "s";
+      }
+    });
+  }
+
+  function pollTicker() {
+    fetch("/api/ticker-text")
+      .then(function(r) { return r.json(); })
+      .then(function(res) {
+        if (res && res.ok) {
+          try { localStorage.setItem(LOCAL_KEY, JSON.stringify(res)); } catch (e) {}
+          applyTicker(res);
+        }
+      })
+      .catch(function() {
+        try { applyTicker(JSON.parse(localStorage.getItem(LOCAL_KEY) || "null")); } catch (e) {}
+      });
+  }
+
+  window.addEventListener("storage", function(ev) {
+    if (ev.key === LOCAL_KEY && ev.newValue) {
+      try { applyTicker(JSON.parse(ev.newValue)); } catch (e) {}
+    }
+  });
+
+  pollTicker();
+  setInterval(pollTicker, 2500);
+})();
+</script>
+<!-- QMS_DISPLAY_TICKER_SYNC_END -->
+
+
+<!-- QMS_STOP_OLD_RECORDED_AUDIO_START -->
+<script id="qmsStopOldRecordedAudioScript">
+(function() {
+  // Pause & clear any pre-existing audio/voice queues on load
+  try {
+    localStorage.removeItem("qms_voice_queue");
+    localStorage.removeItem("qms_played_voice_ids");
+    localStorage.removeItem("last_voice_id");
+    sessionStorage.removeItem("qms_voice_queue");
+  } catch (e) {}
+
+  function silenceLegacyAudio() {
+    document.querySelectorAll("audio").forEach(function(a) {
+      try {
+        a.pause();
+        a.autoplay = false;
+        a.currentTime = 0;
+      } catch (e) {}
+    });
+  }
+
+  silenceLegacyAudio();
+  window.addEventListener("load", function() {
+    silenceLegacyAudio();
+    // Mark current max voice event id so old historical events are not replayed
+    fetch("/api/voice/events?since_id=0", { cache: "no-store" })
+      .then(function(r) { return r.json(); })
+      .then(function(d) {
+        var evs = Array.isArray(d) ? d : (Array.isArray(d && d.events) ? d.events : []);
+        if (evs.length) {
+          var maxId = evs.reduce(function(m, x) {
+            var id = parseInt(x.id || 0, 10) || 0;
+            return id > m ? id : m;
+          }, 0);
+          try {
+            localStorage.setItem("qms_last_seen_voice_id", String(maxId));
+          } catch (e) {}
+        }
+      })
+      .catch(function() {});
+  });
+})();
+</script>
+<!-- QMS_STOP_OLD_RECORDED_AUDIO_END -->
+
+
+<!-- QMS_GLOBAL_LANGUAGE_SYNC_START -->
+<script id="qmsGlobalLanguageSyncScript">
+(function() {
+  var LANG_KEY = "qms_selected_lang";
+  var DICT = {
+    om: {
+      "Counter # (e.g. 1)": "Lakkoofsa Kaawuntarii (fkn. 1)",
+      "Maqaa Hojjettootaa (Officer)": "Maqaa Hojjetaa Kaawuntarii",
+      "Directorate Filadhu": "Daayirektoreetii Filadhu",
+      "Tajaajila Filadhu": "Tajaajila Filadhu",
+      "Bilbila (fkn +251...)": "Bilbila (fkn +251...)",
+      "Suuraa": "Suuraa Hojjetaa",
+      "አስቀምጥ": "Ol Kaayi",
+      "አርም": "Gulaali",
+      "ሰርዝ": "Haqi",
+      "Full Screen": "Guutummaa Iskiriinii",
+      "LIVE QUEUE DISPLAY": "AGARSIISA TARREE KAAWUNTARII",
+      "NOW SERVING": "AMMA TITA'AA JIRA",
+      "COUNTER / STATUS": "KAAWUNTARII / HAALA",
+      "OTHER TICKETS / WAITING & RECENT": "TIKKEETTIIWWAN BIRAAN / EEGAA JIRAN"
+    },
+    am: {
+      "Lakkoofsa Kaawuntarii (fkn. 1)": "የካውንተር ቁጥር (ምሳሌ 1)",
+      "Maqaa Hojjetaa Kaawuntarii": "የሰራተኛ ስም",
+      "Daayirektoreetii Filadhu": "ዳይሬክቶሬት ይምረጡ",
+      "Tajaajila Filadhu": "አገልግሎት ይምረጡ",
+      "Suuraa Hojjetaa": "የሰራተኛ ፎቶ",
+      "Ol Kaayi": "አስቀምጥ",
+      "Gulaali": "አርም",
+      "Haqi": "ሰርዝ",
+      "Guutummaa Iskiriinii": "ሙሉ ስክሪን",
+      "AGARSIISA TARREE KAAWUNTARII": "LIVE QUEUE DISPLAY",
+      "AMMA TITA'AA JIRA": "በአገልግሎት ላይ",
+      "KAAWUNTARII / HAALA": "ካውንተር / ሁኔታ"
+    },
+    en: {
+      "Lakkoofsa Kaawuntarii (fkn. 1)": "Counter # (e.g. 1)",
+      "Maqaa Hojjetaa Kaawuntarii": "Officer Name",
+      "Daayirektoreetii Filadhu": "Select Directorate",
+      "Tajaajila Filadhu": "Select Service",
+      "Suuraa Hojjetaa": "Officer Photo",
+      "Ol Kaayi": "Save",
+      "Gulaali": "Edit",
+      "Haqi": "Delete",
+      "Guutummaa Iskiriinii": "Full Screen",
+      "AGARSIISA TARREE KAAWUNTARII": "LIVE QUEUE DISPLAY",
+      "AMMA TITA'AA JIRA": "NOW SERVING",
+      "KAAWUNTARII / HAALA": "COUNTER / STATUS"
+    }
+  };
+
+  function getSavedLang() {
+    try {
+      var v = localStorage.getItem(LANG_KEY) || localStorage.getItem("lang") || localStorage.getItem("qms_lang") || "";
+      if (v) return v.toLowerCase();
+      var m = document.cookie.match(/(?:^|;\s*)(?:lang|qms_lang|qms_selected_lang)=([^;]+)/i);
+      if (m && m[1]) return decodeURIComponent(m[1]).toLowerCase();
+    } catch (e) {}
+    return "";
+  }
+
+  function setSavedLang(code) {
+    if (!code) return;
+    code = String(code).toLowerCase();
+    try {
+      localStorage.setItem(LANG_KEY, code);
+      localStorage.setItem("lang", code);
+      localStorage.setItem("qms_lang", code);
+      document.cookie = LANG_KEY + "=" + encodeURIComponent(code) + ";path=/;max-age=31536000";
+    } catch (e) {}
+  }
+
+  function detectLangFromSelect(sel) {
+    if (!sel) return "";
+    var val = String(sel.value || "").toLowerCase();
+    var optText = "";
+    if (sel.selectedIndex >= 0 && sel.options[sel.selectedIndex]) {
+      optText = String(sel.options[sel.selectedIndex].textContent || "").toLowerCase();
+    }
+    if (val.indexOf("om") !== -1 || val.indexOf("oromo") !== -1 || optText.indexOf("oromo") !== -1 || optText.indexOf("afaan") !== -1) return "om";
+    if (val.indexOf("am") !== -1 || val.indexOf("amharic") !== -1 || optText.indexOf("አማርኛ") !== -1 || optText.indexOf("amharic") !== -1) return "am";
+    if (val.indexOf("en") !== -1 || val.indexOf("eng") !== -1 || optText.indexOf("english") !== -1) return "en";
+    return val;
+  }
+
+  function applySelectedLanguage() {
+    var lang = getSavedLang();
+    if (!lang || !DICT[lang]) return;
+    var map = DICT[lang];
+
+    document.querySelectorAll("button, a, label, span, div, h1, h2, h3, h4, option").forEach(function(el) {
+      if (!el || el.children.length > 0) return;
+      var t = (el.textContent || "").trim();
+      if (map[t]) {
+        el.textContent = map[t];
+      }
+    });
+
+    document.querySelectorAll("input, textarea").forEach(function(inp) {
+      var ph = (inp.getAttribute("placeholder") || "").trim();
+      if (map[ph]) {
+        inp.setAttribute("placeholder", map[ph]);
+      }
+    });
+  }
+
+  // Watch any language selector on the page and persist selection system-wide
+  document.addEventListener("change", function(ev) {
+    var target = ev.target;
+    if (!target) return;
+    var idOrName = ((target.id || "") + " " + (target.name || "") + " " + (target.className || "")).toLowerCase();
+    if (idOrName.indexOf("lang") !== -1 || (target.tagName === "SELECT" && Array.prototype.some.call(target.options || [], function(o){
+      var ot = (o.textContent || "").toLowerCase();
+      return ot.indexOf("oromo") !== -1 || ot.indexOf("አማርኛ") !== -1 || ot.indexOf("english") !== -1;
+    }))) {
+      var detected = detectLangFromSelect(target);
+      if (detected) {
+        setSavedLang(detected);
+        applySelectedLanguage();
+      }
+    }
+  });
+
+  // Also capture clicks on language buttons/pills
+  document.addEventListener("click", function(ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest("button, a, [data-lang]") : null;
+    if (!btn) return;
+    var dl = (btn.getAttribute("data-lang") || btn.textContent || "").toLowerCase();
+    if (dl.indexOf("oromo") !== -1 || dl.indexOf("afaan") !== -1 || dl === "om") {
+      setSavedLang("om");
+      setTimeout(applySelectedLanguage, 80);
+    } else if (dl.indexOf("አማርኛ") !== -1 || dl.indexOf("amharic") !== -1 || dl === "am") {
+      setSavedLang("am");
+      setTimeout(applySelectedLanguage, 80);
+    } else if (dl.indexOf("english") !== -1 || dl === "en") {
+      setSavedLang("en");
+      setTimeout(applySelectedLanguage, 80);
+    }
+  });
+
+  setTimeout(applySelectedLanguage, 200);
+  setInterval(applySelectedLanguage, 2000);
+})();
+</script>
+<!-- QMS_GLOBAL_LANGUAGE_SYNC_END -->
+
+</body>
+        </html>
+      `);
+      win.document.close();
+    }
+      const win = window.open("", "_blank", "width=460,height=640");
+      if (!win) {
+        window.print();
+        return;
+      }
+      win.document.open();
+      win.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="utf-8">
+          <title>Ticket Print</title>
+          <style>
+            @page { size: auto; margin: 12mm; }
+            html, body {
+              margin: 0;
+              padding: 0;
+              width: 100%;
+              height: 100%;
+              background: #ffffff;
+              color: #000000;
+              font-family: sans-serif;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+            }
+            .slip-card {
+              width: 100%;
+              max-width: 400px;
+              margin: 0 auto;
+              padding: 24px 20px;
+              border: 2px solid #16a34a;
+              border-radius: 14px;
+              text-align: center;
+              background: #ffffff;
+              color: #000000;
+            }
+            .slip-dir-badge { font-size: 13px; font-weight: 700; margin-bottom: 6px; color: #1d4ed8; }
+            .slip-service { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+            .slip-sub-label { font-size: 13px; color: #334155; }
+            .slip-number { font-size: 52px; font-weight: 900; margin: 12px 0; letter-spacing: 1px; }
+            .slip-meta { font-size: 14px; margin-bottom: 12px; }
+            .slip-divider { border: none; border-top: 1px dashed #64748b; margin: 12px 0; }
+            .slip-footer-msg { font-size: 13px; line-height: 1.4; }
+          </style>
+        </head>
+        <body>
+          ${box.outerHTML}
+          <script>
+            window.onload = function() {
+              setTimeout(function() {
+                window.print();
+              }, 150);
+            };
+          <\/script>
+        <script id="qmsVoiceAutoAnnouncer">
+  (function() {
+    if (window.__qmsVoiceAnnouncerLoaded) return;
+    window.__qmsVoiceAnnouncerLoaded = true;
+
+    let lastEventId = Number(localStorage.getItem("qms_last_voice_event_id") || "0");
+    let queue = [];
+    let playing = false;
+
+    function getSavedAudioUrl() {
+      try {
+        const cfg = JSON.parse(localStorage.getItem("qms_admin_config") || "{}");
+        if (cfg && cfg.voice_enabled === false) return null;
+      } catch (e) {}
+      return localStorage.getItem("qms_latest_voice_url") || "/static/uploads/voice/latest_voice.webm";
+    }
+
+    function playUrl(url) {
+      return new Promise((resolve) => {
+        const targetUrl = url || getSavedAudioUrl();
+        if (!targetUrl) return resolve();
+        const audio = new Audio(targetUrl + (targetUrl.includes("?") ? "&" : "?") + "t=" + Date.now());
+        audio.play().then(() => {
+          audio.onended = () => resolve();
+          audio.onerror = () => resolve();
+        }).catch(() => {
+          // Fallback to Web Speech TTS if audio file is unavailable or blocked
+          try {
+            if ("speechSynthesis" in window) {
+              const utter = new SpeechSynthesisUtterance("Ticket call or service transfer");
+              utter.onend = () => resolve();
+              utter.onerror = () => resolve();
+              window.speechSynthesis.speak(utter);
+              return;
+            }
+          } catch (e) {}
+          resolve();
+        });
+      });
+    }
+
+    async function drainQueue() {
+      if (playing || queue.length === 0) return;
+      playing = true;
+      while (queue.length > 0) {
+        const item = queue.shift();
+        await playUrl(item.audio_url);
+      }
+      playing = false;
+    }
+
+    window.qmsAnnounceEvent = async function(eventType, extra = {}) {
+      const url = getSavedAudioUrl();
+      queue.push({ event_type: eventType, audio_url: url });
+      drainQueue();
+      try {
+        await fetch("/api/voice/trigger", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(Object.assign({ event_type: eventType, audio_url: url }, extra))
+        });
+      } catch (e) {}
+    };
+
+    // Intercept print calls (ticket print)
+    const origPrint = window.print ? window.print.bind(window) : null;
+    if (origPrint) {
+      window.print = function() {
+        window.qmsAnnounceEvent("ticket_print");
+        return origPrint();
+      };
+    }
+
+    // Intercept fetch calls for ticket creation or service transfer
+    const origFetch = window.fetch ? window.fetch.bind(window) : null;
+    if (origFetch) {
+      window.fetch = async function(input, init) {
+        const res = await origFetch(input, init);
+        try {
+          const urlStr = typeof input === "string" ? input : (input && input.url) || "";
+          const method = ((init && init.method) || "GET").toUpperCase();
+          if (method === "POST" && res.ok) {
+            if (urlStr.includes("ticket") || urlStr.includes("print")) {
+              window.qmsAnnounceEvent("ticket_print");
+            } else if (urlStr.includes("transfer")) {
+              window.qmsAnnounceEvent("service_transfer");
+            }
+          }
+        } catch (e) {}
+        return res;
+      };
+    }
+
+    // Poll backend events so TV / Mini / Counter also speak on ticket print or service transfer
+    async function pollVoiceEvents() {
+      try {
+        const res = await fetch("/api/voice/events?since_id=" + lastEventId, { cache: "no-store" });
+        if (res.ok) {
+          const events = await res.json();
+          if (Array.isArray(events) && events.length > 0) {
+            for (const ev of events) {
+              if (ev.id && Number(ev.id) > lastEventId) {
+                lastEventId = Number(ev.id);
+                localStorage.setItem("qms_last_voice_event_id", String(lastEventId));
+              }
+              queue.push(ev);
+            }
+            drainQueue();
+          }
+        }
+      } catch (e) {}
+    }
+
+    setInterval(pollVoiceEvents, 1500);
+    setTimeout(pollVoiceEvents, 500);
+  })();
+</script>
+<style id="qmsUnifiedCleanStyle">
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background-color: #0f172a;
+  }
+
+  #qmsSingleBgStage {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    pointer-events: none;
+    z-index: 0;
+    transition: none;
+    animation: none;
+  }
+
+  body > *:not(#qmsSingleBgStage):not(script):not(style) {
+    position: relative;
+    z-index: 1;
+  }
+
+  #topBarMount,
+  #topBarMount > *,
+  #topBarMount .card,
+  #topBarMount .topbar,
+  #topBarMount .nav,
+  #topBarMount header {
+    background: transparent;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .card,
+  .panel,
+  .box,
+  .tile,
+  .srv-box,
+  .dir-box,
+  .modal-box,
+  .slip-card {
+    background: rgba(15, 23, 42, 0.36);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    color: #ffffff;
+  }
+</style>
+<script id="qmsUnifiedCleanScript">
+  (function() {
+    if (window.__qmsUnifiedCleanLoaded) return;
+    window.__qmsUnifiedCleanLoaded = true;
+
+    const preloaded = new Set();
+    let currentUrl = null;
+
+    function ensureStage() {
+      let el = document.getElementById("qmsSingleBgStage");
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "qmsSingleBgStage";
+        el.setAttribute("aria-hidden", "true");
+        document.body.prepend(el);
+      }
+      return el;
+    }
+
+    function applyBgUrl(url) {
+      const clean = (url || "").trim();
+      if (clean === currentUrl) return;
+      currentUrl = clean;
+      const stage = ensureStage();
+      if (!clean) {
+        stage.style.backgroundImage = "none";
+        return;
+      }
+      const commit = () => {
+        if (currentUrl === clean) {
+          stage.style.backgroundImage = `url("${clean}")`;
+        }
+      };
+      if (preloaded.has(clean)) {
+        commit();
+      } else {
+        const img = new Image();
+        img.onload = () => {
+          preloaded.add(clean);
+          commit();
+        };
+        img.onerror = commit;
+        img.src = clean;
+      }
+    }
+
+    function pageMatches(targetPages, pathname) {
+      const tp = String(targetPages || "all").toLowerCase().trim();
+      if (!tp || tp === "all") return true;
+      const p = (pathname || "/").toLowerCase();
+      return tp.split(",").some(part => {
+        const tok = part.trim().replace(/^\/+/, "");
+        if (!tok) return false;
+        return p === "/" + tok || p.startsWith("/" + tok + "/");
+      });
+    }
+
+    async function syncBackgroundOnce() {
+      try {
+        const res = await fetch("/api/cover-backgrounds", { cache: "default" });
+        if (!res.ok) return;
+        const data = await res.json();
+        const items = Array.isArray(data.items) ? data.items : [];
+        const matched = items.find(
+          it => Number(it.is_active) !== 0 && pageMatches(it.target_pages, window.location.pathname) && it.url
+        );
+        applyBgUrl(matched ? matched.url : "");
+      } catch (e) {}
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", syncBackgroundOnce);
+    } else {
+      syncBackgroundOnce();
+    }
+    setInterval(syncBackgroundOnce, 20000);
+  })();
+</script>
+<script id="qmsStrictLanguageEnforcer">
+  (function() {
+    if (window.__qmsStrictLangEnforcerLoaded) return;
+    window.__qmsStrictLangEnforcerLoaded = true;
+
+    const DICT = {
+      om: {
+        "Cover": "Fuula Duraa",
+        "መግቢያ": "Fuula Duraa",
+        "Kiosk": "Kiosk",
+        "ኪዮስክ": "Kiosk",
+        "Print Center": "Wiirtuu Maxxansaa",
+        "የህትመት ማዕከል": "Wiirtuu Maxxansaa",
+        "Counter": "Kaawuntarii",
+        "ካውንተር": "Kaawuntarii",
+        "TV": "TV",
+        "ቲቪ": "TV",
+        "Admin": "Bulchiinsa",
+        "አስተዳደር": "Bulchiinsa",
+        "TV Screen (/tv)": "TV Screen (/tv)",
+        "Mini Screen (/mini)": "Mini Screen (/mini)",
+        "Dark": "Dukkana",
+        "ጨለማ": "Dukkana",
+        "Light": "Ifa",
+        "ብርሃን": "Ifa",
+        "Save": "Ol Kaayi",
+        "አስቀምጥ": "Ol Kaayi",
+        "Edit": "Gulaali",
+        "አርም": "Gulaali",
+        "Delete": "Haqi",
+        "ሰርዝ": "Haqi",
+        "Close": "Cufi",
+        "ዝጋ": "Cufi",
+        "Print": "Maxxansi",
+        "አትም": "Maxxansi",
+        "Voice": "Sagalee",
+        "ድምጽ": "Sagalee",
+        "Pause": "Dhaabi",
+        "LIVE QUEUE DISPLAY": "AGARSIISA TARREE KALLATTII",
+        "ቀጥታ የወረፋ ማሳያ": "AGARSIISA TARREE KALLATTII",
+        "LIVE": "KALLATTII",
+        "ቀጥታ": "KALLATTII",
+        "NOW SERVING": "AMMA TAJAAJILAMAA JIRA",
+        "አሁን እየተስተናገደ ያለ": "AMMA TAJAAJILAMAA JIRA",
+        "COUNTER": "KAAWUNTARII",
+        "Waiting": "Eegaa Jira",
+        "በመጠባበቅ ላይ": "Eegaa Jira",
+        "Directorates": "Daayirektoreetota",
+        "ዳይሬክቶሬቶች": "Daayirektoreetota",
+        "Services": "Tajaajiloota",
+        "አገልግሎቶች": "Tajaajiloota",
+        "Upload Background": "Suuraa Background Ol Fe'i",
+        "Refresh List": "Tarree Haaromsi",
+        "Save Pages": "Fuulota Ol Kaayi",
+        "Use This Only": "Kana Qofa Fayyadami"
+      },
+      am: {
+        "Cover": "መግቢያ",
+        "Fuula Duraa": "መግቢያ",
+        "Kiosk": "ኪዮስክ",
+        "Print Center": "የህትመት ማዕከል",
+        "Wiirtuu Maxxansaa": "የህትመት ማዕከል",
+        "Counter": "ካውንተር",
+        "Kaawuntarii": "ካውንተር",
+        "TV": "ቲቪ",
+        "Admin": "አስተዳደር",
+        "Bulchiinsa": "አስተዳደር",
+        "TV Screen (/tv)": "የቲቪ ስክሪን (/tv)",
+        "Mini Screen (/mini)": "ሚኒ ስክሪን (/mini)",
+        "Dark": "ጨለማ",
+        "Dukkana": "ጨለማ",
+        "Light": "ብርሃን",
+        "Ifa": "ብርሃን",
+        "Save": "አስቀምጥ",
+        "Ol Kaayi": "አስቀምጥ",
+        "Edit": "አርም",
+        "Gulaali": "አርም",
+        "Delete": "ሰርዝ",
+        "Haqi": "ሰርዝ",
+        "Close": "ዝጋ",
+        "Cufi": "ዝጋ",
+        "Print": "አትም",
+        "Maxxansi": "አትም",
+        "Voice": "ድምጽ",
+        "Sagalee": "ድምጽ",
+        "Pause": "አቁም",
+        "LIVE QUEUE DISPLAY": "ቀጥታ የወረፋ ማሳያ",
+        "AGARSIISA TARREE KALLATTII": "ቀጥታ የወረፋ ማሳያ",
+        "LIVE": "ቀጥታ",
+        "KALLATTII": "ቀጥታ",
+        "NOW SERVING": "አሁን እየተስተናገደ ያለ",
+        "AMMA TAJAAJILAMAA JIRA": "አሁን እየተስተናገደ ያለ",
+        "COUNTER": "ካውንተር",
+        "KAAWUNTARII": "ካውንተር",
+        "Waiting": "በመጠባበቅ ላይ",
+        "Eegaa Jira": "በመጠባበቅ ላይ",
+        "Directorates": "ዳይሬክቶሬቶች",
+        "Daayirektoreetota": "ዳይሬክቶሬቶች",
+        "Services": "አገልግሎቶች",
+        "Tajaajiloota": "አገልግሎቶች",
+        "Upload Background": "የጀርባ ምስል ጫን",
+        "Refresh List": "ዝርዝር አድስ",
+        "Save Pages": "ገጾችን አስቀምጥ",
+        "Use This Only": "ይህን ብቻ ተጠቀም"
+      },
+      ar: {
+        "Cover": "الرئيسية",
+        "Fuula Duraa": "الرئيسية",
+        "መግቢያ": "الرئيسية",
+        "Kiosk": "الكشك",
+        "ኪዮስክ": "الكشك",
+        "Print Center": "مركز الطباعة",
+        "Wiirtuu Maxxansaa": "مركز الطباعة",
+        "የህትመት ማዕከል": "مركز الطباعة",
+        "Counter": "الكونتر",
+        "Kaawuntarii": "الكونتر",
+        "ካውንተር": "الكونتر",
+        "TV": "الشاشة",
+        "ቲቪ": "الشاشة",
+        "Admin": "الإدارة",
+        "Bulchiinsa": "الإدارة",
+        "አስተዳደር": "الإدارة",
+        "TV Screen (/tv)": "شاشة التلفاز (/tv)",
+        "Mini Screen (/mini)": "الشاشة المصغرة (/mini)",
+        "Dark": "داكن",
+        "Dukkana": "داكن",
+        "ጨለማ": "داكن",
+        "Light": "فاتح",
+        "Ifa": "فاتح",
+        "ብርሃን": "فاتح",
+        "Save": "حفظ",
+        "Ol Kaayi": "حفظ",
+        "አስቀምጥ": "حفظ",
+        "Edit": "تعديل",
+        "Gulaali": "تعديل",
+        "አርም": "تعديل",
+        "Delete": "حذف",
+        "Haqi": "حذف",
+        "ሰርዝ": "حذف",
+        "Close": "إغلاق",
+        "Cufi": "إغلاق",
+        "ዝጋ": "إغلاق",
+        "Print": "طباعة",
+        "Maxxansi": "طباعة",
+        "አትም": "طباعة",
+        "Voice": "الصوت",
+        "Sagalee": "الصوت",
+        "ድምጽ": "الصوت",
+        "Pause": "إيقاف مؤقت",
+        "LIVE QUEUE DISPLAY": "عرض الطابور المباشر",
+        "AGARSIISA TARREE KALLATTII": "عرض الطابور المباشر",
+        "ቀጥታ የወረፋ ማሳያ": "عرض الطابور المباشر",
+        "LIVE": "مباشر",
+        "KALLATTII": "مباشر",
+        "ቀጥታ": "مباشر",
+        "NOW SERVING": "جاري الخدمة الآن",
+        "AMMA TAJAAJILAMAA JIRA": "جاري الخدمة الآن",
+        "አሁን እየተስተናገደ ያለ": "جاري الخدمة الآن",
+        "COUNTER": "الكونتر",
+        "KAAWUNTARII": "الكونتر",
+        "Waiting": "قيد الانتظار",
+        "Eegaa Jira": "قيد الانتظار",
+        "Eegaa jira": "قيد الانتظار",
+        "በመጠባበቅ ላይ": "قيد الانتظار",
+        "Directorates": "الإدارات",
+        "Daayirektoreetota": "الإدارات",
+        "ዳይሬክቶሬቶች": "الإدارات",
+        "Services": "الخدمات",
+        "Tajaajiloota": "الخدمات",
+        "አገልግሎቶች": "الخدمات",
+        "Upload Background": "رفع صورة الخلفية",
+        "Refresh List": "تحديث القائمة",
+        "Save Pages": "حفظ الصفحات",
+        "Use This Only": "استخدام هذا فقط"
+      },
+      en: {
+        "الكشك": "Kiosk",
+        "الشاشة": "TV",
+        "الكشك (Kiosk)": "Kiosk",
+        "شاشة التلفاز": "TV Screen",
+        "الصوت: متوقف": "Sound: OFF",
+        "الصوت: نشط": "Sound: ON",
+
+        "Fuula Duraa": "Cover",
+        "መግቢያ": "Cover",
+        "الرئيسية": "Cover",
+        "Wiirtuu Maxxansaa": "Print Center",
+        "የህትመት ማዕከል": "Print Center",
+        "مركز الطباعة": "Print Center",
+        "Kaawuntarii": "Counter",
+        "ካውንተር": "Counter",
+        "الكونتر": "Counter",
+        "Bulchiinsa": "Admin",
+        "አስተዳደር": "Admin",
+        "الإدارة": "Admin",
+        "Dukkana": "Dark",
+        "ጨለማ": "Dark",
+        "داكن": "Dark",
+        "Ifa": "Light",
+        "ብርሃን": "Light",
+        "فاتح": "Light",
+        "Ol Kaayi": "Save",
+        "አስቀምጥ": "Save",
+        "حفظ": "Save",
+        "Gulaali": "Edit",
+        "አርም": "Edit",
+        "تعديل": "Edit",
+        "Haqi": "Delete",
+        "ሰርዝ": "Delete",
+        "حذف": "Delete",
+        "Cufi": "Close",
+        "ዝጋ": "Close",
+        "إغلاق": "Close",
+        "Maxxansi": "Print",
+        "አትም": "Print",
+        "طباعة": "Print",
+        "Sagalee": "Voice",
+        "ድምጽ": "Voice",
+        "الصوت": "Voice",
+        "Eegaa Jira": "Waiting",
+        "Eegaa jira": "Waiting",
+        "በመጠባበቅ ላይ": "Waiting",
+        "قيد الانتظار": "Waiting",
+        "Daayirektoreetota": "Directorates",
+        "ዳይሬክቶሬቶች": "Directorates",
+        "الإدارات": "Directorates",
+        "Tajaajiloota": "Services",
+        "አገልግሎቶች": "Services",
+        "الخدمات": "Services",
+        "AGARSIISA TARREE KALLATTII": "LIVE QUEUE DISPLAY",
+        "ቀጥታ የወረፋ ማሳያ": "LIVE QUEUE DISPLAY",
+        "عرض الطابور المباشر": "LIVE QUEUE DISPLAY",
+        "KALLATTII": "LIVE",
+        "ቀጥታ": "LIVE",
+        "مباشر": "LIVE",
+        "AMMA TAJAAJILAMAA JIRA": "NOW SERVING",
+        "አሁን እየተስተናገደ ያለ": "NOW SERVING",
+        "جاري الخدمة الآن": "NOW SERVING"
+      }
+    };
+
+    const AMHARIC_RE = /[ሀ-፿]/;
+    const ARABIC_RE = /[؀-ۿ]/;
+    const OROMO_HINT_RE = /(fuula|duraa|tajaajila|kaawuntarii|maxxansa|sagalee|eegaa|jira|ol kaayi|haqi|filadhu|lakk|biraa|daayirektoreet|maatii|warra|tiketi|ramadame)/i;
+
+    function getActiveLang() {
+      const sel = document.querySelector("select[id*='lang' i], select[name*='lang' i]");
+      const raw = (sel && sel.value) || localStorage.getItem("qms_lang") || localStorage.getItem("lang") || document.documentElement.lang || "om";
+      const v = String(raw).toLowerCase().trim();
+      if (v.startsWith("am")) return "am";
+      if (v.startsWith("ar")) return "ar";
+      if (v.startsWith("en")) return "en";
+      return "om";
+    }
+
+    function pickSlashPart(text, lang) {
+      if (!text.includes("/")) return text;
+      const parts = text.split("/").map(p => p.trim()).filter(Boolean);
+      if (parts.length < 2) return text;
+      if (lang === "am") {
+        return parts.find(p => AMHARIC_RE.test(p)) || parts[0];
+      }
+      if (lang === "ar") {
+        return parts.find(p => ARABIC_RE.test(p)) || parts[0];
+      }
+      if (lang === "en") {
+        return parts.find(p => !AMHARIC_RE.test(p) && !ARABIC_RE.test(p) && !OROMO_HINT_RE.test(p)) || parts[parts.length - 1];
+      }
+      return parts.find(p => !AMHARIC_RE.test(p) && !ARABIC_RE.test(p) && OROMO_HINT_RE.test(p)) || parts.find(p => !AMHARIC_RE.test(p) && !ARABIC_RE.test(p)) || parts[0];
+    }
+
+    function translateValue(val, lang) {
+      if (!val || typeof val !== "string") return val;
+      const trimmed = val.trim();
+      if (!trimmed) return val;
+      const map = DICT[lang] || {};
+      if (map[trimmed]) {
+        return val.replace(trimmed, map[trimmed]);
+      }
+      if (trimmed.includes("/")) {
+        const picked = pickSlashPart(trimmed, lang);
+        return val.replace(trimmed, picked);
+      }
+      return val;
+    }
+
+    let applying = false;
+    function enforceLanguageOnDom() {
+      if (applying) return;
+      applying = true;
+      try {
+        const lang = getActiveLang();
+        document.documentElement.lang = lang;
+        document.documentElement.dir = "ltr";
+
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+        let node;
+        while ((node = walker.nextNode())) {
+          const parent = node.parentElement;
+          if (!parent) continue;
+          const tag = parent.tagName;
+          if (tag === "SCRIPT" || tag === "STYLE" || tag === "INPUT" || tag === "TEXTAREA") continue;
+          const nextVal = translateValue(node.nodeValue, lang);
+          if (nextVal !== node.nodeValue) {
+            node.nodeValue = nextVal;
+          }
+        }
+
+        document.querySelectorAll("input[placeholder], textarea[placeholder]").forEach(el => {
+          const ph = el.getAttribute("placeholder");
+          const nextPh = translateValue(ph, lang);
+          if (nextPh && nextPh !== ph) el.setAttribute("placeholder", nextPh);
+        });
+      } finally {
+        applying = false;
+      }
+    }
+
+    document.addEventListener("change", (e) => {
+      const t = e.target;
+      if (t && t.tagName === "SELECT" && (/lang/i.test(t.id || "") || /lang/i.test(t.name || ""))) {
+        localStorage.setItem("qms_lang", t.value);
+        setTimeout(enforceLanguageOnDom, 40);
+      }
+    });
+
+    const obs = new MutationObserver(() => {
+      if (!applying) {
+        clearTimeout(window.__qmsLangTimer);
+        window.__qmsLangTimer = setTimeout(enforceLanguageOnDom, 80);
+      }
+    });
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", () => {
+        enforceLanguageOnDom();
+        if (document.body) obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+      });
+    } else {
+      enforceLanguageOnDom();
+      if (document.body) obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
+  })();
+</script>
+<script id="qmsRecordedVoiceDirectV6">
+    (function() {
+      if (window.__qmsRecordedVoiceDirectV6Loaded) return;
+      window.__qmsRecordedVoiceDirectV6Loaded = true;
+
+      const state = {
+        recordedOn: true,
+        amharicOn: true,
+        unlocked: false,
+        busy: false,
+        queue: [],
+        seen: new Set(),
+        allowSpeech: false
+      };
+
+      if ("speechSynthesis" in window && typeof window.speechSynthesis.speak === "function") {
+        const origSpeak = window.speechSynthesis.speak.bind(window.speechSynthesis);
+        window.speechSynthesis.speak = function(utt) {
+          if (!state.allowSpeech || !state.amharicOn) return;
+          return origSpeak(utt);
+        };
+      }
+
+      function spellAmharic(code) {
+        const m = {
+          "0": "ዜሮ", "1": "አንድ", "2": "ሁለት", "3": "ሶስት", "4": "አራት",
+          "5": "አምስት", "6": "ስድስት", "7": "ሰባት", "8": "ስምንት", "9": "ዘጠኝ",
+          "A": "ኤ", "B": "ቢ", "C": "ሲ", "D": "ዲ", "E": "ኢ", "F": "ኤፍ",
+          "G": "ጂ", "H": "ኤች", "I": "አይ", "J": "ጄ", "K": "ኬ", "L": "ኤል",
+          "M": "ኤም", "N": "ኤን", "O": "ኦ", "P": "ፒ", "Q": "ኪው", "R": "አር",
+          "S": "ኤስ", "T": "ቲ", "U": "ዩ", "V": "ቪ", "W": "ደብልዩ", "X": "ኤክስ",
+          "Y": "ዋይ", "Z": "ዜድ", "-": " "
+        };
+        return String(code || "").toUpperCase().split("").map(c => m[c] || c).join(" ").trim();
+      }
+
+      function formatAmharic(ev) {
+        const et = String((ev && ev.event_type) || "").toLowerCase();
+        const rawTkt = (ev && (ev.ticket_number || ev.ticket)) || "";
+        const spokenTkt = spellAmharic(rawTkt) || rawTkt;
+        const cnt = (ev && (ev.counter_number || ev.counter_id)) || "";
+        const dir = (ev && (ev.directorate_name || ev.service_name)) || "";
+        const dirTxt = dir ? `ወደ ${dir}፣ ` : "";
+        const cntTxt = cnt ? `ካውንተር ${cnt} ` : "";
+        const tktTxt = spokenTkt ? `ቲኬት ቁጥር ${spokenTkt}` : "";
+        if (et.includes("transfer")) {
+          return `በድጋሚ ማሳሰቢያ፤ ${dirTxt}${cntTxt}${tktTxt} እንዲተላለፉ ተደርጓል።`.replace(/\s+/g, " ").trim();
+        }
+        return `${tktTxt}፣ ${dirTxt}${cntTxt}በመሄድ እንዲስተናገዱ እናሳስባለን።`.replace(/\s+/g, " ").trim();
+      }
+
+      function playChime() {
+        return new Promise((resolve) => {
+          try {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return resolve(false);
+            const ctx = new Ctx();
+            if (ctx.state === "suspended") ctx.resume();
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.type = "sine";
+            o.frequency.setValueAtTime(784, ctx.currentTime);
+            o.frequency.setValueAtTime(1046, ctx.currentTime + 0.14);
+            g.gain.setValueAtTime(0.08, ctx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.34);
+            o.connect(g);
+            g.connect(ctx.destination);
+            o.start();
+            o.stop(ctx.currentTime + 0.35);
+            setTimeout(() => resolve(true), 380);
+          } catch (e) {
+            resolve(false);
+          }
+        });
+      }
+
+      function playRecordedAudio(url) {
+        return new Promise((resolve) => {
+          if (!url) return resolve(false);
+          try {
+            const sep = url.includes("?") ? "&" : "?";
+            const audio = document.createElement("audio");
+            audio.src = url + sep + "cb=" + Date.now();
+            audio.autoplay = true;
+            audio.playsInline = true;
+            audio.preload = "auto";
+            audio.style.display = "none";
+            document.body.appendChild(audio);
+
+            let finished = false;
+            const finish = (ok) => {
+              if (finished) return;
+              finished = true;
+              try { audio.pause(); audio.remove(); } catch (e) {}
+              resolve(ok);
+            };
+
+            audio.addEventListener("ended", () => finish(true), { once: true });
+            audio.addEventListener("error", () => finish(false), { once: true });
+
+            const p = audio.play();
+            if (p && typeof p.then === "function") {
+              p.then(() => {
+                state.unlocked = true;
+                updateBtns();
+              }).catch(() => finish(false));
+            }
+            setTimeout(() => finish(true), 25000);
+          } catch (e) {
+            resolve(false);
+          }
+        });
+      }
+
+      function speakAmharic(text) {
+        return new Promise((resolve) => {
+          if (!text || !state.amharicOn || !("speechSynthesis" in window)) return resolve(false);
+          try {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = "am-ET";
+            const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+            const vAm = voices.find(v => /^am/i.test(v.lang || "") || /amharic/i.test(v.name || ""));
+            if (vAm) u.voice = vAm;
+
+            let done = false;
+            const finish = (ok) => {
+              state.allowSpeech = false;
+              if (!done) { done = true; resolve(ok); }
+            };
+            u.onend = () => finish(true);
+            u.onerror = () => {
+              state.allowSpeech = false;
+              playChime().then(() => finish(false));
+            };
+            state.allowSpeech = true;
+            window.speechSynthesis.speak(u);
+            setTimeout(() => finish(true), 12000);
+          } catch (e) {
+            state.allowSpeech = false;
+            playChime().then(() => resolve(false));
+          }
+        });
+      }
+
+      function updateBtns() {
+        const rBtn = document.getElementById("qmsRecBtnV6");
+        const aBtn = document.getElementById("qmsAmBtnV6");
+        const sBtn = document.getElementById("qmsSoundBtnV6");
+        if (rBtn) {
+          rBtn.textContent = "Rec Voice: " + (state.recordedOn ? "ON" : "OFF");
+          rBtn.style.borderColor = state.recordedOn ? "#22c55e" : "#ef4444";
+        }
+        if (aBtn) {
+          aBtn.textContent = "AM Voice: " + (state.amharicOn ? "ON" : "OFF");
+          aBtn.style.borderColor = state.amharicOn ? "#22c55e" : "#ef4444";
+        }
+        if (sBtn) {
+          sBtn.textContent = state.unlocked ? "Sound: ON" : "Tap: Enable Sound";
+          sBtn.style.background = state.unlocked ? "rgba(22,163,74,0.9)" : "rgba(217,119,6,0.95)";
+        }
+      }
+
+      async function loadModes() {
+        try {
+          const r = await fetch("/api/voice-modes", { cache: "no-store" });
+          if (!r.ok) return;
+          const d = await r.json();
+          if (typeof d.recorded_voice_enabled !== "undefined") state.recordedOn = Boolean(d.recorded_voice_enabled);
+          if (typeof d.system_voice_enabled !== "undefined") state.amharicOn = Boolean(d.system_voice_enabled);
+          updateBtns();
+        } catch (e) {}
+      }
+
+      async function saveModes() {
+        try {
+          await fetch("/api/voice-modes", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              recorded_voice_enabled: state.recordedOn ? 1 : 0,
+              system_voice_enabled: state.amharicOn ? 1 : 0
+            })
+          });
+        } catch (e) {}
+      }
+
+      async function runQueue() {
+        if (state.busy) return;
+        state.busy = true;
+        try {
+          while (state.queue.length > 0) {
+            const ev = state.queue[0];
+            let played = false;
+            if (state.recordedOn && ev && ev.audio_url) {
+              played = await playRecordedAudio(ev.audio_url);
+            }
+            if (!played && state.amharicOn) {
+              played = await speakAmharic(formatAmharic(ev || {}));
+            }
+            if (!played && !state.unlocked) {
+              break;
+            }
+            state.queue.shift();
+          }
+        } finally {
+          state.busy = false;
+        }
+      }
+
+      function enqueue(ev) {
+        if (!ev) return;
+        const key = ev.id != null ? String(ev.id) : (String(ev.event_type || "") + "|" + String(ev.ticket_number || "") + "|" + Date.now());
+        if (state.seen.has(key)) return;
+        state.seen.add(key);
+        state.queue.push(ev);
+        runQueue();
+      }
+
+      function unlockAndTest() {
+        state.unlocked = true;
+        updateBtns();
+        playChime();
+        runQueue();
+      }
+
+      window.playUrl = function(url) {
+        if (!url) return Promise.resolve();
+        enqueue({ event_type: "recorded_clip", audio_url: url, id: "rec_" + Date.now() + "_" + Math.random() });
+        return Promise.resolve();
+      };
+
+      window.qmsAnnounceEvent = function(eventType, extra) {
+        enqueue(Object.assign({ event_type: eventType || "ticket_call", id: "ev_" + Date.now() + "_" + Math.random() }, extra || {}));
+      };
+
+      const origFetch = window.fetch;
+      if (typeof origFetch === "function") {
+        window.fetch = async function(input, init) {
+          const res = await origFetch.apply(this, arguments);
+          try {
+            const u = typeof input === "string" ? input : (input && input.url) || "";
+            if (u.includes("/api/voice/events") && res.ok) {
+              res.clone().json().then(data => {
+                const list = Array.isArray(data.events) ? data.events : (Array.isArray(data) ? data : []);
+                list.forEach(enqueue);
+              }).catch(() => {});
+            }
+          } catch (e) {}
+          return res;
+        };
+      }
+
+      function liftPrintButtons() {
+        document.querySelectorAll("button, a").forEach(el => {
+          const txt = (el.textContent || "").toLowerCase();
+          if (txt.includes("print") || txt.includes("አትም")) {
+            el.style.position = "relative";
+            el.style.zIndex = "50";
+            el.style.marginBottom = "46px";
+          }
+        });
+      }
+
+      ["pointerdown", "click", "touchstart", "keydown"].forEach(evName => {
+        document.addEventListener(evName, () => {
+          if (!state.unlocked) {
+            state.unlocked = true;
+            updateBtns();
+            runQueue();
+          }
+        }, { passive: true });
+      });
+
+      function mountControls() {
+        if (document.getElementById("qmsVoiceBarV6")) return;
+        const bar = document.createElement("div");
+        bar.id = "qmsVoiceBarV6";
+        bar.style.cssText = "position:fixed;bottom:8px;left:8px;z-index:99999;display:flex;flex-wrap:wrap;gap:6px;align-items:center;";
+        bar.innerHTML = `
+          <button type="button" id="qmsSoundBtnV6" style="padding:6px 10px;font-size:11px;font-weight:700;border-radius:8px;border:1px solid rgba(255,255,255,0.35);color:#fff;cursor:pointer;">Tap: Enable Sound</button>
+          <button type="button" id="qmsRecBtnV6" style="padding:6px 10px;font-size:11px;font-weight:700;border-radius:8px;border:1px solid #22c55e;background:rgba(15,23,42,0.88);color:#fff;cursor:pointer;">Rec Voice: ON</button>
+          <button type="button" id="qmsAmBtnV6" style="padding:6px 10px;font-size:11px;font-weight:700;border-radius:8px;border:1px solid #22c55e;background:rgba(15,23,42,0.88);color:#fff;cursor:pointer;">AM Voice: ON</button>
+        `;
+        document.body.appendChild(bar);
+
+        document.getElementById("qmsSoundBtnV6").addEventListener("click", unlockAndTest);
+        document.getElementById("qmsRecBtnV6").addEventListener("click", async () => {
+          state.recordedOn = !state.recordedOn;
+          updateBtns();
+          await saveModes();
+          runQueue();
+        });
+        document.getElementById("qmsAmBtnV6").addEventListener("click", async () => {
+          state.amharicOn = !state.amharicOn;
+          updateBtns();
+          await saveModes();
+          runQueue();
+        });
+        updateBtns();
+        liftPrintButtons();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", () => { mountControls(); loadModes(); });
+      } else {
+        mountControls();
+        loadModes();
+      }
+    })();
+  </script>
+<script id="qmsAdminOnlyNavScript">
+  (function() {
+    if (window.__qmsAdminOnlyNavLoaded) return;
+    window.__qmsAdminOnlyNavLoaded = true;
+
+    const isAdminRoute = window.location.pathname.toLowerCase().includes("/admin");
+    if (isAdminRoute) {
+      document.body.setAttribute("data-page", "admin");
+    } else if (!document.body.getAttribute("data-page")) {
+      document.body.setAttribute("data-page", "non-admin");
+    }
+
+    const adminLabels = [
+      "cover", "kiosk", "print center", "counter", "tv", "admin",
+      "light", "dark", "sound:",
+      "መግቢያ", "ኪዮስክ", "የህትመት ማዕከል", "ካውንተር", "ቲቪ", "አስተዳደር", "ድምጽ:"
+    ];
+
+    function syncAdminOnlyControls() {
+      const currentlyAdmin = window.location.pathname.toLowerCase().includes("/admin");
+      document.body.setAttribute("data-page", currentlyAdmin ? "admin" : "non-admin");
+
+      document.querySelectorAll("button, a, select").forEach(el => {
+        if (el.closest("#dirGrid, #srvGrid, #ticketModal, #qmsTicketOverlayDisplay, table, form")) return;
+        const txt = (el.textContent || "").trim().toLowerCase();
+        const tag = el.tagName.toLowerCase();
+
+        let isAdminControl = false;
+        if (tag === "select") {
+          const opts = Array.from(el.options || []).map(o => (o.textContent || "").toLowerCase());
+          if (opts.some(t => t.includes("english") || t.includes("አማርኛ") || t.includes("amharic") || t.includes("oromo"))) {
+            isAdminControl = true;
+          }
+        } else if (adminLabels.some(w => txt === w || txt.startsWith(w))) {
+          isAdminControl = true;
+        }
+
+        if (isAdminControl) {
+          el.style.display = currentlyAdmin ? "" : "none";
+        }
+      });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", () => {
+        syncAdminOnlyControls();
+        setInterval(syncAdminOnlyControls, 500);
+      });
+    } else {
+      syncAdminOnlyControls();
+      setInterval(syncAdminOnlyControls, 500);
+    }
+  })();
+</script>
+<script id="qmsModernLangAndMotionScript">
+  (function() {
+    if (window.__qmsModernLangAndMotionLoaded) return;
+    window.__qmsModernLangAndMotionLoaded = true;
+
+    const I18N_EXTRA = {
+      om: {
+        liveBadge: "SOCHII JIRU",
+        tvTip: "Lakkoofsa tikeetii fi kaawuntara keessan hordofaa; yeroo waamamu sagalee dhaggeeffadhaa.",
+        counterTip: "Tikeetii itti aanu waamuuf *Call Next* cuqaasaa; tajaajila erga xumuramee *Complete* godhaa.",
+        miniTip: "Haala tikeetii kaawuntara keessanii saffisaan hordofaa fi bulchaa.",
+        adminLangTip: "Afaan asirratti filatame fuula Kiosk, TV, Counter, fi Mini hunda irratti ofumaan hojjeta."
+      },
+      am: {
+        liveBadge: "ቀጥታ ክትትል",
+        tvTip: "የቲኬት ቁጥርዎን እና የሚጠሩበትን ካውንተር ይከታተሉ፤ ጥሪ ሲደረግ ማስታወቂያ ያዳምጡ።",
+        counterTip: "ቀጣይ ተራ ለመጥራት ይጫኑ፤ አገልግሎት ሲጠናቀቅ ያጠናቅቁ።",
+        miniTip: "የካውንተርዎን የወረፋ ሁኔታ በቀላሉ ይቆጣጠሩ።",
+        adminLangTip: "እዚህ የተመረጠው ቋንቋ በኪዮስክ፣ በቲቪ፣ በካውንተር እና በሚኒ ገጾች በራስ-ሰር ይተገበራል።"
+      },
+      en: {
+        liveBadge: "LIVE SYNC",
+        tvTip: "Watch your ticket number and assigned counter; listen carefully when called.",
+        counterTip: "Call the next ticket in queue and mark complete once service is finished.",
+        miniTip: "Monitor and manage counter queue status quickly at a glance.",
+        adminLangTip: "The language selected here automatically applies across Kiosk, TV, Counter, and Mini."
+      },
+      so: {
+        liveBadge: "TOOS",
+        tvTip: "La soco lambarka tigidhkaaga iyo miiska laguu yeedho; dhegayso marka laguu yeedho.",
+        counterTip: "U yeedh tigidhka xiga ee safka jira, marka adeegu dhammaado dhammaystir.",
+        miniTip: "Si degdeg ah ula soco oo u maaree xaaladda safka miiskaaga.",
+        adminLangTip: "Luqadda halkan laga doorto waxay si toos ah uga shaqaynaysaa Kiosk, TV, Counter, iyo Mini."
+      },
+      ar: {
+        liveBadge: "مباشر",
+        tvTip: "تابع رقم التذكرة والنافذة المخصصة لك واستمع جيداً عند النداء.",
+        counterTip: "نادِ التذكرة التالية في الدور وأكمل الخدمة بعد الانتهاء.",
+        miniTip: "راقب وأدر حالة دور النافذة بوضوح وسرعة.",
+        adminLangTip: "اللغة المختارة هنا تُطبَّق تلقائياً على الكشك والشاشة والنافذة والواجهة المصغرة."
+      }
+    };
+
+    function currentLangCode() {
+      const saved = localStorage.getItem("qms_lang");
+      if (saved && I18N_EXTRA[saved]) return saved;
+      if (typeof getLang === "function") {
+        const g = getLang();
+        if (I18N_EXTRA[g]) return g;
+      }
+      return "om";
+    }
+
+    function applyAdminLanguageEverywhere(code) {
+      if (!code || !I18N_EXTRA[code]) return;
+      localStorage.setItem("qms_lang", code);
+      try {
+        if (typeof setLang === "function" && (typeof getLang !== "function" || getLang() !== code)) {
+          setLang(code);
+        }
+      } catch (e) {}
+
+      const switcher = document.getElementById("langSwitcher");
+      if (switcher && switcher.value !== code) {
+        switcher.value = code;
+      }
+    }
+
+    function ensureHelperAndMotion() {
+      const lang = currentLangCode();
+      const strings = I18N_EXTRA[lang] || I18N_EXTRA.om;
+      const path = window.location.pathname.toLowerCase();
+
+      let tipText = "";
+      if (path.includes("/tv")) tipText = strings.tvTip;
+      else if (path.includes("/counter")) tipText = strings.counterTip;
+      else if (path.includes("/mini")) tipText = strings.miniTip;
+      else if (path.includes("/admin")) tipText = strings.adminLangTip;
+
+      if (tipText) {
+        let banner = document.getElementById("qmsPageHelperBanner");
+        if (!banner) {
+          banner = document.createElement("div");
+          banner.id = "qmsPageHelperBanner";
+          banner.className = "qms-page-helper-banner";
+          const target = document.querySelector(".container") || document.body.firstElementChild;
+          if (target) {
+            target.insertBefore(banner, target.firstChild);
+          }
+        }
+        banner.innerHTML = `<span>${tipText}</span><span class="qms-live-pill">${strings.liveBadge}</span>`;
+      }
+
+      // Add subtle modern motion & clean card styling on TV, Counter, Mini
+      if (path.includes("/tv") || path.includes("/counter") || path.includes("/mini")) {
+        document.querySelectorAll(".card, .counter-card, .serving-box, .ticket-card, [class*='box']").forEach((el, idx) => {
+          if (el.id === "qmsPageHelperBanner") return;
+          el.classList.add("qms-modern-surface");
+          if (idx < 3) {
+            el.classList.add("qms-subtle-motion");
+          }
+        });
+      }
+
+      // On Admin, ensure selecting a language updates all open pages via localStorage
+      if (path.includes("/admin")) {
+        const sel = document.getElementById("langSwitcher");
+        if (sel && !sel.dataset.qmsSyncBound) {
+          sel.dataset.qmsSyncBound = "1";
+          sel.addEventListener("change", () => {
+            applyAdminLanguageEverywhere(sel.value);
+            ensureHelperAndMotion();
+          });
+        }
+      }
+    }
+
+    window.addEventListener("storage", (ev) => {
+      if (ev.key === "qms_lang" && ev.newValue) {
+        applyAdminLanguageEverywhere(ev.newValue);
+        ensureHelperAndMotion();
+      }
+    });
+
+    function init() {
+      const code = currentLangCode();
+      applyAdminLanguageEverywhere(code);
+      ensureHelperAndMotion();
+      setInterval(() => {
+        const latest = currentLangCode();
+        applyAdminLanguageEverywhere(latest);
+        ensureHelperAndMotion();
+      }, 900);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", init);
+    } else {
+      init();
+    }
+  })();
+</script>
+<script id="qmsFullSystemTranslationAndSmallScreenScript">
+  (function() {
+    if (window.__qmsFullSystemTranslationLoaded) return;
+    window.__qmsFullSystemTranslationLoaded = true;
+
+    const PHRASES = {
+      om: {
+        "live queue display": "AGARSIISA TARREE YEROO AMMAA",
+        "waiting": "EEGAA JIRA",
+        "now serving": "KAN AMMA TAJAAJILAMAA JIRU",
+        "counter": "KAAWUNTARA",
+        "tiketi ramadame:": "TIKEETII RAMADAME:",
+        "warra tajaajila eegaa jiran": "WARRA TAJAAJILA EEGAA JIRAN",
+        "egaa hin jiru": "EEGAA HIN JIRU",
+        "eega hin jiru": "EEGAA HIN JIRU",
+        "tvTip": "Lakkoofsa tikeetii fi kaawuntara keessan ilaalaa; yeroo waamamu sagalee dhaggeeffadhaa.",
+        "counterTip": "Tikeetii itti aanu waamuuf cuqaasaa; tajaajila erga xumuramee xumuraa.",
+        "miniTip": "Haala tikeetii kaawuntara keessanii salphaatti hordofaa.",
+        "adminLangTip": "Afaan asirratti filatame fuula sirna guutuu irratti ofumaan hojjeta."
+      },
+      am: {
+        "live queue display": "ቀጥታ የወረፋ ማሳያ",
+        "waiting": "በመጠባበቅ ላይ",
+        "now serving": "አሁን እየተስተናገደ ያለ",
+        "counter": "ካውንተር",
+        "tiketi ramadame:": "የተመደበ ትኬት:",
+        "warra tajaajila eegaa jiran": "አገልግሎት የሚጠብቁ",
+        "egaa hin jiru": "ተጠባባቂ የለም",
+        "eega hin jiru": "ተጠባባቂ የለም",
+        "live": "ቀጥታ",
+        "tvTip": "የቲኬት ቁጥርዎን እና የሚጠሩበትን ካውንተር ይከታተሉ፤ ጥሪ ሲደረግ ያዳምጡ።",
+        "counterTip": "ቀጣይ ተራ ለመጥራት ይጫኑ፤ አገልግሎት ሲጠናቀቅ ያጠናቅቁ።",
+        "miniTip": "የካውንተርዎን የወረፋ ሁኔታ በቀላሉ ይቆጣጠሩ።",
+        "adminLangTip": "እዚህ የተመረጠው ቋንቋ በመላው ሲስተም በራስ-ሰር ይተገበራል።"
+      },
+      en: {
+        "ቀጥታ የወረፋ ማሳያ": "LIVE QUEUE DISPLAY",
+        "አጋርሲሳ ታርሬ የሮኦ አምማ": "LIVE QUEUE DISPLAY",
+        "አሁን እየተስተናገደ ያለ": "NOW SERVING",
+        "ካውንተር": "COUNTER",
+        "tiketi ramadame:": "ASSIGNED TICKET:",
+        "warra tajaajila eegaa jiran": "WAITING IN QUEUE",
+        "egaa hin jiru": "NO WAITING TICKETS",
+        "eega hin jiru": "NO WAITING TICKETS",
+        "ቀጥታ": "LIVE",
+        "tvTip": "Watch your ticket number and assigned counter; listen carefully when called.",
+        "counterTip": "Call the next ticket in queue and mark complete once service is finished.",
+        "miniTip": "Monitor and manage counter queue status quickly at a glance.",
+        "adminLangTip": "The language selected here automatically applies across the entire system."
+      },
+      so: {
+        "live queue display": "MUUJINTA SAFKA TOOSKA AH",
+        "ቀጥታ የወረፋ ማሳያ": "MUUJINTA SAFKA TOOSKA AH",
+        "now serving": "HADA WAA LA ADEEGAYAA",
+        "አሁን እየተስተናገደ ያለ": "HADA WAA LA ADEEGAYAA",
+        "counter": "MIISKA",
+        "ካውንተር": "MIISKA",
+        "tiketi ramadame:": "TIGIDHKA LA QORAY:",
+        "warra tajaajila eegaa jiran": "KUWAA SUGAYA ADEEGGA",
+        "egaa hin jiru": "MA JIRAAN KU SUGAYA",
+        "tvTip": "La soco lambarka tigidhkaaga iyo miiska laguu yeedho; dhegayso marka laguu yeedho.",
+        "counterTip": "U yeedh tigidhka xiga ee safka jira, marka adeegu dhammaado dhammaystir.",
+        "miniTip": "Si degdeg ah ula soco oo u maaree xaaladda safka miiskaaga.",
+        "adminLangTip": "Luqadda halkan laga doorto waxay si toos ah uga shaqaynaysaa nidaamka oo dhan."
+      },
+      ar: {
+        "live queue display": "عرض الطابور المباشر",
+        "ቀጥታ የወረፋ ማሳያ": "عرض الطابور المباشر",
+        "now serving": "جاري الخدمة الآن",
+        "አሁን እየተስተናገደ ያለ": "جاري الخدمة الآن",
+        "counter": "النافذة",
+        "ካውንተር": "النافذة",
+        "tiketi ramadame:": "التذكرة المخصصة:",
+        "warra tajaajila eegaa jiran": "المنتظرون في الدور",
+        "egaa hin jiru": "لا يوجد منتظرون",
+        "tvTip": "تابع رقم التذكرة والنافذة المخصصة لك واستمع جيداً عند النداء.",
+        "counterTip": "نادِ التذكرة التالية في الدور وأكمل الخدمة بعد الانتهاء.",
+        "miniTip": "راقب وأدر حالة دور النافذة بوضوح وسرعة.",
+        "adminLangTip": "اللغة المختارة هنا تُطبَّق تلقائياً على كامل النظام."
+      }
+    };
+
+    function getActiveLang() {
+      const saved = localStorage.getItem("qms_lang");
+      if (saved && PHRASES[saved]) return saved;
+      if (typeof getLang === "function") {
+        const g = getLang();
+        if (PHRASES[g]) return g;
+      }
+      return "om";
+    }
+
+    function translateAllTextNodes(lang) {
+      const dict = PHRASES[lang] || PHRASES.om;
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+      let node;
+      while ((node = walker.nextNode())) {
+        if (!node.parentElement) continue;
+        const tag = node.parentElement.tagName.toLowerCase();
+        if (tag === "script" || tag === "style") continue;
+
+        const raw = node.nodeValue;
+        if (!raw || !raw.trim()) continue;
+        const trimmed = raw.trim().toLowerCase();
+
+        if (dict[trimmed]) {
+          node.nodeValue = raw.replace(raw.trim(), dict[trimmed]);
+          node.parentElement.setAttribute("data-qms-i18n-applied", "1");
+          continue;
+        }
+
+        // Handle "Eegaa: 0" or "Waiting: 0" patterns
+        const mWait = raw.trim().match(/^(egaa|eega|waiting|የሚጠበቁ)\s*:\s*(.+)$/i);
+        if (mWait) {
+          const countPart = mWait[2].trim();
+          const labelByLang = {
+            om: "Eegaa",
+            am: "ተጠባባቂ",
+            en: "Waiting",
+            so: "Sugaya",
+            ar: "المنتظرون"
+          }[lang] || "Eegaa";
+          node.nodeValue = raw.replace(raw.trim(), `${labelByLang}: ${countPart}`);
+          node.parentElement.setAttribute("data-qms-i18n-applied", "1");
+        }
+      }
+    }
+
+    function stopTvScrollingAndUpdateBanner(lang) {
+      const dict = PHRASES[lang] || PHRASES.om;
+      const path = window.location.pathname.toLowerCase();
+
+      // Stop continuous movement on TV
+      if (path.includes("/tv")) {
+        document.querySelectorAll("marquee").forEach(m => {
+          const span = document.createElement("div");
+          span.innerHTML = m.innerHTML;
+          m.replaceWith(span);
+        });
+        document.querySelectorAll("*").forEach(el => {
+          const anim = window.getComputedStyle(el).animationName;
+          if (anim && anim !== "none") {
+            el.style.animation = "none";
+          }
+        });
+      }
+
+      let tip = "";
+      if (path.includes("/tv")) tip = dict.tvTip;
+      else if (path.includes("/counter")) tip = dict.counterTip;
+      else if (path.includes("/mini")) tip = dict.miniTip;
+      else if (path.includes("/admin")) tip = dict.adminLangTip;
+
+      const banner = document.getElementById("qmsPageHelperBanner");
+      if (banner && tip) {
+        const firstSpan = banner.querySelector("span");
+        if (firstSpan) firstSpan.textContent = tip;
+      }
+    }
+
+    function syncAll() {
+      const lang = getActiveLang();
+      localStorage.setItem("qms_lang", lang);
+      try {
+        if (typeof setLang === "function" && (typeof getLang !== "function" || getLang() !== lang)) {
+          setLang(lang);
+        }
+      } catch (e) {}
+
+      const switcher = document.getElementById("langSwitcher");
+      if (switcher && switcher.value !== lang) {
+        switcher.value = lang;
+      }
+
+      translateAllTextNodes(lang);
+      stopTvScrollingAndUpdateBanner(lang);
+    }
+
+    document.addEventListener("change", (e) => {
+      if (e.target && e.target.id === "langSwitcher") {
+        const chosen = e.target.value;
+        if (PHRASES[chosen]) {
+          localStorage.setItem("qms_lang", chosen);
+          syncAll();
+        }
+      }
+    }, true);
+
+    window.addEventListener("storage", (ev) => {
+      if (ev.key === "qms_lang" && ev.newValue) {
+        syncAll();
+      }
+    });
+
+    function init() {
+      syncAll();
+      setInterval(syncAll, 800);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", init);
+    } else {
+      init();
+    }
+  })();
+</script>
+<script id="qmsPrintTextVisibleScript">
+  (function() {
+    if (window.__qmsPrintTextVisibleLoaded) return;
+    window.__qmsPrintTextVisibleLoaded = true;
+
+    function revealPrintTexts() {
+      // Unhide elements that were hidden with display:none or visibility:hidden or opacity:0
+      document.querySelectorAll("h1, h2, h3, h4, p, span, div, label, button, strong, small").forEach(el => {
+        if (el.id === "qmsPageHelperBanner") return;
+        const cs = window.getComputedStyle(el);
+        const txt = (el.textContent || "").trim();
+        if (!txt) return;
+
+        if (cs.visibility === "hidden" || Number(cs.opacity) === 0) {
+          el.style.visibility = "visible";
+          el.style.opacity = "1";
+        }
+        if (cs.display === "none" && !el.closest("[id*='modal' i]") && !el.classList.contains("qms-hidden-step-text")) {
+          // Keep intentional modals closed unless active, otherwise show text container
+          if (!el.id.toLowerCase().includes("modal")) {
+            el.style.display = cs.display === "none" ? "block" : cs.display;
+          }
+        }
+      });
+
+      // Populate default placeholder values if ticket preview fields are empty
+      const numEl = document.getElementById("pTicketNum") || document.getElementById("tkNumber");
+      if (numEl && !(numEl.textContent || "").trim()) {
+        numEl.textContent = "---";
+      }
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", () => {
+        revealPrintTexts();
+        setInterval(revealPrintTexts, 600);
+      });
+    } else {
+      revealPrintTexts();
+      setInterval(revealPrintTexts, 600);
+    }
+  })();
+</script>
+</body>
+        </html>
+      `);
+      win.document.close();
+    }
+
+    function replayVoice() {
+      if (lastIssued) {
+        speakText({ mode: "kiosk", ticket: lastIssued.ticket_number, counter: lastIssued.counter_number, service: lastIssued.service_name }, getLang(), "call");
+      } else {
+        speakText({ mode: "kiosk", ticket: document.getElementById("pTicketNum").textContent || "YSC010", counter: "1", service: document.getElementById("pSrv").textContent || "Service" }, getLang(), "call");
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", initPrintCenter);
+  </script>
+</body>
+</html>

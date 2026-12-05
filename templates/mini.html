@@ -3079,5 +3079,154 @@
 </script>
 <!-- QMS_GLOBAL_LANGUAGE_SYNC_END -->
 
+
+<!-- QMS_GLOBAL_SYS_LANG_SYNC_START -->
+<script id="qmsGlobalSysLangSyncScript">
+(function() {
+  var I18N = {
+    am: {
+      liveDisplay: "ቀጥታ የወረፋ ማሳያ",
+      nowServing: "አሁን በአገልግሎት ላይ",
+      counterStatus: "ካውንተር / ሁኔታ",
+      otherTickets: "ሌሎች ቲኬቶች / በመጠባበቅ እና የቅርብ ጊዜ",
+      colEmp: "ሰራተኛ / ፎቶ / ስልክ",
+      colTicket: "ቲኬት",
+      colService: "አገልግሎት",
+      colCounter: "ካውንተር",
+      counterPrefix: "ካውንተር",
+      called: "ተጠርቷል",
+      serving: "በአገልግሎት ላይ",
+      waiting: "በመጠባበቅ ላይ"
+    },
+    om: {
+      liveDisplay: "AGARSIISA TARREE KALLATTII",
+      nowServing: "AMMA TAJAAJILAMAA JIRA",
+      counterStatus: "KAAWUNTARII / HAALA",
+      otherTickets: "TIKKEETTIIWWAN BIRAAN / EEGAA JIRAN & DHIYOON",
+      colEmp: "HOJJETAA / SUURAA / BILBILA",
+      colTicket: "TIKKEETTII",
+      colService: "TAJAAJILA",
+      colCounter: "KAAWUNTARII",
+      counterPrefix: "Kaawuntarii",
+      called: "Waamameera",
+      serving: "Tajaajilaa Jira",
+      waiting: "Eegaa Jira"
+    },
+    en: {
+      liveDisplay: "LIVE QUEUE DISPLAY",
+      nowServing: "NOW SERVING",
+      counterStatus: "COUNTER / STATUS",
+      otherTickets: "OTHER TICKETS / WAITING & RECENT",
+      colEmp: "EMPLOYEE / PHOTO / PHONE",
+      colTicket: "TICKET",
+      colService: "SERVICE",
+      colCounter: "COUNTER",
+      counterPrefix: "Counter",
+      called: "Called",
+      serving: "Serving",
+      waiting: "Waiting"
+    }
+  };
+
+  function normLang(raw) {
+    if (!raw) return "";
+    var s = String(raw).toLowerCase().trim();
+    if (s === "am" || s.indexOf("amh") === 0 || s.indexOf("አማ") === 0) return "am";
+    if (s === "om" || s.indexOf("orm") === 0 || s.indexOf("oro") === 0 || s.indexOf("afaan") === 0) return "om";
+    if (s === "en" || s.indexOf("eng") === 0) return "en";
+    return "";
+  }
+
+  function getActiveLang() {
+    try {
+      var q = new URLSearchParams(window.location.search || "");
+      var ql = normLang(q.get("lang") || q.get("afaan") || "");
+      if (ql) return ql;
+    } catch (e) {}
+    try {
+      var sl = normLang(localStorage.getItem("qms_sys_lang") || "");
+      if (sl) return sl;
+    } catch (e) {}
+    return "am";
+  }
+
+  function applyLangToDom(lang) {
+    var L = I18N[lang] || I18N.am;
+    document.documentElement.setAttribute("data-qms-lang", lang);
+
+    var byId = {
+      qmsColHeadEmp: L.colEmp,
+      qmsColHeadTkt: L.colTicket,
+      qmsColHeadSvc: L.colService,
+      qmsColHeadCnt: L.colCounter
+    };
+    Object.keys(byId).forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el && el.textContent !== byId[id]) el.textContent = byId[id];
+    });
+
+    var phraseMap = {
+      "LIVE QUEUE DISPLAY": L.liveDisplay,
+      "AGARSIISA TARREE KALLATTII": L.liveDisplay,
+      "ቀጥታ የወረፋ ማሳያ": L.liveDisplay,
+      "NOW SERVING": L.nowServing,
+      "AMMA TAJAAJILAMAA JIRA": L.nowServing,
+      "አሁን በአገልግሎት ላይ": L.nowServing,
+      "COUNTER / STATUS": L.counterStatus,
+      "KAAWUNTARII / HAALA": L.counterStatus,
+      "ካውንተር / ሁኔታ": L.counterStatus,
+      "OTHER TICKETS / WAITING & RECENT": L.otherTickets,
+      "TIKKEETTIIWWAN BIRAAN / EEGAA JIRAN & DHIYOON": L.otherTickets,
+      "ሌሎች ቲኬቶች / በመጠባበቅ እና የቅርብ ጊዜ": L.otherTickets,
+      "called": L.called,
+      "waamameera": L.called,
+      "ተጠርቷል": L.called,
+      "serving": L.serving,
+      "tajaajilaa jira": L.serving,
+      "በአገልግሎት ላይ": L.serving,
+      "waiting": L.waiting,
+      "eegaa jira": L.waiting,
+      "በመጠባበቅ ላይ": L.waiting
+    };
+
+    document.querySelectorAll("div, span, p, h1, h2, h3, h4, label, button, option").forEach(function(el) {
+      if (!el || el.children.length > 0) return;
+      var raw = (el.textContent || "").trim();
+      if (!raw) return;
+      var low = raw.toLowerCase();
+      var nextVal = phraseMap[raw] || phraseMap[low];
+      if (nextVal && el.textContent !== nextVal) {
+        el.textContent = nextVal;
+      }
+    });
+  }
+
+  function pollSysLang() {
+    fetch("/api/sys/config?t=" + Date.now(), { cache: "no-store" })
+      .then(function(r) { return r.json(); })
+      .then(function(cfg) {
+        if (!cfg) return;
+        var detected = normLang(
+          cfg.default_lang || cfg.lang || cfg.afaan || cfg.system_lang || ""
+        );
+        if (detected) {
+          try { localStorage.setItem("qms_sys_lang", detected); } catch (e) {}
+          applyLangToDom(detected);
+        } else {
+          applyLangToDom(getActiveLang());
+        }
+      })
+      .catch(function() {
+        applyLangToDom(getActiveLang());
+      });
+  }
+
+  applyLangToDom(getActiveLang());
+  pollSysLang();
+  setInterval(pollSysLang, 2000);
+})();
+</script>
+<!-- QMS_GLOBAL_SYS_LANG_SYNC_END -->
+
 </body>
 </html>
