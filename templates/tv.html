@@ -1830,5 +1830,94 @@
 </script>
 <!-- QMS_TV_FINAL_POLISH_END -->
 
+
+<!-- QMS_TV_CALLED_TABLE_SYNC_START -->
+<script id="qmsTvCalledTableSyncScript">
+(function() {
+  var L = {
+    am: {
+      called: "ተጠርቷል",
+      serving: "በአገልግሎት ላይ",
+      waiting: "በመጠባበቅ ላይ",
+      officer: "ሰራተኛ",
+      soundOn: "ድምጽ ክፍት ነው (Sound On)",
+      soundOff: "ድምጽ ዝግ ነው (Sound Off)"
+    },
+    om: {
+      called: "Waamameera",
+      serving: "Tajaajilaa Jira",
+      waiting: "Eegaa Jira",
+      officer: "Hojjetaa",
+      soundOn: "Sagalee Banameera",
+      soundOff: "Sagalee Cufameera"
+    },
+    en: {
+      called: "Called",
+      serving: "Serving",
+      waiting: "Waiting",
+      officer: "Officer",
+      soundOn: "Sound On",
+      soundOff: "Sound Off"
+    }
+  };
+
+  function normLang(raw) {
+    if (!raw) return "";
+    var s = String(raw).toLowerCase().trim();
+    if (s === "am" || s.indexOf("amh") === 0 || s.indexOf("አማ") === 0) return "am";
+    if (s === "om" || s.indexOf("orm") === 0 || s.indexOf("oro") === 0 || s.indexOf("afaan") === 0) return "om";
+    if (s === "en" || s.indexOf("eng") === 0) return "en";
+    return "";
+  }
+
+  function detectLang(d) {
+    var apiL = normLang(
+      (d && (d.lang || d.language || d.afaan || (d.config && (d.config.lang || d.config.language || d.config.afaan)))) || ""
+    );
+    if (apiL) return apiL;
+    var txt = (document.body && document.body.innerText) || "";
+    if (/ቀጥታ የወረፋ ማሳያ|አሁን በአገልግሎት ላይ|ተጠርቷል/.test(txt)) return "am";
+    if (/AGARSIISA TARREE KALLATTII|AMMA TAJAAJILAMAA JIRA/.test(txt)) return "om";
+    return "en";
+  }
+
+  function syncTableStatusesAndLabels(d) {
+    var lang = detectLang(d);
+    var W = L[lang] || L.en;
+
+    document.querySelectorAll("#qmsTvUnifiedBody div, #qmsTvUnifiedBody span, button, div, span").forEach(function(el) {
+      if (!el || el.children.length > 0) return;
+      var t = (el.textContent || "").trim();
+      if (!t) return;
+
+      if (/^(called|waamameera|ተጠርቷል)$/i.test(t)) {
+        el.textContent = W.called;
+      } else if (/^(serving|tajaajilaa jira|በአገልግሎት ላይ)$/i.test(t)) {
+        el.textContent = W.serving;
+      } else if (/^(waiting|eegaa jira|በመጠባበቅ ላይ)$/i.test(t)) {
+        el.textContent = W.waiting;
+      } else if (/^(Hojjetaa|ሰራተኛ|Officer)$/i.test(t)) {
+        el.textContent = W.officer;
+      } else if (/Sagalee Bani\s*\(Sound On\)/i.test(t)) {
+        el.textContent = W.soundOn;
+      } else if (/Sagalee Cufaa\s*\(Sound Off\)/i.test(t)) {
+        el.textContent = W.soundOff;
+      }
+    });
+  }
+
+  function tick() {
+    fetch("/api/tv/active?t=" + Date.now(), { cache: "no-store" })
+      .then(function(r) { return r.json(); })
+      .then(function(d) { syncTableStatusesAndLabels(d); })
+      .catch(function() { syncTableStatusesAndLabels(null); });
+  }
+
+  tick();
+  setInterval(tick, 1500);
+})();
+</script>
+<!-- QMS_TV_CALLED_TABLE_SYNC_END -->
+
 </body>
 </html>
