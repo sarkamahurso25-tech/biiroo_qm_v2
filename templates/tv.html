@@ -2440,5 +2440,92 @@
 </script>
 <!-- QMS_TV_HERO_COUNTER_LOCK_END -->
 
+
+<!-- QMS_TV_TICKER_CLEAN_START -->
+<style id="qmsTvTickerCleanStyle">
+  .tv-bottom-ticker {
+    height: 48px !important;
+    max-height: 48px !important;
+    overflow: hidden !important;
+    align-items: center !important;
+    background: #020617 !important;
+    border-top: 2px solid #38bdf8 !important;
+    z-index: 90 !important;
+  }
+  .tv-ticker-viewport {
+    display: block !important;
+    height: 48px !important;
+    max-height: 48px !important;
+    line-height: 48px !important;
+    overflow: hidden !important;
+    position: relative !important;
+    white-space: nowrap !important;
+  }
+  .tv-ticker-track {
+    display: inline-block !important;
+    height: 48px !important;
+    line-height: 48px !important;
+    white-space: nowrap !important;
+    font-size: 0.96rem !important;
+    font-weight: 800 !important;
+    color: #f8fafc !important;
+    letter-spacing: 0.015em !important;
+    animation: qmsTickerMarquee 48s linear infinite !important;
+    will-change: transform;
+  }
+  .tv-ticker-seg {
+    display: inline !important;
+    white-space: nowrap !important;
+    line-height: 48px !important;
+    padding-right: 24px !important;
+  }
+  @keyframes qmsTickerMarquee {
+    0% {
+      transform: translate3d(0%, 0, 0);
+    }
+    100% {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+</style>
+
+<script id="qmsTvTickerCleanScript">
+(function() {
+  var defaultMsg =
+    "እንኳን ወደ ድሬዳዋ አስተዳደር መሬት ልማት ቢሮ በሰላም መጡ! ቲኬትዎን በዚህ መከታተል እንዲችሉ በአክብሮት እንጋብዛለን   ◆   " +
+    "Baga Biiroo Misooma Lafa Bulchinsa Dirre Dhawaa Nagayan Dhuftan! Tiketi Kessan Asirran Akka Hordaftan Kabajaan Isin Afferra   ◆   " +
+    "Ku soo dhawoow Xafiiska Horumarinta Dhulka ee Maamulka Diridhaba! Waxaan si xushmad leh idinka codsanaynaa inaad tigidhkiinna halkan kaga la socotaan   ◆   ";
+
+  function syncTickerText() {
+    var track = document.getElementById("tvBottomTickerText");
+    if (!track) return;
+
+    var rawText = "";
+    var firstSeg = track.querySelector(".tv-ticker-seg");
+    if (firstSeg && (firstSeg.textContent || "").trim()) {
+      rawText = firstSeg.textContent.trim();
+      if (!rawText.endsWith("◆")) {
+        rawText = rawText + "   ◆   ";
+      } else {
+        rawText = rawText + "   ";
+      }
+    } else {
+      rawText = defaultMsg;
+    }
+
+    var desired =
+      '<span class="tv-ticker-seg">' + rawText + '</span>' +
+      '<span class="tv-ticker-seg">' + rawText + '</span>';
+
+    if (track.innerHTML !== desired) {
+      track.innerHTML = desired;
+    }
+  }
+
+  syncTickerText();
+})();
+</script>
+<!-- QMS_TV_TICKER_CLEAN_END -->
+
 </body>
 </html>
