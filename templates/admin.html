@@ -4550,8 +4550,9 @@
 
 
 
-<!-- QMS_ADMIN_INSTANT_LANG_START -->
-<style id="qmsAdminInstantLangStyle">
+
+<!-- QMS_ADMIN_V2_UNIFIED_START -->
+<style id="qmsAdminV2UnifiedStyle">
   button[onclick*="theme" i],
   button[onclick*="Light" i],
   button[onclick*="Dark" i],
@@ -4562,28 +4563,29 @@
   [id*="voice" i],
   [id*="sound" i],
   button[id*="Voice" i],
-  button[id*="Sound" i] {
+  button[id*="Sound" i],
+  .qms-hidden-by-lang-clean {
     display: none !important;
   }
 
   #qmsSingleLangSwitchBtn {
     position: fixed;
-    top: 12px;
-    right: 12px;
+    top: 10px;
+    right: 10px;
     z-index: 100000;
     background: #16a34a;
     color: #ffffff;
-    border: 2px solid rgba(255, 255, 255, 0.25);
+    border: 2px solid rgba(255, 255, 255, 0.3);
     border-radius: 10px;
-    padding: 8px 14px;
+    padding: 7px 13px;
     font-weight: 800;
-    font-size: 0.9rem;
+    font-size: 0.86rem;
     cursor: pointer;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
   }
 </style>
 
-<script id="qmsAdminInstantLangScript">
+<script id="qmsAdminV2UnifiedScript">
 (function() {
   var LANGS = ["am", "om", "en"];
   var BTN_TEXT = {
@@ -4615,7 +4617,16 @@
       tvScreen: "የቲቪ ማሳያ (",
       miniScreen: "አነስተኛ ማሳያ (",
       qMode: "የወረፋ ሁነታ",
-      mMode: "የሚዲያ ሁነታ"
+      mMode: "የሚዲያ ሁነታ",
+      liveTicker: "በቀጥታ የሚንቀሳቀስ ጽሁፍ (Ticker)",
+      showActive: "አሳይ (ንቁ)",
+      speedSec: "ፍጥነት (ሰከንድ):",
+      saveLive: "አስቀምጥ እና ቀጥታ ቀይር",
+      sirna: "ስርዓት (ወረፋ)",
+      suuraaVideo: "ምስል እና ቪዲዮ",
+      faayila: "ፋይል ይምረጡ",
+      fullscreen: "ሙሉ ማያ",
+      tvBani: "ቲቪ ክፈት"
     },
     om: {
       title: "Bulchiinsa QMS — Daayirektoreetota, Tajaajiloota fi Iskiriinota",
@@ -4639,7 +4650,16 @@
       tvScreen: "Iskiriinii TV (",
       miniScreen: "Mini Iskiriinii (",
       qMode: "Haala Tarree",
-      mMode: "Haala Miidiyaa"
+      mMode: "Haala Miidiyaa",
+      liveTicker: "Barreeffama Kallattii TV Jala Deemu (Ticker)",
+      showActive: "Mul'isi (Active)",
+      speedSec: "Saffisa (sec):",
+      saveLive: "Ol Kaayi & Live Jijjiiri",
+      sirna: "Sirna (Queue)",
+      suuraaVideo: "Suuraa fi Video",
+      faayila: "Faayila Filadhu",
+      fullscreen: "Fullscreen",
+      tvBani: "TV Bani"
     },
     en: {
       title: "QMS Admin — Directorates, Services & Screens",
@@ -4663,7 +4683,16 @@
       tvScreen: "TV Screen (",
       miniScreen: "Mini Screen (",
       qMode: "Queue Mode",
-      mMode: "Media Mode"
+      mMode: "Media Mode",
+      liveTicker: "Live TV Scrolling Text (Ticker)",
+      showActive: "Show (Active)",
+      speedSec: "Speed (sec):",
+      saveLive: "Save & Switch Live",
+      sirna: "Queue System",
+      suuraaVideo: "Photo & Video",
+      faayila: "Choose File",
+      fullscreen: "Fullscreen",
+      tvBani: "Open TV"
     }
   };
 
@@ -4690,6 +4719,16 @@
         }
       });
     });
+    // Also map mixed/variant strings seen in screenshots
+    m["Live Text Jala TV Irra Deemu (Ticker አርም)"] = dst.liveTicker;
+    m["Live Text Jala TV Irra Deemu (Ticker)"] = dst.liveTicker;
+    m["Mul'isi (Active)"] = dst.showActive;
+    m["Saffisa (sec):"] = dst.speedSec;
+    m["አስቀምጥ & Live Jijjiiri"] = dst.saveLive;
+    m["Sirna (Queue)"] = dst.sirna;
+    m["Suuraa fi Video"] = dst.suuraaVideo;
+    m["Faayila Filadhu"] = dst.faayila;
+    m["TV Bani"] = dst.tvBani;
     return m;
   }
 
@@ -4710,6 +4749,33 @@
     if (btn && btn.textContent !== BTN_TEXT[lang]) {
       btn.textContent = BTN_TEXT[lang];
     }
+  }
+
+  function hideUnwantedBlocks() {
+    var keepRe = /Directorates|ዳይሬክቶሬቶች|Daayirektoreetota|Services|አገልግሎቶች|Tajaajiloota|System Configuration|የስርዓት ውቅር|Qindaa'ina Sirnaa/i;
+    var hideRe = /TV Screen Management|Mini Screen Management|Counters|Role\s*&\s*Page Permission|የሚና እና የገጽ ፈቃድ|Hayyama Gahee|Background Image Manager|Audio|Sagalee|ድምጽ|Live Text Jala TV|Sirna \(Queue\).*Suuraa fi Video/i;
+
+    document.querySelectorAll("section, .card, .panel, .box, form, div").forEach(function(el) {
+      if (!el || el === document.body || el.id === "qmsSingleLangSwitchBtn") return;
+      if (el.contains(document.getElementById("qmsSingleLangSwitchBtn"))) return;
+      var txt = (el.innerText || el.textContent || "").trim();
+      if (!txt || txt.length > 1200) return;
+      var firstLine = txt.split("\n")[0].trim();
+      if (hideRe.test(firstLine) && !keepRe.test(firstLine)) {
+        el.classList.add("qms-hidden-by-lang-clean");
+      }
+    });
+
+    document.querySelectorAll("button, div, span, p").forEach(function(el) {
+      if (!el || el.id === "qmsSingleLangSwitchBtn") return;
+      var t = (el.textContent || "").trim();
+      if (/^(sound\s*:|rec voice\s*:|am voice\s*:|tap\s*:\s*enable sound)/i.test(t) ||
+          /Afaan Oromoo\s*•\s*አማርኛ\s*•\s*English/i.test(t)) {
+        if (el.children.length === 0 || el.tagName === "DIV") {
+          el.classList.add("qms-hidden-by-lang-clean");
+        }
+      }
+    });
   }
 
   function applyNow(lang) {
@@ -4753,20 +4819,7 @@
         });
       }
 
-      // Hide extra sections (TV Screen Mgmt, Mini Screen Mgmt, Counters, Role Permission, Background Mgmt)
-      var keepRe = /Directorates|ዳይሬክቶሬቶች|Daayirektoreetota|Services|አገልግሎቶች|Tajaajiloota|System Configuration|የስርዓት ውቅር|Qindaa'ina Sirnaa/i;
-      var hideRe = /TV Screen Management|Mini Screen Management|Counters|Role\s*&\s*Page Permission|የሚና እና የገጽ ፈቃድ|Hayyama Gahee|Background Image Manager|Audio|Sagalee|ድምጽ/i;
-      document.querySelectorAll("section, .card, .panel, .box, form, div").forEach(function(el) {
-        if (!el || el === document.body || el.id === "qmsSingleLangSwitchBtn") return;
-        var h = el.querySelector("h1, h2, h3, h4");
-        if (!h) return;
-        var ht = (h.textContent || "").trim();
-        if (ht && hideRe.test(ht) && !keepRe.test(ht)) {
-          if (el.offsetHeight > 0 && el.offsetHeight < 1500) {
-            el.style.display = "none";
-          }
-        }
-      });
+      hideUnwantedBlocks();
     } finally {
       isApplying = false;
     }
@@ -4799,12 +4852,10 @@
     btn.textContent = BTN_TEXT[activeLang] || BTN_TEXT.am;
   }
 
-  // Initial state from localStorage / select immediately
   var initial = norm(localStorage.getItem("qms_sys_lang")) || norm(document.getElementById("cfgDefaultLang")?.value) || "am";
   applyNow(initial);
   createButton();
 
-  // Pull server config once on startup
   fetch("/api/sys/config?t=" + Date.now(), { cache: "no-store" })
     .then(function(r) { return r.json(); })
     .then(function(cfg) {
@@ -4816,7 +4867,6 @@
     })
     .catch(function() {});
 
-  // Keep dynamic DOM updates translated without infinite loop
   var obs = new MutationObserver(function() {
     if (isApplying) return;
     applyNow(activeLang);
@@ -4824,6 +4874,6 @@
   obs.observe(document.body, { childList: true, subtree: true, characterData: true });
 })();
 </script>
-<!-- QMS_ADMIN_INSTANT_LANG_END -->
+<!-- QMS_ADMIN_V2_UNIFIED_END -->
 
 </body>
