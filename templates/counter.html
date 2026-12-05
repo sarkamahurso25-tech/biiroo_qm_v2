@@ -299,6 +299,13 @@
         </div>
 
         <div class="field">
+          <label for="transferTicketSelect" id="txtLblTransferTicket">የሚዛወር ትኬት (Ticket)</label>
+          <select id="transferTicketSelect">
+            <option value="">-- ትኬት ይምረጡ --</option>
+          </select>
+        </div>
+
+        <div class="field">
           <label for="transferServiceSelect" id="txtLblTransferSrv">ወደ ሌላ አገልግሎት ማዛወር</label>
           <select id="transferServiceSelect">
             <option value="">-- አገልግሎት ይምረጡ --</option>
@@ -485,6 +492,36 @@
         var waiting = Array.isArray(data.waiting) ? data.waiting : [];
         document.getElementById("waitingCount").textContent = waiting.length;
 
+        var tkSel = document.getElementById("transferTicketSelect");
+        if (tkSel) {
+          var prevVal = tkSel.value;
+          tkSel.innerHTML = '<option value="">-- ትኬት ይምረጡ --</option>';
+          var seenIds = {};
+          var candidates = [];
+          if (cur && cur.id) candidates.push(cur);
+          waiting.forEach(function(w) { candidates.push(w); });
+          if (window.__qmsLatestTicket && window.__qmsLatestTicket.id) {
+            candidates.push(window.__qmsLatestTicket);
+          }
+          candidates.forEach(function(item) {
+            if (!item || !item.id || seenIds[item.id]) return;
+            seenIds[item.id] = true;
+            var opt = document.createElement("option");
+            opt.value = item.id;
+            var lbl = item.ticket_number || ("Ticket #" + item.id);
+            if (item.status) lbl += " [" + item.status + "]";
+            opt.textContent = lbl;
+            tkSel.appendChild(opt);
+          });
+          if (prevVal && seenIds[prevVal]) {
+            tkSel.value = prevVal;
+          } else if (cur && cur.id) {
+            tkSel.value = String(cur.id);
+          } else if (window.__qmsLatestTicket && window.__qmsLatestTicket.id) {
+            tkSel.value = String(window.__qmsLatestTicket.id);
+          }
+        }
+
         var srvs = Array.isArray(data.all_services) ? data.all_services : [];
         if (srvs.length > 0) {
           var tSel = document.getElementById("transferServiceSelect");
@@ -506,7 +543,19 @@
           if (res.ok) {
             var d = await res.json();
             var lt = d && d.latest_ticket ? d.latest_ticket : null;
+            window.__qmsLatestTicket = lt;
             var latestEl = document.getElementById("latestPrintedTicket");
+            var tkSelLt = document.getElementById("transferTicketSelect");
+            if (lt && lt.id && tkSelLt && !tkSelLt.value) {
+              var exists = Array.from(tkSelLt.options).some(function(o) { return String(o.value) === String(lt.id); });
+              if (!exists) {
+                var optLt = document.createElement("option");
+                optLt.value = lt.id;
+                optLt.textContent = (lt.ticket_number || ("Ticket #" + lt.id)) + (lt.status ? (" [" + lt.status + "]") : "");
+                tkSelLt.appendChild(optLt);
+              }
+              tkSelLt.value = String(lt.id);
+            }
             if (lt && lt.ticket_number) {
               var label = lt.ticket_number;
               if (lt.service_name) label += " (" + lt.service_name + ")";
@@ -586,13 +635,14 @@
 
       window.transferCurrentTicket = async function() {
         var statusEl = document.getElementById("counterStatus");
+        var selTicketId = (document.getElementById("transferTicketSelect")?.value || currentTicketId || (window.__qmsLatestTicket && window.__qmsLatestTicket.id) || "");
         var targetSrvId = document.getElementById("transferServiceSelect").value;
-        if (!currentTicketId || !targetSrvId) {
+        if (!selTicketId || !targetSrvId) {
           statusEl.textContent = "Select ticket and target service.";
           return;
         }
         try {
-          var res = await fetch("/api/tickets/" + currentTicketId + "/transfer", {
+          var res = await fetch("/api/tickets/" + encodeURIComponent(selTicketId) + "/transfer", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ target_service_id: Number(targetSrvId) })
