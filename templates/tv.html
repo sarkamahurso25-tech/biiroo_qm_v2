@@ -510,9 +510,21 @@
       var top = tickets[0];
       heroTicket.textContent = top.ticket_number;
       heroService.textContent = top.service_name || "Service";
+      var __stRaw = String((top && top.status) || "ACTIVE").trim();
+      var __stLow = __stRaw.toLowerCase();
+      var __isAm = /ቀጥታ የወረፋ ማሳያ|አሁን በአገልግሎት ላይ|ካውንተር\s*\/\s*ሁኔታ/.test((document.body && document.body.innerText) || "");
+      var __isOm = /AGARSIISA TARREE KALLATTII|AMMA TAJAAJILAMAA JIRA/.test((document.body && document.body.innerText) || "");
+      var __stLoc = __stRaw;
+      if (__stLow === "called" || __stRaw === "ተጠርቷል" || __stLow === "waamameera") {
+        __stLoc = __isAm ? "ተጠርቷል" : (__isOm ? "Waamameera" : "Called");
+      } else if (__stLow === "serving" || __stRaw === "በአገልግሎት ላይ" || __stLow === "tajaajilaa jira") {
+        __stLoc = __isAm ? "በአገልግሎት ላይ" : (__isOm ? "Tajaajilaa Jira" : "Serving");
+      } else if (__stLow === "waiting" || __stRaw === "በመጠባበቅ ላይ" || __stLow === "eegaa jira") {
+        __stLoc = __isAm ? "በመጠባበቅ ላይ" : (__isOm ? "Eegaa Jira" : "Waiting");
+      }
       heroCounter.textContent = top.counter_number
-        ? ("Counter #" + String(top.counter_number).replace(/^#/, ""))
-        : (top.status || "ACTIVE");
+        ? ((__isAm ? "ካውንተር #" : (__isOm ? "Kaawuntarii #" : "Counter #")) + String(top.counter_number).replace(/^#/, ""))
+        : __stLoc;
 
       var rest = tickets.slice(1, 13);
       if (!rest.length) {
