@@ -2107,5 +2107,53 @@
 </script>
 <!-- QMS_TV_REMOVE_FALLBACK_OFFICER_ROWS_END -->
 
+
+<!-- QMS_TV_HIDE_HUNDEE_AND_CARDS_START -->
+<style id="qmsTvHideHundeeAndCardsStyle">
+  /* Hide footer summary card and bottom waiting cards strip on TV */
+  #qmsTvUnifiedFooter,
+  #qmsTvCounterFooterCard {
+    display: none !important;
+  }
+  .waiting-section,
+  .waiting-grid,
+  .other-tickets,
+  [class*="waiting-grid"],
+  [class*="other-tickets"] {
+    display: none !important;
+  }
+</style>
+
+<script id="qmsTvHideHundeeAndCardsScript">
+(function() {
+  function removeTargetItems() {
+    // 1. Remove row containing ሁንዴ በቀለ inside #qmsTvUnifiedBody
+    var bodyEl = document.getElementById("qmsTvUnifiedBody");
+    if (bodyEl) {
+      bodyEl.querySelectorAll(".qms-tv-unified-row").forEach(function(row) {
+        if (/ሁንዴ\s*በቀለ/i.test(row.textContent || "")) {
+          row.remove();
+        }
+      });
+    }
+
+    // 2. Hide 'ሌሎች ቲኬቶች / በመጠባበቅ እና የቅርብ ጊዜ' section and its waiting cards (YSC002, M001)
+    document.querySelectorAll("div, section").forEach(function(el) {
+      if (!el || el.id === "qmsTvUnifiedBoard" || el.closest("#qmsTvUnifiedBoard")) return;
+      var txt = (el.textContent || "").trim();
+      var hasWaitingHdr = /ሌሎች ቲኬቶች\s*\/\s*በመጠባበቅ እና የቅርብ ጊዜ|OTHER TICKETS\s*\/\s*WAITING/i.test(txt);
+      var hasWaitingCards = /YSC002/.test(txt) && /M001/.test(txt) && !/ሰራተኛ\s*\/\s*ፎቶ\s*\/\s*ስልክ/i.test(txt);
+      if ((hasWaitingHdr || hasWaitingCards) && el.children.length > 0 && el.children.length <= 5) {
+        el.style.setProperty("display", "none", "important");
+      }
+    });
+  }
+
+  removeTargetItems();
+  setInterval(removeTargetItems, 1000);
+})();
+</script>
+<!-- QMS_TV_HIDE_HUNDEE_AND_CARDS_END -->
+
 </body>
 </html>
