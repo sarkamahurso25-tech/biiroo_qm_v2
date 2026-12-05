@@ -2066,5 +2066,50 @@
 </script>
 <!-- QMS_TV_SELECTED_LANG_SYNC_END -->
 
+
+<!-- QMS_TV_EMP_COL2_ROW3_START -->
+<style id="qmsTvEmpCol2Row3Style">
+  #qmsTvCounterRowsBody {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    padding: 10px !important;
+    background: rgba(15, 23, 42, 0.85) !important;
+  }
+  #qmsTvCounterRowsBody .qms-tv-cnt-row {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    border-radius: 10px !important;
+    border: 1px solid #cbd5e1 !important;
+    margin-bottom: 0 !important;
+  }
+  /* Move first officer/counter item into Column 2, Row 3 */
+  #qmsTvCounterRowsBody .qms-tv-cnt-row:first-child {
+    grid-column: 2 !important;
+    grid-row: 3 !important;
+    border: 2px solid #2563eb !important;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25) !important;
+  }
+</style>
+
+<script id="qmsTvEmpCol2Row3Script">
+(function() {
+  function placeFirstOfficerAtCol2Row3() {
+    var body = document.getElementById("qmsTvCounterRowsBody");
+    if (!body) return;
+    var rows = body.querySelectorAll(".qms-tv-cnt-row");
+    if (rows.length > 0) {
+      rows[0].style.setProperty("grid-column", "2", "important");
+      rows[0].style.setProperty("grid-row", "3", "important");
+    }
+  }
+  placeFirstOfficerAtCol2Row3();
+  setInterval(placeFirstOfficerAtCol2Row3, 1500);
+})();
+</script>
+<!-- QMS_TV_EMP_COL2_ROW3_END -->
+
 </body>
 </html>
