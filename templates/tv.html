@@ -1726,5 +1726,109 @@
 </script>
 <!-- QMS_TV_SINGLE_LANG_TICKER_END -->
 
+
+<!-- QMS_TV_FINAL_POLISH_START -->
+<script id="qmsTvFinalPolishScript">
+(function() {
+  var WORDS = {
+    am: {
+      counter: "ካውንተር",
+      ticker: "እንኳን ወደ ድሬዳዋ መሬት ልማት ማኔጅመንት ቢሮ በሰላም መጡ! እባክዎ የቲኬት ቁጥርዎን በማያ ገጽ ላይ ይከታተሉ።"
+    },
+    om: {
+      counter: "Kaawuntarii",
+      ticker: "Baga Nagaan Dhuftan! Maaloo lakkoofsa tikkeettii keessanii iskiriinii irratti hordofaa."
+    },
+    en: {
+      counter: "Counter",
+      ticker: "Welcome! Please watch your ticket number on the display screen."
+    }
+  };
+
+  function normLang(raw) {
+    if (!raw) return "";
+    var s = String(raw).toLowerCase().trim();
+    if (s === "am" || s.indexOf("amh") === 0 || s.indexOf("አማ") === 0) return "am";
+    if (s === "om" || s.indexOf("orm") === 0 || s.indexOf("oro") === 0 || s.indexOf("afaan") === 0) return "om";
+    if (s === "en" || s.indexOf("eng") === 0) return "en";
+    return "";
+  }
+
+  function detectLang(d) {
+    var apiL = normLang(
+      (d && (d.lang || d.language || d.afaan || (d.config && (d.config.lang || d.config.language || d.config.afaan)))) || ""
+    );
+    if (apiL) return apiL;
+    var txt = (document.body && document.body.innerText) || "";
+    if (/ቀጥታ የወረፋ ማሳያ|አሁን በአገልግሎት ላይ/.test(txt)) return "am";
+    if (/AGARSIISA TARREE KALLATTII|AMMA TAJAAJILAMAA JIRA/.test(txt)) return "om";
+    return "en";
+  }
+
+  function syncFinalDetails() {
+    fetch("/api/tv/active?t=" + Date.now(), { cache: "no-store" })
+      .then(function(r) { return r.json(); })
+      .then(function(d) {
+        if (!d) return;
+        var lang = detectLang(d);
+        var W = WORDS[lang] || WORDS.en;
+
+        // 1. Replace any remaining 'Counter #N' leaf text with selected language
+        document.querySelectorAll("div, span, p, small").forEach(function(el) {
+          if (!el || el.children.length > 0) return;
+          var t = (el.textContent || "").trim();
+          var m = t.match(/^(?:Counter|Kaawuntarii|ካውንተር)\s*(#?\d+)$/i);
+          if (m) {
+            el.textContent = W.counter + " " + m[1];
+          }
+        });
+
+        // 2. Sync footer card with top active ticket/officer
+        var actList = Array.isArray(d.active_tickets) ? d.active_tickets : [];
+        var recList = Array.isArray(d.recent) ? d.recent : [];
+        var top = actList[0] || recList[0] || null;
+        var fNm = document.getElementById("qmsFootName");
+        var fSb = document.getElementById("qmsFootSub");
+        var fCb = document.getElementById("qmsFootCounterBadge");
+        var fAv = document.getElementById("qmsFootAvatar");
+
+        if (top) {
+          if (fNm) {
+            fNm.textContent = (top.employee_name || "") + (top.phone ? (" • 📞 " + top.phone) : "");
+          }
+          if (fSb) {
+            fSb.textContent = (top.ticket_number || "") + (top.service_name ? (" • " + top.service_name) : "");
+          }
+          if (fCb && top.counter_number) {
+            fCb.textContent = W.counter + " #" + top.counter_number;
+          }
+          if (fAv && top.employee_photo) {
+            var p = String(top.employee_photo).trim();
+            if (p && p !== "None" && p !== "null") {
+              fAv.src = (p.startsWith("/") || p.startsWith("http")) ? p : ("/uploads/" + encodeURIComponent(p));
+              fAv.style.display = "block";
+            }
+          }
+        }
+
+        // 3. Ensure full ticker announcement is present and clean
+        var track = document.querySelector(".tv-ticker-track");
+        if (track) {
+          var segs = track.querySelectorAll(".tv-ticker-seg");
+          if (segs.length >= 2) {
+            if (segs[0].textContent !== W.ticker) segs[0].textContent = W.ticker;
+            if (segs[1].textContent !== W.ticker) segs[1].textContent = W.ticker;
+          }
+        }
+      })
+      .catch(function() {});
+  }
+
+  syncFinalDetails();
+  setInterval(syncFinalDetails, 2000);
+})();
+</script>
+<!-- QMS_TV_FINAL_POLISH_END -->
+
 </body>
 </html>
