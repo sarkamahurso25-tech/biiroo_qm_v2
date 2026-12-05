@@ -128,6 +128,42 @@
       font-weight: 800;
     }
 
+    .staff-profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      background: rgba(15, 23, 42, 0.35);
+      margin-bottom: 12px;
+    }
+
+    body.qms-light-mode .staff-profile {
+      background: #f8fafc;
+    }
+
+    .staff-avatar {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--accent-blue);
+      background: #334155;
+      flex-shrink: 0;
+    }
+
+    .staff-name {
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .staff-sub {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
     .field {
       margin-bottom: 12px;
     }
@@ -224,6 +260,15 @@
       <div class="card">
         <h2 class="card-title" id="txtSelectTitle">ካውንተር መምረጥ</h2>
 
+        <div class="staff-profile" id="staffProfileBox">
+          <img id="staffPhoto" class="staff-avatar" src="" alt="Photo" onerror="this.style.visibility='hidden'" onload="this.style.visibility='visible'">
+          <div>
+            <div class="staff-name" id="staffName">-</div>
+            <div class="staff-sub" id="staffPhone">-</div>
+            <div class="staff-sub" id="counterInfoLine">-</div>
+          </div>
+        </div>
+
         <div class="field">
           <label for="counterSelect" id="txtLblCounter">ካውንተር</label>
           <select id="counterSelect" onchange="onCounterChange()">
@@ -236,7 +281,6 @@
           <button type="button" class="action-btn btn-blue" id="btnRefresh" onclick="refreshCounterState()">አድስ (Refresh)</button>
         </div>
 
-        <div class="meta-line" id="counterInfoLine">-</div>
         <div class="status-msg" id="counterStatus"></div>
       </div>
 
@@ -246,6 +290,7 @@
         <div class="active-box">
           <div class="active-ticket-num" id="activeTicketNum">---</div>
           <div class="meta-line"><strong id="txtLblSrv">አገልግሎት:</strong> <span id="activeServiceName">-</span></div>
+          <div class="meta-line"><strong id="txtLblLatest">የቅርብ ጊዜ ትኬት:</strong> <span id="latestPrintedTicket">-</span></div>
           <div class="meta-line"><strong id="txtLblWaiting">በመጠባበቅ ላይ:</strong> <span id="waitingCount">0</span></div>
         </div>
 
@@ -287,6 +332,7 @@
           refresh: "አድስ (Refresh)",
           servingTitle: "አሁን እየተስተናገደ ያለ ትኬት",
           lblSrv: "አገልግሎት:",
+          lblLatest: "የቅርብ ጊዜ ትኬት:",
           lblWaiting: "በመጠባበቅ ላይ:",
           complete: "አጠናቅቅ (Complete)",
           lblTransferSrv: "ወደ ሌላ አገልግሎት ማዛወር",
@@ -303,6 +349,7 @@
           refresh: "Haaromsi (Refresh)",
           servingTitle: "Tikeetii Amma Tajaajilamaa Jiru",
           lblSrv: "Tajaajila:",
+          lblLatest: "Tikeetii Dhihoo:",
           lblWaiting: "Eeggachaa Kan Jiran:",
           complete: "Xumuri (Complete)",
           lblTransferSrv: "Gara Tajaajila Biraatti Dabarsi",
@@ -319,6 +366,7 @@
           refresh: "Refresh",
           servingTitle: "Currently Serving",
           lblSrv: "Service:",
+          lblLatest: "Latest Ticket:",
           lblWaiting: "Waiting:",
           complete: "Complete",
           lblTransferSrv: "Transfer to Service",
@@ -374,6 +422,7 @@
         document.getElementById("btnRefresh").textContent = d.refresh;
         document.getElementById("txtServingTitle").textContent = d.servingTitle;
         document.getElementById("txtLblSrv").textContent = d.lblSrv;
+        document.getElementById("txtLblLatest").textContent = d.lblLatest;
         document.getElementById("txtLblWaiting").textContent = d.lblWaiting;
         document.getElementById("btnComplete").textContent = d.complete;
         document.getElementById("txtLblTransferSrv").textContent = d.lblTransferSrv;
@@ -389,16 +438,40 @@
         }
       }
 
+      function renderStaff(cnt) {
+        if (!cnt) return;
+        var nameEl = document.getElementById("staffName");
+        var phoneEl = document.getElementById("staffPhone");
+        var photoEl = document.getElementById("staffPhoto");
+        var infoEl = document.getElementById("counterInfoLine");
+
+        var empName = cnt.employee_name || cnt.staff_name || cnt.name || "-";
+        var empPhone = cnt.phone || cnt.employee_phone || cnt.phone_number || "-";
+        var empPhoto = cnt.employee_photo || cnt.photo || cnt.photo_url || cnt.image || "";
+
+        nameEl.textContent = empName;
+        phoneEl.textContent = (empPhone && empPhone !== "-") ? ("📞 " + empPhone) : "-";
+
+        var infoParts = [];
+        if (cnt.counter_number) infoParts.push("Counter " + cnt.counter_number);
+        if (cnt.directorate_name) infoParts.push(cnt.directorate_name);
+        infoEl.textContent = infoParts.join(" — ") || "-";
+
+        if (empPhoto) {
+          photoEl.src = empPhoto;
+          photoEl.style.visibility = "visible";
+        } else {
+          photoEl.removeAttribute("src");
+          photoEl.style.visibility = "hidden";
+        }
+      }
+
       function renderState(data) {
         if (!data) return;
         var cnt = data.counter || {};
-        var infoParts = [];
-        if (cnt.counter_number) infoParts.push("Counter " + cnt.counter_number);
-        if (cnt.employee_name) infoParts.push(cnt.employee_name);
-        if (cnt.directorate_name) infoParts.push(cnt.directorate_name);
-        document.getElementById("counterInfoLine").textContent = infoParts.join(" — ") || "-";
+        renderStaff(cnt);
 
-        var cur = data.current_ticket || data.serving || null;
+        var cur = data.current || data.current_ticket || data.serving || null;
         if (cur && cur.ticket_number) {
           currentTicketId = cur.id || null;
           document.getElementById("activeTicketNum").textContent = cur.ticket_number;
@@ -409,8 +482,8 @@
           document.getElementById("activeServiceName").textContent = cnt.service_name || "-";
         }
 
-        var waiting = Array.isArray(data.waiting) ? data.waiting.length : (data.waiting_count || 0);
-        document.getElementById("waitingCount").textContent = waiting;
+        var waiting = Array.isArray(data.waiting) ? data.waiting : [];
+        document.getElementById("waitingCount").textContent = waiting.length;
 
         var srvs = Array.isArray(data.all_services) ? data.all_services : [];
         if (srvs.length > 0) {
@@ -427,16 +500,42 @@
         }
       }
 
-      window.refreshCounterState = async function() {
-        var cntId = document.getElementById("counterSelect").value;
-        if (!cntId) return;
+      async function loadLatestTicket() {
         try {
-          var res = await fetch("/api/counter/" + encodeURIComponent(cntId) + "/state?t=" + Date.now(), { cache: "no-store" });
+          var res = await fetch("/api/latest-ticket?t=" + Date.now(), { cache: "no-store" });
           if (res.ok) {
-            var data = await res.json();
-            renderState(data);
+            var d = await res.json();
+            var lt = d && d.latest_ticket ? d.latest_ticket : null;
+            var latestEl = document.getElementById("latestPrintedTicket");
+            if (lt && lt.ticket_number) {
+              var label = lt.ticket_number;
+              if (lt.service_name) label += " (" + lt.service_name + ")";
+              latestEl.textContent = label;
+              if (document.getElementById("activeTicketNum").textContent === "---") {
+                document.getElementById("activeTicketNum").textContent = lt.ticket_number;
+                if (lt.service_name) {
+                  document.getElementById("activeServiceName").textContent = lt.service_name;
+                }
+              }
+            } else {
+              latestEl.textContent = "-";
+            }
           }
         } catch (e) {}
+      }
+
+      window.refreshCounterState = async function() {
+        var cntId = document.getElementById("counterSelect").value;
+        if (cntId) {
+          try {
+            var res = await fetch("/api/counter/" + encodeURIComponent(cntId) + "/state?t=" + Date.now(), { cache: "no-store" });
+            if (res.ok) {
+              var data = await res.json();
+              renderState(data);
+            }
+          } catch (e) {}
+        }
+        await loadLatestTicket();
       };
 
       window.onCounterChange = function() {
@@ -525,10 +624,14 @@
               if (list.length > 0 && !sel.value) {
                 sel.value = list[0].id;
                 refreshCounterState();
+              } else {
+                loadLatestTicket();
               }
             }
           }
-        } catch (e) {}
+        } catch (e) {
+          loadLatestTicket();
+        }
       }
 
       document.getElementById("qmsCounterThemeBtn").addEventListener("click", function() {
