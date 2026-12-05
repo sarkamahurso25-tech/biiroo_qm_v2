@@ -4709,6 +4709,7 @@
 <!-- QMS_ADMIN_SINGLE_LANG_CLEAN_END -->
 
 
+
 <!-- QMS_TOP_BAR_SIDE_BY_SIDE_START -->
 <style id="qmsTopBarSideBySideStyle">
   button[onclick*="theme" i]:not(#qmsTopThemeBtn),
@@ -4723,7 +4724,7 @@
   button[id*="Voice" i],
   button[id*="Sound" i],
   #qmsAdminBgManager,
-  .qms-hide-unwanted {
+  .qms-strip-unwanted {
     display: none !important;
   }
 
@@ -4895,25 +4896,35 @@
         if (src[k] && dst[k]) map[src[k]] = dst[k];
       });
     });
+    map["Maqaa Directorate haaraa"] = dst.phDir;
     return map;
   }
 
-  function cleanUnwantedOnly() {
+  function removeUnwantedElements() {
     var keepGuardRe = /newDirName|adminServicesList|cfgDefaultLang|Directorates|ዳይሬክቶሬቶች|Daayirektoreetota|Services|አገልግሎቶች|Tajaajiloota|System Configuration|የስርዓት ውቅር|Qindaa'ina Sirnaa/i;
-    var hideCardRe = /^(Background Image Manager|TV Display Mode|TV\s*—|Live Text|በቀጥታ የሚንቀሳቀስ|Mini Screen|Counters|Role\s*&\s*Page Permission|Audio|Sagalee|ድምጽ)/i;
+    var stripCardRe = /Afaan asirratti filatame|SOCHII JIRU|Background Image Manager|TV Display Mode|TV\s*—|Live Text|በቀጥታ የሚንቀሳቀስ|Mini Screen|Counters|Role\s*&\s*Page Permission|Audio|Sagalee|ድምጽ/i;
+    var stripBtnRe = /^(TV Screen|Mini Screen|ካውንተር|ኪዮስክ|መግቢያ|Counter|Kiosk|Home|SOCHII JIRU|Sound\s*:|Rec Voice\s*:|AM Voice\s*:)/i;
 
-    document.querySelectorAll("section, .card, .panel, .box").forEach(function(card) {
-      if (!card || card === document.body || card.id === "qmsTopControlsRow") return;
-      if (card.contains(document.getElementById("qmsTopControlsRow"))) return;
-      var fullTxt = (card.innerText || card.textContent || "").trim();
-      if (!fullTxt || keepGuardRe.test(fullTxt)) {
-        card.classList.remove("qms-hide-unwanted");
-        return;
+    document.querySelectorAll("section, .card, .panel, .box, .banner, div").forEach(function(el) {
+      if (!el || el === document.body || el.id === "qmsTopControlsRow") return;
+      if (el.contains(document.getElementById("qmsTopControlsRow"))) return;
+      var txt = (el.innerText || el.textContent || "").trim();
+      if (!txt || txt.length > 700 || keepGuardRe.test(txt)) return;
+      if (stripCardRe.test(txt)) {
+        el.classList.add("qms-strip-unwanted");
       }
-      var h = card.querySelector("h1, h2, h3, h4, span, div");
-      var headTxt = h ? (h.textContent || "").trim() : fullTxt.split("\n")[0].trim();
-      if (hideCardRe.test(headTxt)) {
-        card.classList.add("qms-hide-unwanted");
+    });
+
+    document.querySelectorAll("a, button, span, div, p").forEach(function(el) {
+      if (!el || el.closest("#qmsTopControlsRow")) return;
+      var t = (el.textContent || "").trim();
+      if (!t) return;
+      if (stripBtnRe.test(t) ||
+          /Afaan asirratti filatame/i.test(t) ||
+          /Afaan Oromoo\s*•\s*አማርኛ\s*•\s*English/i.test(t)) {
+        if (el.children.length <= 1) {
+          el.classList.add("qms-strip-unwanted");
+        }
       }
     });
   }
@@ -4962,7 +4973,7 @@
       });
     }
 
-    cleanUnwantedOnly();
+    removeUnwantedElements();
   }
 
   function mountTopSideBySideRow() {
