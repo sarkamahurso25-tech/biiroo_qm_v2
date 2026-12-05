@@ -927,5 +927,117 @@
       initCounters();
     })();
   </script>
+<script id="qmsFinalCounterPillFix">
+(function() {
+  if (typeof window.__qmsActiveSrv === "undefined") {
+    window.__qmsActiveSrv = "";
+  }
+
+  function currentLangMode() {
+    try {
+      var l = (localStorage.getItem("qms_sys_lang") || document.documentElement.getAttribute("lang") || (typeof curLang !== "undefined" ? curLang : "") || "am").toLowerCase();
+      if (l.indexOf("om") === 0 || l.indexOf("oro") === 0) return "om";
+      if (l.indexOf("en") === 0) return "en";
+      return "am";
+    } catch (e) {
+      return "am";
+    }
+  }
+
+  function autoPillText() {
+    var m = currentLangMode();
+    if (m === "om") return "Hunda / Ofumaan (Auto)";
+    if (m === "en") return "Auto / All";
+    return "ሁሉም / ራስ-ሰር (Auto)";
+  }
+
+  function syncActiveClassesOnly(srvId) {
+    var target = (srvId === undefined || srvId === null) ? "" : String(srvId);
+    window.__qmsActiveSrv = target;
+    window.selectedCounterServiceId = target;
+
+    var sel = document.getElementById("callServiceSelect");
+    if (sel) {
+      if (target && !Array.from(sel.options).some(function(o) { return String(o.value) === target; })) {
+        var matchedPill = document.querySelector('#serviceButtonsRow .srv-pill-btn[data-srv-id="' + target.replace(/"/g, '') + '"]');
+        var opt = document.createElement("option");
+        opt.value = target;
+        opt.textContent = matchedPill ? (matchedPill.textContent || ("Service " + target)) : ("Service " + target);
+        sel.appendChild(opt);
+      }
+      if (sel.value !== target) sel.value = target;
+    }
+
+    var row = document.getElementById("serviceButtonsRow");
+    if (!row) return;
+    var pills = row.querySelectorAll(".srv-pill-btn");
+    if (!pills.length) return;
+
+    var autoTxt = autoPillText();
+    var found = false;
+    pills.forEach(function(btn) {
+      var bid = btn.getAttribute("data-srv-id") || "";
+      if (bid === "" && btn.textContent !== autoTxt) {
+        btn.textContent = autoTxt;
+      }
+      var isAct = (bid === target);
+      if (btn.classList.contains("active") !== isAct) {
+        btn.classList.toggle("active", isAct);
+      }
+      if (isAct && target !== "") found = true;
+    });
+
+    if (!found) {
+      var autoBtn = row.querySelector('.srv-pill-btn[data-srv-id=""]');
+      if (autoBtn) {
+        if (target !== "") {
+          window.__qmsActiveSrv = "";
+          window.selectedCounterServiceId = "";
+          if (sel && sel.value !== "") sel.value = "";
+        }
+        if (!autoBtn.classList.contains("active")) {
+          autoBtn.classList.add("active");
+        }
+      }
+    }
+  }
+
+  var origSelect = window.selectServiceButton;
+  window.selectServiceButton = function(srvId) {
+    var val = (srvId === undefined || srvId === null) ? "" : String(srvId);
+    window.__qmsActiveSrv = val;
+    window.selectedCounterServiceId = val;
+    if (typeof origSelect === "function") {
+      try { origSelect(val); } catch (e) {}
+    }
+    syncActiveClassesOnly(val);
+  };
+
+  document.addEventListener("click", function(ev) {
+    var pill = ev.target && ev.target.closest ? ev.target.closest("#serviceButtonsRow .srv-pill-btn") : null;
+    if (!pill) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    var sid = pill.getAttribute("data-srv-id") || "";
+    window.selectServiceButton(sid);
+  }, true);
+
+  document.addEventListener("change", function(ev) {
+    if (ev.target && ev.target.id === "callServiceSelect") {
+      syncActiveClassesOnly(ev.target.value || "");
+    }
+  }, true);
+
+  // Run once on load; avoid continuous DOM mutation loops that cause layout jump
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function() {
+      syncActiveClassesOnly(window.__qmsActiveSrv || "");
+    });
+  } else {
+    syncActiveClassesOnly(window.__qmsActiveSrv || "");
+  }
+})();
+</script>
+
 </body>
 </html>
