@@ -5073,6 +5073,8 @@
       del: "ሰርዝ",
       autoAll: "ሁሉም / ራስ-ሰር (Auto)",
       phonePh: "ስልክ (ለምሳሌ +2519...)",
+      officerPh: "የሰራተኛ ስም (Officer)",
+      cntNumPh: "የካውንተር ቁጥር (ምሳሌ 1)",
       dirOpt: "ዳይሬክቶሬት ይምረጡ"
     },
     om: {
@@ -5083,6 +5085,8 @@
       del: "Haqi",
       autoAll: "Hunda / Ofumaan (Auto)",
       phonePh: "Bilbila (fkn +2519...)",
+      officerPh: "Maqaa Hojjetaa (Officer)",
+      cntNumPh: "Lakkoofsa Kaawuntaraa (fkn 1)",
       dirOpt: "Daayirektoreetii Filadhu"
     },
     en: {
@@ -5093,6 +5097,8 @@
       del: "Delete",
       autoAll: "Auto / All",
       phonePh: "Phone (e.g. +2519...)",
+      officerPh: "Officer Name",
+      cntNumPh: "Counter Number (e.g. 1)",
       dirOpt: "Select Directorate"
     }
   };
@@ -5106,42 +5112,54 @@
     return "";
   }
 
+  function getActiveLang() {
+    var fromLs = "";
+    try { fromLs = localStorage.getItem("qms_sys_lang") || ""; } catch (e) {}
+    return normL(fromLs) || normL(document.documentElement.getAttribute("lang")) || "am";
+  }
+
   function applyAdminLang(lang) {
-    var l = normL(lang) || "am";
+    var l = normL(lang) || getActiveLang();
     var d = DICT[l] || DICT.am;
     try { localStorage.setItem("qms_sys_lang", l); } catch (e) {}
     document.documentElement.setAttribute("lang", l);
 
     var h1 = document.querySelector(".top-nav h1");
-    if (h1) h1.textContent = d.title;
+    if (h1 && h1.textContent !== d.title) h1.textContent = d.title;
 
     document.querySelectorAll("h2, h3").forEach(function(el) {
       var t = (el.textContent || "").trim();
-      if (t === "ካውንተሮች" || t === "Kaawuntaroota" || t === "Counters") {
+      if ((t === "ካውንተሮች" || t === "Kaawuntaroota" || t === "Counters") && t !== d.counters) {
         el.textContent = d.counters;
       }
     });
 
     document.querySelectorAll("button").forEach(function(btn) {
+      if (btn.closest("#adminSrvButtons") || btn.closest("#serviceButtonsRow")) return;
       var t = (btn.textContent || "").trim();
-      if (t === "አስቀምጥ" || t === "Ol Kaa'i" || t === "Save") btn.textContent = d.save;
-      if (t === "እርም" || t === "Gulaali" || t === "Edit") btn.textContent = d.edit;
-      if (t === "ሰርዝ" || t === "Haqi" || t === "Delete") btn.textContent = d.del;
+      if ((t === "አስቀምጥ" || t === "Ol Kaa'i" || t === "Save") && t !== d.save) btn.textContent = d.save;
+      if ((t === "እርም" || t === "Gulaali" || t === "Edit") && t !== d.edit) btn.textContent = d.edit;
+      if ((t === "ሰርዝ" || t === "Haqi" || t === "Delete") && t !== d.del) btn.textContent = d.del;
     });
 
     var autoBtn = document.querySelector('#serviceButtonsRow .srv-pill-btn[data-srv-id=""]');
-    if (autoBtn) autoBtn.textContent = d.autoAll;
+    if (autoBtn && autoBtn.textContent !== d.autoAll) autoBtn.textContent = d.autoAll;
 
     document.querySelectorAll("input").forEach(function(inp) {
       var ph = (inp.getAttribute("placeholder") || "").toLowerCase();
-      if (ph.indexOf("bilbila") !== -1 || ph.indexOf("ስልክ") !== -1 || ph.indexOf("phone") !== -1 || ph.indexOf("fkn") !== -1) {
-        inp.setAttribute("placeholder", d.phonePh);
+      var idn = (inp.id || "").toLowerCase();
+      if (ph.indexOf("bilbila") !== -1 || ph.indexOf("ስልክ") !== -1 || ph.indexOf("phone") !== -1 || idn.indexOf("phone") !== -1) {
+        if (inp.getAttribute("placeholder") !== d.phonePh) inp.setAttribute("placeholder", d.phonePh);
+      } else if (ph.indexOf("ሰራተኛ") !== -1 || ph.indexOf("hojjetaa") !== -1 || ph.indexOf("officer") !== -1 || idn.indexOf("emp") !== -1 || idn.indexOf("officer") !== -1) {
+        if (inp.getAttribute("placeholder") !== d.officerPh) inp.setAttribute("placeholder", d.officerPh);
+      } else if (ph.indexOf("ካውንተር") !== -1 || ph.indexOf("kaawuntaraa") !== -1 || ph.indexOf("counter") !== -1 || idn.indexOf("num") !== -1) {
+        if (inp.getAttribute("placeholder") !== d.cntNumPh) inp.setAttribute("placeholder", d.cntNumPh);
       }
     });
 
     document.querySelectorAll("select option").forEach(function(opt) {
       var ot = (opt.textContent || "").trim();
-      if (ot === "Directorate Filadhu" || ot === "ዳይሬክቶሬት ይምረጡ" || ot === "Daayirektoreetii Filadhu" || ot === "Select Directorate") {
+      if ((ot === "Directorate Filadhu" || ot === "ዳይሬክቶሬት ይምረጡ" || ot === "Daayirektoreetii Filadhu" || ot === "Select Directorate") && ot !== d.dirOpt) {
         opt.textContent = d.dirOpt;
       }
     });
@@ -5152,12 +5170,15 @@
     var box = document.getElementById("adminSrvButtons");
     if (!srvSel || !box) return;
     if (srvSel.hasAttribute("multiple")) {
-      srvSel.style.display = "none";
+      srvSel.style.setProperty("display", "none", "important");
     }
     box.style.marginTop = "0";
+    var opts = Array.from(srvSel.options || []).filter(function(o) { return !!o.value; });
+    var sig = opts.map(function(o) { return o.value + ":" + (o.selected ? "1" : "0") + ":" + o.textContent; }).join("|");
+    if (box.getAttribute("data-sig") === sig) return;
+    box.setAttribute("data-sig", sig);
     box.innerHTML = "";
-    Array.from(srvSel.options || []).forEach(function(opt) {
-      if (!opt.value) return;
+    opts.forEach(function(opt) {
       var pill = document.createElement("button");
       pill.type = "button";
       pill.className = "adm-srv-pill" + (opt.selected ? " selected" : "");
@@ -5165,6 +5186,7 @@
       pill.onclick = function() {
         opt.selected = !opt.selected;
         pill.classList.toggle("selected", opt.selected);
+        box.setAttribute("data-sig", "");
         srvSel.dispatchEvent(new Event("change", { bubbles: true }));
       };
       box.appendChild(pill);
@@ -5176,18 +5198,22 @@
     if (!b) return;
     var txt = (b.textContent || "").toLowerCase();
     if (txt.indexOf("am") !== -1 || txt.indexOf("አማ") !== -1) {
-      setTimeout(function() { applyAdminLang("am"); }, 60);
+      setTimeout(function() { applyAdminLang("am"); }, 80);
     } else if (txt.indexOf("om") !== -1 || txt.indexOf("oro") !== -1) {
-      setTimeout(function() { applyAdminLang("om"); }, 60);
+      setTimeout(function() { applyAdminLang("om"); }, 80);
     } else if (txt.indexOf("en") !== -1 || txt.indexOf("eng") !== -1) {
-      setTimeout(function() { applyAdminLang("en"); }, 60);
+      setTimeout(function() { applyAdminLang("en"); }, 80);
     }
   });
 
-  setInterval(buildAdminServicePills, 1200);
+  setInterval(function() {
+    buildAdminServicePills();
+    applyAdminLang();
+  }, 1200);
+
   document.addEventListener("DOMContentLoaded", function() {
     buildAdminServicePills();
-    applyAdminLang(normL(localStorage.getItem("qms_sys_lang")) || "am");
+    applyAdminLang();
   });
 })();
 </script>
