@@ -486,17 +486,18 @@ def call_next(counter_id):
             req_srv = None
     eff_srv = req_srv if req_srv else cnt["service_id"]
     cur.execute("UPDATE tickets SET status = 'done' WHERE counter_id = ? AND status IN ('called', 'serving')", (counter_id,))
+    nxt = None
     if eff_srv:
         nxt = cur.execute("""
             SELECT t.*, s.name AS service_name FROM tickets t LEFT JOIN services s ON t.service_id = s.id
             WHERE t.service_id = ? AND t.status = 'waiting' ORDER BY t.id ASC LIMIT 1
         """, (eff_srv,)).fetchone()
-    elif cnt["directorate_id"]:
+    if not nxt and cnt["directorate_id"]:
         nxt = cur.execute("""
             SELECT t.*, s.name AS service_name FROM tickets t LEFT JOIN services s ON t.service_id = s.id
             WHERE t.directorate_id = ? AND t.status = 'waiting' ORDER BY t.id ASC LIMIT 1
         """, (cnt["directorate_id"],)).fetchone()
-    else:
+    if not nxt:
         nxt = cur.execute("""
             SELECT t.*, s.name AS service_name FROM tickets t LEFT JOIN services s ON t.service_id = s.id
             WHERE t.status = 'waiting' ORDER BY t.id ASC LIMIT 1

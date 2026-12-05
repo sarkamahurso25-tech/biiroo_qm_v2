@@ -276,6 +276,13 @@
           </select>
         </div>
 
+        <div class="field">
+          <label for="callServiceSelect" id="txtLblCallSrv">አገልግሎት (Auto / Multi-Service)</label>
+          <select id="callServiceSelect">
+            <option value="">-- ሁሉም / ራስ-ሰር (Auto) --</option>
+          </select>
+        </div>
+
         <div class="btn-row">
           <button type="button" class="action-btn btn-green" id="btnCallNext" onclick="callNextTicket()">ቀጣይ ጥራ (Call Next)</button>
           <button type="button" class="action-btn btn-blue" id="btnRefresh" onclick="refreshCounterState()">አድስ (Refresh)</button>
@@ -525,15 +532,36 @@
         var srvs = Array.isArray(data.all_services) ? data.all_services : [];
         if (srvs.length > 0) {
           var tSel = document.getElementById("transferServiceSelect");
+          var cSrvSel = document.getElementById("callServiceSelect");
+          var prevCSrv = cSrvSel ? cSrvSel.value : "";
+
           var firstOpt = tSel.options[0] ? tSel.options[0].cloneNode(true) : null;
           tSel.innerHTML = "";
           if (firstOpt) tSel.appendChild(firstOpt);
+
+          var firstCOpt = cSrvSel ? (cSrvSel.options[0] ? cSrvSel.options[0].cloneNode(true) : null) : null;
+          if (cSrvSel) {
+            cSrvSel.innerHTML = "";
+            if (firstCOpt) cSrvSel.appendChild(firstCOpt);
+          }
+
           srvs.forEach(function(s) {
             var opt = document.createElement("option");
             opt.value = s.id;
             opt.textContent = s.name || s.service_name || ("Service " + s.id);
             tSel.appendChild(opt);
+
+            if (cSrvSel) {
+              var opt2 = document.createElement("option");
+              opt2.value = s.id;
+              opt2.textContent = s.name || s.service_name || ("Service " + s.id);
+              cSrvSel.appendChild(opt2);
+            }
           });
+
+          if (cSrvSel && prevCSrv) {
+            cSrvSel.value = prevCSrv;
+          }
         }
       }
 
@@ -600,9 +628,13 @@
           return;
         }
         try {
+          var chosenSrv = document.getElementById("callServiceSelect")?.value || "";
+          var payload = {};
+          if (chosenSrv) payload.service_id = Number(chosenSrv);
           var res = await fetch("/api/counter/" + encodeURIComponent(cntId) + "/call-next", {
             method: "POST",
-            headers: { "Content-Type": "application/json" }
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
           });
           var data = await res.json();
           if (res.ok && !data.error) {
