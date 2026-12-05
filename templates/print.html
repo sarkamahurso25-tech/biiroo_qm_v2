@@ -922,6 +922,52 @@
 </script>
 <!-- QMS_DISPLAY_TICKER_SYNC_END -->
 
+
+<!-- QMS_STOP_OLD_RECORDED_AUDIO_START -->
+<script id="qmsStopOldRecordedAudioScript">
+(function() {
+  // Pause & clear any pre-existing audio/voice queues on load
+  try {
+    localStorage.removeItem("qms_voice_queue");
+    localStorage.removeItem("qms_played_voice_ids");
+    localStorage.removeItem("last_voice_id");
+    sessionStorage.removeItem("qms_voice_queue");
+  } catch (e) {}
+
+  function silenceLegacyAudio() {
+    document.querySelectorAll("audio").forEach(function(a) {
+      try {
+        a.pause();
+        a.autoplay = false;
+        a.currentTime = 0;
+      } catch (e) {}
+    });
+  }
+
+  silenceLegacyAudio();
+  window.addEventListener("load", function() {
+    silenceLegacyAudio();
+    // Mark current max voice event id so old historical events are not replayed
+    fetch("/api/voice/events?since_id=0", { cache: "no-store" })
+      .then(function(r) { return r.json(); })
+      .then(function(d) {
+        var evs = Array.isArray(d) ? d : (Array.isArray(d && d.events) ? d.events : []);
+        if (evs.length) {
+          var maxId = evs.reduce(function(m, x) {
+            var id = parseInt(x.id || 0, 10) || 0;
+            return id > m ? id : m;
+          }, 0);
+          try {
+            localStorage.setItem("qms_last_seen_voice_id", String(maxId));
+          } catch (e) {}
+        }
+      })
+      .catch(function() {});
+  });
+})();
+</script>
+<!-- QMS_STOP_OLD_RECORDED_AUDIO_END -->
+
 </body>
         </html>
       `);
