@@ -463,31 +463,59 @@
       window.renderCounterServicePills = function(servicesList, activeSrvId) {
         var btnRow = document.getElementById("serviceButtonsRow");
         if (!btnRow) return;
-        var target = (activeSrvId === undefined || activeSrvId === null) ? "" : String(activeSrvId);
-        var autoLabel = (typeof currentLang !== "undefined" && currentLang === "om")
-          ? "Hunda / Ofumaan (Auto)"
-          : ((typeof currentLang !== "undefined" && currentLang === "en")
-            ? "Auto / All"
-            : "ሁሉም / ራስ-ሰር (Auto)");
+        var listArr = Array.isArray(servicesList) ? servicesList : [];
+        var explicit = (activeSrvId !== undefined && activeSrvId !== null && String(activeSrvId) !== "")
+          ? String(activeSrvId)
+          : "";
+        var kept = (window.selectedCounterServiceId !== undefined && window.selectedCounterServiceId !== null)
+          ? String(window.selectedCounterServiceId)
+          : "";
+        var candidate = explicit || kept;
+        var existsInList = !candidate || listArr.some(function(s) { return String(s.id) === candidate; });
+        var target = existsInList ? candidate : "";
+        window.selectedCounterServiceId = target;
 
+        var langCode = (typeof currentLang !== "undefined" && currentLang) ? String(currentLang) : "am";
+        var autoLabel = (langCode === "om")
+          ? "Hunda / Ofumaan (Auto)"
+          : ((langCode === "en") ? "Auto / All" : "ሁሉም / ራስ-ሰር (Auto)");
+
+        var sig = langCode + "|" + listArr.map(function(s) {
+          return String(s.id) + ":" + String(s.name || s.service_name || ("Service " + s.id));
+        }).join("||");
+
+        if (btnRow.getAttribute("data-pill-sig") === sig && btnRow.children.length > 0) {
+          var autoExisting = btnRow.querySelector('.srv-pill-btn[data-srv-id=""]');
+          if (autoExisting) autoExisting.textContent = autoLabel;
+          btnRow.querySelectorAll(".srv-pill-btn").forEach(function(el) {
+            var bId = el.getAttribute("data-srv-id") || "";
+            el.classList.toggle("active", bId === target);
+          });
+          var selSync = document.getElementById("callServiceSelect");
+          if (selSync && selSync.value !== target) selSync.value = target;
+          return;
+        }
+
+        btnRow.setAttribute("data-pill-sig", sig);
         btnRow.innerHTML = "";
         var autoBtn = document.createElement("button");
         autoBtn.type = "button";
         autoBtn.className = "srv-pill-btn" + (!target ? " active" : "");
         autoBtn.setAttribute("data-srv-id", "");
         autoBtn.textContent = autoLabel;
-        autoBtn.onclick = function() { window.selectServiceButton(""); };
         btnRow.appendChild(autoBtn);
 
-        (servicesList || []).forEach(function(s) {
+        listArr.forEach(function(s) {
           var b = document.createElement("button");
           b.type = "button";
           b.className = "srv-pill-btn" + (target === String(s.id) ? " active" : "");
           b.setAttribute("data-srv-id", String(s.id));
           b.textContent = s.name || s.service_name || ("Service " + s.id);
-          b.onclick = function() { window.selectServiceButton(String(s.id)); };
           btnRow.appendChild(b);
         });
+
+        var selEl = document.getElementById("callServiceSelect");
+        if (selEl && target) selEl.value = target;
       };
 
       async function ensureServicesFallback(cnt) {
@@ -703,12 +731,13 @@
             }
           });
 
+          var effectiveSrv = window.selectedCounterServiceId || prevCSrv || "";
           if (typeof window.renderCounterServicePills === "function") {
-            window.renderCounterServicePills(visibleSrvs, prevCSrv);
+            window.renderCounterServicePills(visibleSrvs, effectiveSrv);
           }
 
-          if (cSrvSel && prevCSrv) {
-            cSrvSel.value = prevCSrv;
+          if (cSrvSel && window.selectedCounterServiceId) {
+            cSrvSel.value = window.selectedCounterServiceId;
           }
           window.selectServiceButton(cSrvSel ? cSrvSel.value : "");
         } else {
