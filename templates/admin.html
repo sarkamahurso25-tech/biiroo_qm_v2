@@ -4876,4 +4876,108 @@
 </script>
 <!-- QMS_ADMIN_V2_UNIFIED_END -->
 
+
+<!-- QMS_SINGLE_THEME_BTN_START -->
+<style id="qmsSingleThemeBtnStyle">
+  /* Hide any duplicate dark/light/theme buttons except our single toggle button */
+  button[onclick*="theme" i]:not(#qmsSingleThemeToggleBtn),
+  button[onclick*="Light" i]:not(#qmsSingleThemeToggleBtn),
+  button[onclick*="Dark" i]:not(#qmsSingleThemeToggleBtn),
+  button[id*="theme" i]:not(#qmsSingleThemeToggleBtn),
+  button[class*="theme" i]:not(#qmsSingleThemeToggleBtn) {
+    display: none !important;
+  }
+
+  #qmsSingleThemeToggleBtn {
+    position: fixed;
+    top: 10px;
+    right: 170px;
+    z-index: 100000;
+    background: #1e293b;
+    color: #f8fafc;
+    border: 2px solid rgba(148, 163, 184, 0.45);
+    border-radius: 10px;
+    padding: 7px 13px;
+    font-weight: 800;
+    font-size: 0.85rem;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    white-space: nowrap;
+  }
+
+  body.qms-light-theme {
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+  }
+  body.qms-light-theme .card,
+  body.qms-light-theme .panel,
+  body.qms-light-theme .box,
+  body.qms-light-theme section {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+  }
+  body.qms-light-theme input,
+  body.qms-light-theme select,
+  body.qms-light-theme textarea {
+    background: #f8fafc !important;
+    color: #0f172a !important;
+    border-color: #94a3b8 !important;
+  }
+</style>
+
+<script id="qmsSingleThemeBtnScript">
+(function() {
+  var THEME_KEY = "qms_ui_theme";
+
+  function getTheme() {
+    try {
+      var v = (localStorage.getItem(THEME_KEY) || "").toLowerCase();
+      if (v === "light" || v === "dark") return v;
+    } catch (e) {}
+    return "dark";
+  }
+
+  function applyTheme(mode) {
+    var m = (mode === "light") ? "light" : "dark";
+    try { localStorage.setItem(THEME_KEY, m); } catch (e) {}
+    document.body.classList.toggle("qms-light-theme", m === "light");
+    document.documentElement.setAttribute("data-theme", m);
+
+    var tvSel = document.getElementById("tvThemeSelect");
+    if (tvSel && tvSel.value !== m) {
+      tvSel.value = m;
+      if (typeof window.applyPresetColors === "function") {
+        try { window.applyPresetColors("tv", m); } catch (e) {}
+      }
+    }
+
+    var btn = document.getElementById("qmsSingleThemeToggleBtn");
+    if (btn) {
+      btn.textContent = (m === "dark") ? "☀️ Light" : "🌙 Dark";
+    }
+  }
+
+  function mountThemeBtn() {
+    var btn = document.getElementById("qmsSingleThemeToggleBtn");
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "qmsSingleThemeToggleBtn";
+      btn.addEventListener("click", function(ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        var next = (getTheme() === "dark") ? "light" : "dark";
+        applyTheme(next);
+      });
+      document.body.appendChild(btn);
+    }
+    applyTheme(getTheme());
+  }
+
+  mountThemeBtn();
+})();
+</script>
+<!-- QMS_SINGLE_THEME_BTN_END -->
+
 </body>
