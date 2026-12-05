@@ -1489,7 +1489,7 @@
   }
 
   renderTvUnified();
-  setInterval(renderTvUnified, 2500);
+  // stopped conflicting timer: renderTvUnified
 })();
 </script>
 <!-- QMS_TV_UNIFIED_CLEAN_END -->
@@ -1629,7 +1629,7 @@
   }
 
   appendRowsBelow();
-  setInterval(appendRowsBelow, 2500);
+  // stopped conflicting timer: appendRowsBelow
 })();
 </script>
 <!-- QMS_TV_APPEND_ROWS_END -->
@@ -2102,7 +2102,7 @@
   }
 
   renderOnlyRealOfficersInTable();
-  setInterval(renderOnlyRealOfficersInTable, 2000);
+  // stopped conflicting timer: renderOnlyRealOfficersInTable
 })();
 </script>
 <!-- QMS_TV_REMOVE_FALLBACK_OFFICER_ROWS_END -->
@@ -2150,7 +2150,7 @@
   }
 
   removeTargetItems();
-  setInterval(removeTargetItems, 1000);
+  // stopped conflicting timer: removeTargetItems
 })();
 </script>
 <!-- QMS_TV_HIDE_HUNDEE_AND_CARDS_END -->
@@ -2180,6 +2180,107 @@
 })();
 </script>
 <!-- QMS_TV_TABLE_STILL_END -->
+
+
+<!-- QMS_TV_SINGLE_STABLE_TABLE_START -->
+<script id="qmsTvSingleStableTableScript">
+(function() {
+  var lastRenderedKey = "";
+
+  function esc(v) {
+    return String(v == null ? "" : v)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function photoUrl(raw) {
+    if (!raw) return "";
+    var s = String(raw).trim();
+    if (!s || s === "None" || s === "null" || s === "undefined") return "";
+    if (s.startsWith("http://") || s.startsWith("https://") || s.startsWith("/")) return s;
+    if (s.startsWith("static/")) return "/" + s;
+    return "/uploads/" + encodeURIComponent(s);
+  }
+
+  function isRealOfficer(name) {
+    if (!name) return false;
+    var n = String(name).trim();
+    if (!n || n === "---") return false;
+    return !/^(ሰራተኛ|Hojjetaa|Officer|Ticket|T)$/i.test(n);
+  }
+
+  function renderOnceCleanly() {
+    var bodyEl = document.getElementById("qmsTvUnifiedBody");
+    if (!bodyEl) return;
+
+    fetch("/api/tv/active?t=" + Date.now(), { cache: "no-store" })
+      .then(function(r) { return r.json(); })
+      .then(function(d) {
+        if (!d) return;
+        var counters = Array.isArray(d.counters) ? d.counters : [];
+        var activeList = Array.isArray(d.active_tickets) ? d.active_tickets : [];
+        var recList = Array.isArray(d.recent) ? d.recent : [];
+
+        var byCounter = {};
+        activeList.concat(recList).forEach(function(t) {
+          var cid = Number(t.counter_id || t.counter_number || 0);
+          if (cid && !byCounter[cid]) byCounter[cid] = t;
+        });
+
+        var rowsData = [];
+        counters.forEach(function(c) {
+          var emp = c.employee_name || "";
+          if (!isRealOfficer(emp)) return;
+          var cidKey = Number(c.id || c.counter_number || 0);
+          var tObj = byCounter[cidKey] || byCounter[Number(c.counter_number || 0)] || null;
+          rowsData.push({
+            emp: emp,
+            phone: c.phone || (tObj && tObj.phone) || "",
+            photo: photoUrl(c.employee_photo || (tObj && tObj.employee_photo) || ""),
+            ticket: (tObj && tObj.ticket_number) ? tObj.ticket_number : "---",
+            service: (tObj && tObj.service_name) || c.service_name || "---",
+            counter: "ካውንተር " + (c.counter_number || c.id || ""),
+            badge: c.counter_number || "#"
+          });
+        });
+
+        var nextKey = JSON.stringify(rowsData);
+        if (nextKey === lastRenderedKey) {
+          return;
+        }
+        lastRenderedKey = nextKey;
+
+        bodyEl.innerHTML = rowsData.map(function(item) {
+          var avHtml = item.photo
+            ? '<img class="qms-tv-u-avatar" src="' + esc(item.photo) + '" alt="' + esc(item.emp) + '" />'
+            : '<div class="qms-tv-u-avatar" style="display:flex;align-items:center;justify-content:center;font-weight:900;color:#1d4ed8;">' + esc(item.badge) + '</div>';
+
+          return (
+            '<div class="qms-tv-unified-row">' +
+              '<div class="qms-tv-u-emp">' +
+                avHtml +
+                '<div style="min-width:0;">' +
+                  '<div class="qms-tv-u-name">' + esc(item.emp) + '</div>' +
+                  (item.phone ? '<div class="qms-tv-u-phone">📞 ' + esc(item.phone) + '</div>' : '') +
+                '</div>' +
+              '</div>' +
+              '<div class="qms-tv-u-tkt">' + esc(item.ticket) + '</div>' +
+              '<div class="qms-tv-u-svc">' + esc(item.service) + '</div>' +
+              '<div class="qms-tv-u-cnt">' + esc(item.counter) + '</div>' +
+            '</div>'
+          );
+        }).join("");
+      })
+      .catch(function() {});
+  }
+
+  renderOnceCleanly();
+  setInterval(renderOnceCleanly, 2500);
+})();
+</script>
+<!-- QMS_TV_SINGLE_STABLE_TABLE_END -->
 
 </body>
 </html>
