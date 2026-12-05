@@ -1303,7 +1303,7 @@
     if (!src || src === "None" || src === "null" || src === "undefined") return "";
     if (src.startsWith("http://") || src.startsWith("https://") || src.startsWith("/")) return src;
     if (src.startsWith("static/")) return "/" + src;
-    return "/uploads/" + encodeURIComponent(src);
+    return "/uploads/" + encodeURIComponent(src) + "?v=" + Date.now();
   }
 
   function empInitials(name) {

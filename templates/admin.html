@@ -965,7 +965,7 @@
             <div class="item-row">
               <div class="item-meta">
                 <div style="display:flex;align-items:center;gap:10px;">
-                  ${c.employee_photo ? `<img src="/uploads/${encodeURIComponent(c.employee_photo)}" alt="${escHtml(c.employee_name || "")}" style="width:42px;height:42px;border-radius:50%;object-fit:cover;border:1.5px solid #38bdf8;flex-shrink:0;">` : `<div style="width:42px;height:42px;border-radius:50%;background:#1e293b;border:1px solid #475569;display:flex;align-items:center;justify-content:center;font-weight:800;color:#94a3b8;flex-shrink:0;">#${escHtml(c.counter_number)}</div>`}
+                  ${c.employee_photo ? `<img src="/uploads/${encodeURIComponent(c.employee_photo)}?v=${Date.now()}" alt="${escHtml(c.employee_name || "")}" style="width:42px;height:42px;border-radius:50%;object-fit:cover;border:1.5px solid #38bdf8;flex-shrink:0;">` : `<div style="width:42px;height:42px;border-radius:50%;background:#1e293b;border:1px solid #475569;display:flex;align-items:center;justify-content:center;font-weight:800;color:#94a3b8;flex-shrink:0;">#${escHtml(c.counter_number)}</div>`}
                   <div>
                     <span class="badge">Counter ${escHtml(c.counter_number)}</span>
                     <strong style="margin-left:6px;">${escHtml(c.employee_name || "Officer")}</strong>
@@ -4167,5 +4167,77 @@
 })();
 </script>
 <!-- QMS_ADMIN_COUNTER_PHOTO_EDIT_END -->
+
+
+
+<!-- QMS_ADMIN_FILE_INPUT_AND_LANG_FIX_START -->
+<style id="qmsAdminFileInputAndLangStyle">
+  /* Prevent file input filename (e.g. 1000005009.jpg) from overflowing outside its card */
+  input[type="file"] {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .form-group, .field, .input-group, .card, .box {
+    max-width: 100% !important;
+    overflow-x: clip !important;
+  }
+</style>
+
+<script id="qmsAdminFileInputAndLangScript">
+(function() {
+  var AM_MAP = {
+    "Maqaa Hojjettootaa (Officer)": "የሰራተኛ ስም (Officer)",
+    "Bilbila (fkn +251...)": "ስልክ (ምሳሌ +251...)",
+    "Suuraa": "ፎቶ",
+    "Counter # (e.g. 1)": "የካውንተር ቁጥር (ምሳሌ 1)"
+  };
+  var OM_MAP = {
+    "ካውንተሮች": "Kaawuntariiwwan",
+    "አስቀምጥ": "Ol Kaayi",
+    "አርም": "Gulaali",
+    "ሰርዝ": "Haqi",
+    "የሰራተኛ ስም (Officer)": "Maqaa Hojjettootaa (Officer)",
+    "ስልክ (ምሳሌ +251...)": "Bilbila (fkn +251...)",
+    "ፎቶ": "Suuraa",
+    "የካውንተር ቁጥር (ምሳሌ 1)": "Counter # (e.g. 1)"
+  };
+
+  function currentLangMode() {
+    var bodyTxt = (document.body && document.body.innerText) || "";
+    if (/Afaan:\s*AM/i.test(bodyTxt)) return "am";
+    if (/Afaan:\s*OM/i.test(bodyTxt)) return "om";
+    try {
+      var v = (localStorage.getItem("qms_selected_lang") || localStorage.getItem("lang") || "").toLowerCase();
+      if (v.indexOf("am") === 0) return "am";
+      if (v.indexOf("om") === 0) return "om";
+    } catch (e) {}
+    return "";
+  }
+
+  function syncAdminLangLabels() {
+    var mode = currentLangMode();
+    if (!mode) return;
+    var dict = mode === "am" ? AM_MAP : OM_MAP;
+
+    document.querySelectorAll("label, span, div, button, h1, h2, h3, h4").forEach(function(el) {
+      if (!el || el.children.length > 0) return;
+      var t = (el.textContent || "").trim();
+      if (dict[t]) el.textContent = dict[t];
+    });
+    document.querySelectorAll("input, textarea").forEach(function(inp) {
+      var ph = (inp.getAttribute("placeholder") || "").trim();
+      if (dict[ph]) inp.setAttribute("placeholder", dict[ph]);
+    });
+  }
+
+  syncAdminLangLabels();
+  setInterval(syncAdminLangLabels, 2000);
+})();
+</script>
+<!-- QMS_ADMIN_FILE_INPUT_AND_LANG_FIX_END -->
 
 </body>
