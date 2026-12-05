@@ -1,23 +1,23 @@
 <!DOCTYPE html>
 <html lang="am">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Counter — QMS</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Counter Console — QMS</title>
   <style>
     :root {
-      --bg-page: #0f172a;
-      --bg-card: #1e293b;
-      --bg-input: #0f172a;
+      --bg-page: #0b1220;
+      --bg-card: #111827;
+      --bg-input: #1e293b;
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
       --border-soft: #334155;
-      --accent-green: #16a34a;
       --accent-blue: #2563eb;
+      --accent-green: #16a34a;
       --accent-amber: #d97706;
+      --accent-red: #dc2626;
     }
-
-    body.qms-light-mode {
+    body.light-mode {
       --bg-page: #f1f5f9;
       --bg-card: #ffffff;
       --bg-input: #f8fafc;
@@ -25,225 +25,88 @@
       --text-muted: #475569;
       --border-soft: #cbd5e1;
     }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    html, body {
+    * { box-sizing: border-box; }
+    body {
       margin: 0;
-      padding: 0;
-      width: 100%;
-      max-width: 100vw;
-      overflow-x: hidden;
+      padding: 14px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--bg-page);
       color: var(--text-main);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.4;
     }
-
-    #qmsCounterTopRow {
-      position: fixed;
-      top: 10px;
-      right: 10px;
-      z-index: 10000;
-      display: inline-flex;
-      flex-direction: row;
+    .topbar {
+      max-width: 1120px;
+      margin: 0 auto 14px;
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
-    }
-
-    #qmsCounterThemeBtn {
-      background: #1e293b;
-      color: #f8fafc;
-      border: 2px solid rgba(148, 163, 184, 0.55);
-      border-radius: 9px;
-      padding: 6px 11px;
-      font-weight: 800;
-      font-size: 0.82rem;
-      cursor: pointer;
-      white-space: nowrap;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-    }
-
-    #qmsCounterLangBtn {
-      background: var(--accent-green);
-      color: #ffffff;
-      border: 2px solid rgba(255, 255, 255, 0.35);
-      border-radius: 9px;
-      padding: 6px 11px;
-      font-weight: 800;
-      font-size: 0.82rem;
-      cursor: pointer;
-      white-space: nowrap;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-    }
-
-    .wrap {
-      width: 100%;
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 58px 14px 32px 14px;
-    }
-
-    .page-header {
-      margin-bottom: 16px;
-    }
-
-    .page-title {
-      margin: 0;
-      font-size: 1.35rem;
-      font-weight: 800;
-    }
-
-    .page-sub {
-      margin: 4px 0 0 0;
-      font-size: 0.9rem;
-      color: var(--text-muted);
-    }
-
-    .grid-main {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 16px;
-    }
-
-    @media (min-width: 780px) {
-      .grid-main {
-        grid-template-columns: 1fr 1fr;
-        align-items: start;
-      }
-    }
-
-    .card {
+      justify-content: space-between;
+      gap: 10px;
       background: var(--bg-card);
       border: 1px solid var(--border-soft);
-      border-radius: 14px;
-      padding: 16px;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
-    }
-
-    .card-title {
-      margin: 0 0 12px 0;
-      font-size: 1.05rem;
-      font-weight: 800;
-    }
-
-    .staff-profile {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 12px;
       border-radius: 12px;
-      border: 1px solid var(--border-soft);
-      background: rgba(15, 23, 42, 0.35);
-      margin-bottom: 12px;
+      padding: 10px 14px;
     }
-
-    body.qms-light-mode .staff-profile {
-      background: #f8fafc;
-    }
-
-    .staff-avatar {
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 2px solid var(--accent-blue);
-      background: #334155;
-      flex-shrink: 0;
-    }
-
-    .staff-name {
-      font-weight: 800;
-      font-size: 1rem;
-    }
-
-    .staff-sub {
-      font-size: 0.84rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .field {
-      margin-bottom: 12px;
-    }
-
-    label {
-      display: block;
-      margin-bottom: 5px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--text-muted);
-    }
-
-    select, input {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 9px;
+    .brand { font-size: 1.05rem; font-weight: 800; }
+    .controls-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .lang-btn, .theme-btn, .nav-link {
       border: 1px solid var(--border-soft);
       background: var(--bg-input);
       color: var(--text-main);
-      font-size: 0.95rem;
-    }
-
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    button.action-btn {
-      border: none;
-      border-radius: 9px;
-      padding: 10px 14px;
-      font-weight: 800;
-      font-size: 0.9rem;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
       cursor: pointer;
-      color: #ffffff;
+      text-decoration: none;
     }
-
-    .btn-green {
-      background: var(--accent-green);
-    }
-
-    .btn-blue {
+    .lang-btn.active {
       background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #fff;
     }
-
-    .btn-amber {
-      background: var(--accent-amber);
+    .grid {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 14px;
     }
-
-    .active-box {
+    .card {
+      background: var(--bg-card);
       border: 1px solid var(--border-soft);
       border-radius: 12px;
       padding: 14px;
-      background: rgba(37, 99, 235, 0.12);
-      margin-bottom: 12px;
     }
-
-    .active-ticket-num {
-      font-size: 2rem;
-      font-weight: 900;
-      margin: 6px 0;
-      color: #22c55e;
+    .card-title {
+      margin: 0 0 10px;
+      font-size: 0.98rem;
+      font-weight: 800;
     }
-
-    .meta-line {
-      font-size: 0.88rem;
+    .field { margin-bottom: 10px; }
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
       color: var(--text-muted);
-      margin-top: 4px;
+      margin-bottom: 4px;
     }
-
-
+    select, input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 0.88rem;
+    }
     .srv-btn-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 7px;
-      margin-top: 6px;
+      gap: 6px;
+      margin-top: 8px;
+      min-height: 36px;
     }
-
     .srv-pill-btn {
       border: 1px solid var(--border-soft);
       background: var(--bg-input);
@@ -254,790 +117,605 @@
       font-weight: 700;
       cursor: pointer;
     }
-
     .srv-pill-btn.active {
       background: var(--accent-blue);
       border-color: var(--accent-blue);
       color: #ffffff;
     }
-
-    .status-msg {
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
       margin-top: 10px;
-      font-size: 0.88rem;
+    }
+    .action-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 13px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+    }
+    .btn-green { background: var(--accent-green); }
+    .btn-blue { background: var(--accent-blue); }
+    .btn-amber { background: var(--accent-amber); }
+    .btn-red { background: var(--accent-red); }
+    .now-box {
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-soft);
+      margin-bottom: 10px;
+    }
+    .ticket-num {
+      font-size: 1.75rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+    }
+    .meta-line {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .status-msg {
+      margin-top: 8px;
+      font-size: 0.83rem;
       font-weight: 700;
+      color: var(--text-muted);
       min-height: 20px;
     }
+    .waiting-list {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      font-size: 0.85rem;
+    }
+    .waiting-list li { margin-bottom: 4px; }
   </style>
 </head>
 <body>
-  <div id="qmsCounterTopRow">
-    <button type="button" id="qmsCounterThemeBtn">☀️ Light</button>
-    <button type="button" id="qmsCounterLangBtn">🌐 አማርኛ</button>
+  <div class="topbar">
+    <div class="brand" id="txtBrand">ካውንተር ማስተናገጃ (Counter Console)</div>
+    <div class="controls-top">
+      <button type="button" class="lang-btn active" data-lang="am" onclick="setCounterLang('am')">አማርኛ</button>
+      <button type="button" class="lang-btn" data-lang="om" onclick="setCounterLang('om')">Afaan Oromoo</button>
+      <button type="button" class="lang-btn" data-lang="en" onclick="setCounterLang('en')">English</button>
+      <button type="button" class="theme-btn" id="btnTheme" onclick="toggleTheme()">Theme</button>
+      <a class="nav-link" href="/admin" id="lnkAdmin">Admin</a>
+      <a class="nav-link" id="lnkMini" href="#" target="_blank">Mini Screen</a>
+    </div>
   </div>
 
-  <div class="wrap">
-    <div class="page-header">
-      <h1 class="page-title" id="txtPageTitle">የካውንተር መስኮት</h1>
-      <p class="page-sub" id="txtPageSub">ካውንተር ይምረጡ፣ ቀጣይ ትኬት ይጥሩ ወይም ያዛውሩ</p>
+  <div class="grid">
+    <div class="card">
+      <h2 class="card-title" id="txtCtrlTitle">የካውንተር ቁጥጥር</h2>
+
+      <div class="field">
+        <label for="counterSelect" id="txtLblCounter">ካውንተር</label>
+        <select id="counterSelect" onchange="onCounterSelected()">
+          <option value="">-- ካውንተር ይምረጡ --</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="callServiceSelect" id="txtLblCallSrv">አገልግሎት (Auto / Multi-Service)</label>
+        <select id="callServiceSelect" onchange="onCallServiceDropdownChange()">
+          <option value="">-- ሁሉም / ራስ-ሰር (Auto) --</option>
+        </select>
+        <div class="srv-btn-row" id="serviceButtonsRow"></div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="action-btn btn-green" id="btnCallNext" onclick="callNextTicket()">ቀጣይ ጥራ</button>
+        <button type="button" class="action-btn btn-amber" id="btnRecall" onclick="recallCurrentTicket()">ድጋሚ ጥራ</button>
+        <button type="button" class="action-btn btn-blue" id="btnComplete" onclick="completeCurrentTicket()">ጨርስ</button>
+        <button type="button" class="action-btn btn-red" id="btnNoShow" onclick="noShowCurrentTicket()">አልቀረበም</button>
+        <button type="button" class="action-btn btn-blue" id="btnRefresh" onclick="refreshCounterNow(true)">አድስ</button>
+      </div>
+
+      <div class="status-msg" id="counterStatus"></div>
     </div>
 
-    <div class="grid-main">
-      <div class="card">
-        <h2 class="card-title" id="txtSelectTitle">ካውንተር መምረጥ</h2>
-
-        <div class="staff-profile" id="staffProfileBox">
-          <img id="staffPhoto" class="staff-avatar" src="" alt="Photo" onerror="this.style.visibility='hidden'" onload="this.style.visibility='visible'">
-          <div>
-            <div class="staff-name" id="staffName">-</div>
-            <div class="staff-sub" id="staffPhone">-</div>
-            <div class="staff-sub" id="counterInfoLine">-</div>
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="counterSelect" id="txtLblCounter">ካውንተር</label>
-          <select id="counterSelect" onchange="onCounterChange()">
-            <option value="">-- ካውንተር ይምረጡ --</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="callServiceSelect" id="txtLblCallSrv">አገልግሎት (Auto / Multi-Service)</label>
-          <select id="callServiceSelect" onchange="syncServiceButtonsFromSelect()">
-            <option value="">-- ሁሉም / ራስ-ሰር (Auto) --</option>
-          </select>
-          <div class="srv-btn-row" id="serviceButtonsRow"></div>
-        </div>
-
-        <div class="btn-row">
-          <button type="button" class="action-btn btn-green" id="btnCallNext" onclick="callNextTicket()">ቀጣይ ጥራ (Call Next)</button>
-          <button type="button" class="action-btn btn-blue" id="btnRefresh" onclick="refreshCounterState()">አድስ (Refresh)</button>
-        </div>
-
-        <div class="status-msg" id="counterStatus"></div>
+    <div class="card">
+      <h2 class="card-title" id="txtServingTitle">አሁን እየተስተናገደ ያለ ትኬት</h2>
+      <div class="now-box">
+        <div class="ticket-num" id="txtNowTicket">---</div>
+        <div class="meta-line" id="txtNowMeta">ምንም ትኬት አልተጠራም</div>
       </div>
 
-      <div class="card">
-        <h2 class="card-title" id="txtServingTitle">አሁን እየተስተናገደ ያለ ትኬት</h2>
-
-        <div class="active-box">
-          <div class="active-ticket-num" id="activeTicketNum">---</div>
-          <div class="meta-line"><strong id="txtLblSrv">አገልግሎት:</strong> <span id="activeServiceName">-</span></div>
-          <div class="meta-line"><strong id="txtLblLatest">የቅርብ ጊዜ ትኬት:</strong> <span id="latestPrintedTicket">-</span></div>
-          <div class="meta-line"><strong id="txtLblWaiting">በመጠባበቅ ላይ:</strong> <span id="waitingCount">0</span></div>
-        </div>
-
-        <div class="btn-row" style="margin-bottom: 14px;">
-          <button type="button" class="action-btn btn-green" id="btnComplete" onclick="completeCurrentTicket()">አጠናቅቅ (Complete)</button>
-        </div>
-
-        <div class="field">
-          <label for="transferTicketSelect" id="txtLblTransferTicket">የሚዛወር ትኬት (Ticket)</label>
-          <select id="transferTicketSelect">
-            <option value="">-- ትኬት ይምረጡ --</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="transferServiceSelect" id="txtLblTransferSrv">ወደ ሌላ አገልግሎት ማዛወር</label>
-          <select id="transferServiceSelect">
-            <option value="">-- አገልግሎት ይምረጡ --</option>
-          </select>
-        </div>
-
-        <div class="btn-row">
-          <button type="button" class="action-btn btn-amber" id="btnTransfer" onclick="transferCurrentTicket()">አዛውር (Transfer)</button>
-        </div>
+      <div class="field">
+        <label for="transferServiceSelect" id="txtLblTransfer">ወደ ሌላ አገልግሎት አስተላልፍ (Transfer)</label>
+        <select id="transferServiceSelect">
+          <option value="">-- አገልግሎት ይምረጡ --</option>
+        </select>
       </div>
+      <button type="button" class="action-btn btn-amber" id="btnTransfer" onclick="transferCurrentTicket()">አስተላልፍ</button>
+
+      <h3 class="card-title" style="margin-top:16px;" id="txtWaitingTitle">የሚጠባበቁ ትኬቶች</h3>
+      <ul class="waiting-list" id="waitingList"></ul>
     </div>
   </div>
 
   <script>
     (function() {
-      var LANGS = ["am", "om", "en"];
-      var LANG_LABELS = {
-        am: "🌐 አማርኛ",
-        om: "🌐 Oromoo",
-        en: "🌐 English"
-      };
-
       var I18N = {
         am: {
-          pageTitle: "የካውንተር መስኮት",
-          pageSub: "ካውንተር ይምረጡ፣ ቀጣይ ትኬት ይጥሩ ወይም ያዛውሩ",
-          selectTitle: "ካውንተር መምረጥ",
+          brand: "ካውንተር ማስተናገጃ (Counter Console)",
+          ctrlTitle: "የካውንተር ቁጥጥር",
           lblCounter: "ካውንተር",
           selCounter: "-- ካውንተር ይምረጡ --",
-          callNext: "ቀጣይ ጥራ (Call Next)",
-          refresh: "አድስ (Refresh)",
+          lblCallSrv: "አገልግሎት (Auto / Multi-Service)",
+          autoPill: "ሁሉም / ራስ-ሰር (Auto)",
+          callNext: "ቀጣይ ጥራ",
+          recall: "ድጋሚ ጥራ",
+          complete: "ጨርስ",
+          noShow: "አልቀረበም",
+          refresh: "አድስ",
           servingTitle: "አሁን እየተስተናገደ ያለ ትኬት",
-          lblSrv: "አገልግሎት:",
-          lblLatest: "የቅርብ ጊዜ ትኬት:",
-          lblWaiting: "በመጠባበቅ ላይ:",
-          complete: "አጠናቅቅ (Complete)",
-          lblTransferSrv: "ወደ ሌላ አገልግሎት ማዛወር",
+          noTicket: "---",
+          noMeta: "ምንም ትኬት አልተጠራም",
+          lblTransfer: "ወደ ሌላ አገልግሎት አስተላልፍ",
           selSrv: "-- አገልግሎት ይምረጡ --",
-          transfer: "አዛውር (Transfer)"
+          transfer: "አስተላልፍ",
+          waitingTitle: "የሚጠባበቁ ትኬቶች",
+          pickCounterFirst: "እባክዎ መጀመሪያ ካውንተር ይምረጡ።",
+          pickActiveFirst: "ምንም ንቁ ትኬት የለም።",
+          pickTransferSrv: "እባክዎ የሚተላለፍበትን አገልግሎት ይምረጡ።",
+          doneOk: "ተከናውኗል።"
         },
         om: {
-          pageTitle: "Meeshaa Kaawuntaraa",
-          pageSub: "Kaawuntara filadhu, tikeetii itti aanu waami yookaan dabarsi",
-          selectTitle: "Kaawuntara Filachuu",
-          lblCounter: "Kaawuntara",
-          selCounter: "-- Kaawuntara Filadhu --",
-          callNext: "Itti Aanu Waami (Call Next)",
-          refresh: "Haaromsi (Refresh)",
-          servingTitle: "Tikeetii Amma Tajaajilamaa Jiru",
-          lblSrv: "Tajaajila:",
-          lblLatest: "Tikeetii Dhihoo:",
-          lblWaiting: "Eeggachaa Kan Jiran:",
-          complete: "Xumuri (Complete)",
-          lblTransferSrv: "Gara Tajaajila Biraatti Dabarsi",
+          brand: "Konsoolii Kaawuntarii (Counter Console)",
+          ctrlTitle: "To'annoo Kaawuntarii",
+          lblCounter: "Kaawuntarii",
+          selCounter: "-- Kaawuntarii Filadhu --",
+          lblCallSrv: "Tajaajila (Auto / Multi-Service)",
+          autoPill: "Hunda / Ofumaan (Auto)",
+          callNext: "Itti Aanu Waami",
+          recall: "Irra Deebi'ii Waami",
+          complete: "Xumuri",
+          noShow: "Hin Dhiyaanne",
+          refresh: "Haaromsi",
+          servingTitle: "Tikeettii Amma Tajaajilamaa Jiru",
+          noTicket: "---",
+          noMeta: "Tikeettiin waamame hin jiru",
+          lblTransfer: "Gara Tajaajila Birootti Dabarsi",
           selSrv: "-- Tajaajila Filadhu --",
-          transfer: "Dabarsi (Transfer)"
+          transfer: "Dabarsi",
+          waitingTitle: "Tikeettiiwwan Eegaa Jiran",
+          pickCounterFirst: "Mee dura kaawuntarii filadhu.",
+          pickActiveFirst: "Tikeettiin hojii irra jiru hin jiru.",
+          pickTransferSrv: "Mee tajaajila itti darbu filadhu.",
+          doneOk: "Milkaa'eera."
         },
         en: {
-          pageTitle: "Counter Desk",
-          pageSub: "Select a counter, call next ticket, complete, or transfer",
-          selectTitle: "Counter Selection",
+          brand: "Counter Console",
+          ctrlTitle: "Counter Controls",
           lblCounter: "Counter",
           selCounter: "-- Select Counter --",
+          lblCallSrv: "Service (Auto / Multi-Service)",
+          autoPill: "Auto / All",
           callNext: "Call Next",
-          refresh: "Refresh",
-          servingTitle: "Currently Serving",
-          lblSrv: "Service:",
-          lblLatest: "Latest Ticket:",
-          lblWaiting: "Waiting:",
+          recall: "Recall",
           complete: "Complete",
-          lblTransferSrv: "Transfer to Service",
+          noShow: "No Show",
+          refresh: "Refresh",
+          servingTitle: "Now Serving",
+          noTicket: "---",
+          noMeta: "No active ticket",
+          lblTransfer: "Transfer to Service",
           selSrv: "-- Select Service --",
-          transfer: "Transfer"
+          transfer: "Transfer",
+          waitingTitle: "Waiting Tickets",
+          pickCounterFirst: "Please select a counter first.",
+          pickActiveFirst: "No active ticket.",
+          pickTransferSrv: "Please select a target service.",
+          doneOk: "Done."
         }
       };
 
-      var curLang = "am";
-      var currentTicketId = null;
+      var curLang = localStorage.getItem("qms_counter_lang") || "am";
+      if (!I18N[curLang]) curLang = "am";
 
-      window.selectedCounterServiceId = "";
-      window.selectServiceButton = function(srvId) {
-        var target = (srvId === undefined || srvId === null) ? "" : String(srvId);
-        window.selectedCounterServiceId = target;
-        var sel = document.getElementById("callServiceSelect");
-        if (sel) {
-          if (target && !Array.from(sel.options).some(function(o) { return String(o.value) === target; })) {
-            var pillEl = document.querySelector('#serviceButtonsRow .srv-pill-btn[data-srv-id="' + target.replace(/"/g, '') + '"]');
-            var opt = document.createElement("option");
-            opt.value = target;
-            opt.textContent = pillEl ? (pillEl.textContent || ("Service " + target)) : ("Service " + target);
-            sel.appendChild(opt);
-          }
-          sel.value = target;
-        }
-        var pills = document.querySelectorAll("#serviceButtonsRow .srv-pill-btn");
-        var matchedAny = false;
-        pills.forEach(function(el) {
-          var bId = el.getAttribute("data-srv-id") || "";
-          var isAct = (bId === target);
-          el.classList.toggle("active", isAct);
-          if (isAct && target !== "") matchedAny = true;
+      var allCounters = [];
+      var allServices = [];
+      var selectedCounterId = localStorage.getItem("qms_selected_counter_id") || "";
+      var selectedServiceId = localStorage.getItem("qms_selected_service_id") || "";
+      var activeTicket = null;
+      var lastRenderSig = "";
+
+      function t(key) {
+        return (I18N[curLang] && I18N[curLang][key]) || I18N.am[key] || key;
+      }
+
+      function setStatus(msg) {
+        var el = document.getElementById("counterStatus");
+        if (el) el.textContent = msg || "";
+      }
+
+      function applyLanguageUI() {
+        document.documentElement.setAttribute("lang", curLang);
+        document.querySelectorAll(".lang-btn").forEach(function(btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-lang") === curLang);
         });
-        if (!matchedAny && target === "") {
-          var autoP = document.querySelector('#serviceButtonsRow .srv-pill-btn[data-srv-id=""]');
-          if (autoP) autoP.classList.add("active");
+        document.getElementById("txtBrand").textContent = t("brand");
+        document.getElementById("txtCtrlTitle").textContent = t("ctrlTitle");
+        document.getElementById("txtLblCounter").textContent = t("lblCounter");
+        document.getElementById("txtLblCallSrv").textContent = t("lblCallSrv");
+        document.getElementById("btnCallNext").textContent = t("callNext");
+        document.getElementById("btnRecall").textContent = t("recall");
+        document.getElementById("btnComplete").textContent = t("complete");
+        document.getElementById("btnNoShow").textContent = t("noShow");
+        document.getElementById("btnRefresh").textContent = t("refresh");
+        document.getElementById("txtServingTitle").textContent = t("servingTitle");
+        document.getElementById("txtLblTransfer").textContent = t("lblTransfer");
+        document.getElementById("btnTransfer").textContent = t("transfer");
+        document.getElementById("txtWaitingTitle").textContent = t("waitingTitle");
+
+        var cSel = document.getElementById("counterSelect");
+        if (cSel && cSel.options.length > 0) {
+          cSel.options[0].textContent = t("selCounter");
         }
+        var tSel = document.getElementById("transferServiceSelect");
+        if (tSel && tSel.options.length > 0) {
+          tSel.options[0].textContent = t("selSrv");
+        }
+        var cSrvSel = document.getElementById("callServiceSelect");
+        if (cSrvSel && cSrvSel.options.length > 0) {
+          cSrvSel.options[0].textContent = "-- " + t("autoPill") + " --";
+        }
+
+        renderServicePillsForCurrentCounter(true);
+        renderServingAndWaiting(true);
+      }
+
+      window.setCounterLang = function(lang) {
+        if (!I18N[lang]) return;
+        curLang = lang;
+        localStorage.setItem("qms_counter_lang", lang);
+        applyLanguageUI();
       };
 
-      document.addEventListener("click", function(ev) {
-        var pill = ev.target.closest("#serviceButtonsRow .srv-pill-btn");
-        if (!pill) return;
-        ev.preventDefault();
-        var srvId = pill.getAttribute("data-srv-id") || "";
-        window.selectServiceButton(srvId);
-      });
-
-      window.syncServiceButtonsFromSelect = function() {
-        var sel = document.getElementById("callServiceSelect");
-        window.selectServiceButton(sel ? sel.value : "");
+      window.toggleTheme = function() {
+        document.body.classList.toggle("light-mode");
+        localStorage.setItem("qms_counter_light", document.body.classList.contains("light-mode") ? "1" : "0");
       };
 
-      window.renderCounterServicePills = function(servicesList, activeSrvId) {
-        var btnRow = document.getElementById("serviceButtonsRow");
-        if (!btnRow) return;
-        var listArr = Array.isArray(servicesList) ? servicesList : [];
-        var explicit = (activeSrvId !== undefined && activeSrvId !== null && String(activeSrvId) !== "")
-          ? String(activeSrvId)
-          : "";
-        var kept = (window.selectedCounterServiceId !== undefined && window.selectedCounterServiceId !== null)
-          ? String(window.selectedCounterServiceId)
-          : "";
-        var candidate = explicit || kept;
-        var existsInList = !candidate || listArr.some(function(s) { return String(s.id) === candidate; });
-        var target = existsInList ? candidate : "";
-        window.selectedCounterServiceId = target;
+      if (localStorage.getItem("qms_counter_light") === "1") {
+        document.body.classList.add("light-mode");
+      }
 
-        var langCode = (typeof currentLang !== "undefined" && currentLang) ? String(currentLang) : "am";
-        var autoLabel = (langCode === "om")
-          ? "Hunda / Ofumaan (Auto)"
-          : ((langCode === "en") ? "Auto / All" : "ሁሉም / ራስ-ሰር (Auto)");
+      function getCurrentCounterObj() {
+        return allCounters.find(function(c) { return String(c.id) === String(selectedCounterId); }) || null;
+      }
 
-        var sig = langCode + "|" + listArr.map(function(s) {
-          return String(s.id) + ":" + String(s.name || s.service_name || ("Service " + s.id));
-        }).join("||");
+      function getAssignedServicesForCounter(cnt) {
+        if (!cnt) return allServices.slice();
+        var ids = [];
+        if (Array.isArray(cnt.service_ids)) {
+          ids = cnt.service_ids.map(function(x) { return String(x).trim(); }).filter(Boolean);
+        } else if (typeof cnt.service_ids === "string" && cnt.service_ids.trim()) {
+          ids = cnt.service_ids.split(",").map(function(x) { return x.trim(); }).filter(Boolean);
+        }
+        if (ids.length === 0 && cnt.service_id) {
+          ids = [String(cnt.service_id).trim()];
+        }
+        if (ids.length === 0) return allServices.slice();
+        var matched = allServices.filter(function(s) { return ids.indexOf(String(s.id)) !== -1; });
+        return matched.length > 0 ? matched : allServices.slice();
+      }
 
-        if (btnRow.getAttribute("data-pill-sig") === sig && btnRow.children.length > 0) {
-          var autoExisting = btnRow.querySelector('.srv-pill-btn[data-srv-id=""]');
-          if (autoExisting) autoExisting.textContent = autoLabel;
-          btnRow.querySelectorAll(".srv-pill-btn").forEach(function(el) {
-            var bId = el.getAttribute("data-srv-id") || "";
-            el.classList.toggle("active", bId === target);
+      function setSelectedService(srvId) {
+        selectedServiceId = (srvId === undefined || srvId === null) ? "" : String(srvId);
+        localStorage.setItem("qms_selected_service_id", selectedServiceId);
+
+        var cSrvSel = document.getElementById("callServiceSelect");
+        if (cSrvSel && cSrvSel.value !== selectedServiceId) {
+          cSrvSel.value = selectedServiceId;
+        }
+
+        document.querySelectorAll("#serviceButtonsRow .srv-pill-btn").forEach(function(btn) {
+          var bid = btn.getAttribute("data-srv-id") || "";
+          btn.classList.toggle("active", bid === selectedServiceId);
+        });
+      }
+
+      window.onCallServiceDropdownChange = function() {
+        var cSrvSel = document.getElementById("callServiceSelect");
+        setSelectedService(cSrvSel ? cSrvSel.value : "");
+      };
+
+      function renderServicePillsForCurrentCounter(force) {
+        var row = document.getElementById("serviceButtonsRow");
+        var cSrvSel = document.getElementById("callServiceSelect");
+        var tSel = document.getElementById("transferServiceSelect");
+        if (!row) return;
+
+        var cnt = getCurrentCounterObj();
+        var assigned = getAssignedServicesForCounter(cnt);
+
+        // If saved service does not belong to current assigned list, reset to Auto
+        if (selectedServiceId && !assigned.some(function(s) { return String(s.id) === String(selectedServiceId); })) {
+          selectedServiceId = "";
+          localStorage.setItem("qms_selected_service_id", "");
+        }
+
+        if (cSrvSel) {
+          var prevVal = selectedServiceId;
+          cSrvSel.innerHTML = "";
+          var optAuto = document.createElement("option");
+          optAuto.value = "";
+          optAuto.textContent = "-- " + t("autoPill") + " --";
+          cSrvSel.appendChild(optAuto);
+
+          assigned.forEach(function(s) {
+            var opt = document.createElement("option");
+            opt.value = String(s.id);
+            opt.textContent = s.name || s.service_name || ("Service " + s.id);
+            cSrvSel.appendChild(opt);
           });
-          var selSync = document.getElementById("callServiceSelect");
-          if (selSync && selSync.value !== target) selSync.value = target;
+          cSrvSel.value = prevVal;
+        }
+
+        if (tSel) {
+          var prevT = tSel.value;
+          tSel.innerHTML = "";
+          var opt0 = document.createElement("option");
+          opt0.value = "";
+          opt0.textContent = t("selSrv");
+          tSel.appendChild(opt0);
+
+          allServices.forEach(function(s) {
+            var opt = document.createElement("option");
+            opt.value = String(s.id);
+            opt.textContent = s.name || s.service_name || ("Service " + s.id);
+            tSel.appendChild(opt);
+          });
+          if (prevT) tSel.value = prevT;
+        }
+
+        var sig = curLang + "|" + (cnt ? cnt.id : "") + "|" + assigned.map(function(s) {
+          return String(s.id) + ":" + String(s.name || s.service_name || "");
+        }).join(",");
+
+        if (!force && row.getAttribute("data-sig") === sig && row.children.length > 0) {
+          document.querySelectorAll("#serviceButtonsRow .srv-pill-btn").forEach(function(btn) {
+            var bid = btn.getAttribute("data-srv-id") || "";
+            btn.classList.toggle("active", bid === selectedServiceId);
+          });
           return;
         }
 
-        btnRow.setAttribute("data-pill-sig", sig);
-        btnRow.innerHTML = "";
+        row.setAttribute("data-sig", sig);
+        row.innerHTML = "";
+
         var autoBtn = document.createElement("button");
         autoBtn.type = "button";
-        autoBtn.className = "srv-pill-btn" + (!target ? " active" : "");
+        autoBtn.className = "srv-pill-btn" + (!selectedServiceId ? " active" : "");
         autoBtn.setAttribute("data-srv-id", "");
-        autoBtn.textContent = autoLabel;
-        btnRow.appendChild(autoBtn);
-
-        listArr.forEach(function(s) {
-          var b = document.createElement("button");
-          b.type = "button";
-          b.className = "srv-pill-btn" + (target === String(s.id) ? " active" : "");
-          b.setAttribute("data-srv-id", String(s.id));
-          b.textContent = s.name || s.service_name || ("Service " + s.id);
-          btnRow.appendChild(b);
+        autoBtn.textContent = t("autoPill");
+        autoBtn.addEventListener("click", function() {
+          setSelectedService("");
         });
+        row.appendChild(autoBtn);
 
-        var selEl = document.getElementById("callServiceSelect");
-        if (selEl && target) selEl.value = target;
-      };
-
-      async function ensureServicesFallback(cnt) {
-        var btnRow = document.getElementById("serviceButtonsRow");
-        if (!btnRow || btnRow.children.length > 0) return;
-        try {
-          var r = await fetch("/api/services?t=" + Date.now(), { cache: "no-store" });
-          if (!r.ok) return;
-          var list = await r.json();
-          if (!Array.isArray(list) || list.length === 0) return;
-          var cSrvSel = document.getElementById("callServiceSelect");
-          var tSel = document.getElementById("transferServiceSelect");
-          list.forEach(function(s) {
-            if (cSrvSel && !Array.from(cSrvSel.options).some(function(o) { return String(o.value) === String(s.id); })) {
-              var opt2 = document.createElement("option");
-              opt2.value = s.id;
-              opt2.textContent = s.name || s.service_name || ("Service " + s.id);
-              cSrvSel.appendChild(opt2);
-            }
-            if (tSel && !Array.from(tSel.options).some(function(o) { return String(o.value) === String(s.id); })) {
-              var opt1 = document.createElement("option");
-              opt1.value = s.id;
-              opt1.textContent = s.name || s.service_name || ("Service " + s.id);
-              tSel.appendChild(opt1);
-            }
+        assigned.forEach(function(s) {
+          var sid = String(s.id);
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "srv-pill-btn" + (selectedServiceId === sid ? " active" : "");
+          btn.setAttribute("data-srv-id", sid);
+          btn.textContent = s.name || s.service_name || ("Service " + sid);
+          btn.addEventListener("click", function() {
+            setSelectedService(sid);
           });
-          var curVal = cSrvSel ? cSrvSel.value : "";
-          window.renderCounterServicePills(list, curVal);
-        } catch (e) {}
+          row.appendChild(btn);
+        });
       }
 
-      function normLang(v) {
-        if (!v) return "";
-        var s = String(v).trim().toLowerCase();
-        if (s === "am" || s.indexOf("amh") === 0 || s.indexOf("አማ") === 0) return "am";
-        if (s === "om" || s.indexOf("orm") === 0 || s.indexOf("oro") === 0 || s.indexOf("afaan") === 0) return "om";
-        if (s === "en" || s.indexOf("eng") === 0) return "en";
-        return "";
+      function renderServingAndWaiting(force) {
+        var ticketNumEl = document.getElementById("txtNowTicket");
+        var metaEl = document.getElementById("txtNowMeta");
+        var listEl = document.getElementById("waitingList");
+        if (!ticketNumEl || !metaEl || !listEl) return;
+
+        var waiting = (window.__lastWaitingTickets || []);
+        var sig = curLang + "|" + (activeTicket ? (activeTicket.id + ":" + (activeTicket.ticket_number || activeTicket.code || "")) : "none") + "|" +
+          waiting.map(function(w) { return String(w.id || w.ticket_number || ""); }).join(",");
+
+        if (!force && sig === lastRenderSig) return;
+        lastRenderSig = sig;
+
+        if (activeTicket) {
+          var code = activeTicket.ticket_number || activeTicket.code || ("#" + activeTicket.id);
+          var srvName = activeTicket.service_name || "";
+          ticketNumEl.textContent = code;
+          metaEl.textContent = srvName ? srvName : t("doneOk");
+        } else {
+          ticketNumEl.textContent = t("noTicket");
+          metaEl.textContent = t("noMeta");
+        }
+
+        listEl.innerHTML = "";
+        waiting.forEach(function(w) {
+          var li = document.createElement("li");
+          var wCode = w.ticket_number || w.code || ("#" + w.id);
+          var wSrv = w.service_name ? (" — " + w.service_name) : "";
+          li.textContent = wCode + wSrv;
+          listEl.appendChild(li);
+        });
       }
 
-      function getTheme() {
+      function updateMiniLink() {
+        var lnk = document.getElementById("lnkMini");
+        if (!lnk) return;
+        lnk.href = selectedCounterId ? ("/mini/" + encodeURIComponent(selectedCounterId)) : "#";
+      }
+
+      async function loadCountersAndServices() {
         try {
-          var t = (localStorage.getItem("qms_ui_theme") || "").toLowerCase();
-          if (t === "light" || t === "dark") return t;
-        } catch (e) {}
-        return "dark";
-      }
-
-      function applyTheme(mode) {
-        var m = (mode === "light") ? "light" : "dark";
-        try { localStorage.setItem("qms_ui_theme", m); } catch (e) {}
-        document.body.classList.toggle("qms-light-mode", m === "light");
-        document.documentElement.setAttribute("data-theme", m);
-        var btn = document.getElementById("qmsCounterThemeBtn");
-        if (btn) btn.textContent = (m === "dark") ? "☀️ Light" : "🌙 Dark";
-      }
-
-      function applyLang(lang) {
-        var target = normLang(lang) || "am";
-        curLang = target;
-        try { localStorage.setItem("qms_sys_lang", target); } catch (e) {}
-        document.documentElement.setAttribute("lang", target);
-
-        var lBtn = document.getElementById("qmsCounterLangBtn");
-        if (lBtn) lBtn.textContent = LANG_LABELS[target] || target.toUpperCase();
-
-        var d = I18N[target] || I18N.am;
-        document.getElementById("txtPageTitle").textContent = d.pageTitle;
-        document.getElementById("txtPageSub").textContent = d.pageSub;
-        document.getElementById("txtSelectTitle").textContent = d.selectTitle;
-        document.getElementById("txtLblCounter").textContent = d.lblCounter;
-        document.getElementById("btnCallNext").textContent = d.callNext;
-        document.getElementById("btnRefresh").textContent = d.refresh;
-        document.getElementById("txtServingTitle").textContent = d.servingTitle;
-        document.getElementById("txtLblSrv").textContent = d.lblSrv;
-        document.getElementById("txtLblLatest").textContent = d.lblLatest;
-        document.getElementById("txtLblWaiting").textContent = d.lblWaiting;
-        document.getElementById("btnComplete").textContent = d.complete;
-        document.getElementById("txtLblTransferSrv").textContent = d.lblTransferSrv;
-        document.getElementById("btnTransfer").textContent = d.transfer;
-
-        var cSel = document.getElementById("counterSelect");
-        if (cSel && cSel.options.length > 0 && cSel.options[0].value === "") {
-          cSel.options[0].textContent = d.selCounter;
-        }
-        var tSel = document.getElementById("transferServiceSelect");
-        if (tSel && tSel.options.length > 0 && tSel.options[0].value === "") {
-          tSel.options[0].textContent = d.selSrv;
-        }
-      }
-
-      function renderStaff(cnt) {
-        if (!cnt) return;
-        var nameEl = document.getElementById("staffName");
-        var phoneEl = document.getElementById("staffPhone");
-        var photoEl = document.getElementById("staffPhoto");
-        var infoEl = document.getElementById("counterInfoLine");
-
-        var empName = cnt.employee_name || cnt.staff_name || cnt.name || "-";
-        var empPhone = cnt.phone || cnt.employee_phone || cnt.phone_number || "-";
-        var empPhoto = cnt.employee_photo || cnt.photo || cnt.photo_url || cnt.image || "";
-
-        nameEl.textContent = empName;
-        phoneEl.textContent = (empPhone && empPhone !== "-") ? ("📞 " + empPhone) : "-";
-
-        var infoParts = [];
-        if (cnt.counter_number) infoParts.push("Counter " + cnt.counter_number);
-        if (cnt.directorate_name) infoParts.push(cnt.directorate_name);
-        infoEl.textContent = infoParts.join(" — ") || "-";
-
-        if (empPhoto) {
-          photoEl.src = empPhoto;
-          photoEl.style.visibility = "visible";
-        } else {
-          photoEl.removeAttribute("src");
-          photoEl.style.visibility = "hidden";
-        }
-      }
-
-      function renderState(data) {
-        if (!data) return;
-        var cnt = data.counter || {};
-        renderStaff(cnt);
-
-        var cur = data.current || data.current_ticket || data.serving || null;
-        if (cur && cur.ticket_number) {
-          currentTicketId = cur.id || null;
-          document.getElementById("activeTicketNum").textContent = cur.ticket_number;
-          document.getElementById("activeServiceName").textContent = cur.service_name || cnt.service_name || "-";
-        } else {
-          currentTicketId = null;
-          document.getElementById("activeTicketNum").textContent = "---";
-          document.getElementById("activeServiceName").textContent = cnt.service_name || "-";
-        }
-
-        var waiting = Array.isArray(data.waiting) ? data.waiting : [];
-        document.getElementById("waitingCount").textContent = waiting.length;
-
-        var tkSel = document.getElementById("transferTicketSelect");
-        if (tkSel) {
-          var prevVal = tkSel.value;
-          tkSel.innerHTML = '<option value="">-- ትኬት ይምረጡ --</option>';
-          var seenIds = {};
-          var candidates = [];
-          if (cur && cur.id) candidates.push(cur);
-          waiting.forEach(function(w) { candidates.push(w); });
-          if (window.__qmsLatestTicket && window.__qmsLatestTicket.id) {
-            candidates.push(window.__qmsLatestTicket);
+          var [cRes, sRes] = await Promise.all([
+            fetch("/api/counters?t=" + Date.now(), { cache: "no-store" }),
+            fetch("/api/services?t=" + Date.now(), { cache: "no-store" })
+          ]);
+          if (sRes.ok) {
+            var sData = await sRes.json();
+            if (Array.isArray(sData)) allServices = sData;
           }
-          candidates.forEach(function(item) {
-            if (!item || !item.id || seenIds[item.id]) return;
-            seenIds[item.id] = true;
-            var opt = document.createElement("option");
-            opt.value = item.id;
-            var lbl = item.ticket_number || ("Ticket #" + item.id);
-            if (item.status) lbl += " [" + item.status + "]";
-            opt.textContent = lbl;
-            tkSel.appendChild(opt);
-          });
-          if (prevVal && seenIds[prevVal]) {
-            tkSel.value = prevVal;
-          } else if (cur && cur.id) {
-            tkSel.value = String(cur.id);
-          } else if (window.__qmsLatestTicket && window.__qmsLatestTicket.id) {
-            tkSel.value = String(window.__qmsLatestTicket.id);
-          }
-        }
-
-        var srvs = Array.isArray(data.all_services) ? data.all_services : [];
-        if (srvs.length > 0) {
-          var tSel = document.getElementById("transferServiceSelect");
-          var cSrvSel = document.getElementById("callServiceSelect");
-          var prevCSrv = cSrvSel ? cSrvSel.value : "";
-
-          var firstOpt = tSel.options[0] ? tSel.options[0].cloneNode(true) : null;
-          tSel.innerHTML = "";
-          if (firstOpt) tSel.appendChild(firstOpt);
-
-          var firstCOpt = cSrvSel ? (cSrvSel.options[0] ? cSrvSel.options[0].cloneNode(true) : null) : null;
-          if (cSrvSel) {
-            cSrvSel.innerHTML = "";
-            if (firstCOpt) cSrvSel.appendChild(firstCOpt);
+          if (cRes.ok) {
+            var cData = await cRes.json();
+            if (Array.isArray(cData)) allCounters = cData;
           }
 
-          var assignedIds = [];
-          if (cnt && cnt.service_ids) {
-            String(cnt.service_ids).split(",").forEach(function(p) {
-              var v = Number(p.trim());
-              if (!Number.isNaN(v) && v > 0 && assignedIds.indexOf(v) === -1) assignedIds.push(v);
+          var cSel = document.getElementById("counterSelect");
+          if (cSel) {
+            var prevCnt = selectedCounterId;
+            cSel.innerHTML = "";
+            var opt0 = document.createElement("option");
+            opt0.value = "";
+            opt0.textContent = t("selCounter");
+            cSel.appendChild(opt0);
+
+            allCounters.forEach(function(c) {
+              var opt = document.createElement("option");
+              opt.value = String(c.id);
+              var cNum = c.counter_number || c.name || ("Counter " + c.id);
+              var emp = c.employee_name ? (" — " + c.employee_name) : "";
+              opt.textContent = cNum + emp;
+              cSel.appendChild(opt);
             });
-          }
-          if (cnt && cnt.service_id) {
-            var pv = Number(cnt.service_id);
-            if (!Number.isNaN(pv) && pv > 0 && assignedIds.indexOf(pv) === -1) assignedIds.unshift(pv);
-          }
 
-          var visibleSrvs = assignedIds.length > 0
-            ? srvs.filter(function(s) { return assignedIds.indexOf(Number(s.id)) !== -1; })
-            : srvs;
-          if (visibleSrvs.length === 0) visibleSrvs = srvs;
-
-          srvs.forEach(function(s) {
-            var opt = document.createElement("option");
-            opt.value = s.id;
-            opt.textContent = s.name || s.service_name || ("Service " + s.id);
-            tSel.appendChild(opt);
-
-            if (cSrvSel) {
-              var opt2 = document.createElement("option");
-              opt2.value = s.id;
-              opt2.textContent = s.name || s.service_name || ("Service " + s.id);
-              cSrvSel.appendChild(opt2);
-            }
-          });
-
-          var effectiveSrv = window.selectedCounterServiceId || prevCSrv || "";
-          if (typeof window.renderCounterServicePills === "function") {
-            window.renderCounterServicePills(visibleSrvs, effectiveSrv);
-          }
-
-          if (cSrvSel && window.selectedCounterServiceId) {
-            cSrvSel.value = window.selectedCounterServiceId;
-          }
-          window.selectServiceButton(cSrvSel ? cSrvSel.value : "");
-        } else {
-          ensureServicesFallback(cnt);
-        }
-
-
-      }
-
-      async function loadLatestTicket() {
-        try {
-          var res = await fetch("/api/latest-ticket?t=" + Date.now(), { cache: "no-store" });
-          if (res.ok) {
-            var d = await res.json();
-            var lt = d && d.latest_ticket ? d.latest_ticket : null;
-            window.__qmsLatestTicket = lt;
-            var latestEl = document.getElementById("latestPrintedTicket");
-            var tkSelLt = document.getElementById("transferTicketSelect");
-            if (lt && lt.id && tkSelLt && !tkSelLt.value) {
-              var exists = Array.from(tkSelLt.options).some(function(o) { return String(o.value) === String(lt.id); });
-              if (!exists) {
-                var optLt = document.createElement("option");
-                optLt.value = lt.id;
-                optLt.textContent = (lt.ticket_number || ("Ticket #" + lt.id)) + (lt.status ? (" [" + lt.status + "]") : "");
-                tkSelLt.appendChild(optLt);
-              }
-              tkSelLt.value = String(lt.id);
-            }
-            if (lt && lt.ticket_number) {
-              var label = lt.ticket_number;
-              if (lt.service_name) label += " (" + lt.service_name + ")";
-              latestEl.textContent = label;
-              if (document.getElementById("activeTicketNum").textContent === "---") {
-                document.getElementById("activeTicketNum").textContent = lt.ticket_number;
-                if (lt.service_name) {
-                  document.getElementById("activeServiceName").textContent = lt.service_name;
-                }
-              }
-            } else {
-              latestEl.textContent = "-";
+            if (prevCnt && allCounters.some(function(c) { return String(c.id) === String(prevCnt); })) {
+              cSel.value = String(prevCnt);
+              selectedCounterId = String(prevCnt);
+            } else if (allCounters.length > 0) {
+              selectedCounterId = String(allCounters[0].id);
+              cSel.value = selectedCounterId;
+              localStorage.setItem("qms_selected_counter_id", selectedCounterId);
             }
           }
+
+          updateMiniLink();
+          renderServicePillsForCurrentCounter(true);
         } catch (e) {}
       }
 
-      window.refreshCounterState = async function() {
-        var cntId = document.getElementById("counterSelect").value;
-        if (cntId) {
-          try {
-            var res = await fetch("/api/counter/" + encodeURIComponent(cntId) + "/state?t=" + Date.now(), { cache: "no-store" });
-            if (res.ok) {
-              var data = await res.json();
-              renderState(data);
-            }
-          } catch (e) {}
-        }
-        await loadLatestTicket();
+      window.onCounterSelected = async function() {
+        var cSel = document.getElementById("counterSelect");
+        selectedCounterId = cSel ? String(cSel.value || "") : "";
+        localStorage.setItem("qms_selected_counter_id", selectedCounterId);
+        updateMiniLink();
+        renderServicePillsForCurrentCounter(true);
+        await refreshCounterNow(true);
       };
 
-      window.onCounterChange = function() {
-        document.getElementById("counterStatus").textContent = "";
-        refreshCounterState();
+      window.refreshCounterNow = async function(force) {
+        if (!selectedCounterId) return;
+        try {
+          var r = await fetch("/api/counter/" + encodeURIComponent(selectedCounterId) + "/state?t=" + Date.now(), { cache: "no-store" });
+          if (!r.ok) return;
+          var d = await r.json();
+          activeTicket = d.current_ticket || d.serving || d.active_ticket || null;
+          window.__lastWaitingTickets = Array.isArray(d.waiting_tickets) ? d.waiting_tickets : (Array.isArray(d.waiting) ? d.waiting : []);
+          renderServingAndWaiting(!!force);
+        } catch (e) {}
       };
 
       window.callNextTicket = async function() {
-        var cntId = document.getElementById("counterSelect").value;
-        var statusEl = document.getElementById("counterStatus");
-        if (!cntId) {
-          statusEl.textContent = "Select a counter first.";
+        if (!selectedCounterId) {
+          setStatus(t("pickCounterFirst"));
           return;
         }
         try {
-          var chosenSrv = document.getElementById("callServiceSelect")?.value || "";
           var payload = {};
-          if (chosenSrv) payload.service_id = Number(chosenSrv);
-          var res = await fetch("/api/counter/" + encodeURIComponent(cntId) + "/call-next", {
+          if (selectedServiceId) payload.service_id = Number(selectedServiceId);
+          var r = await fetch("/api/counter/" + encodeURIComponent(selectedCounterId) + "/call-next", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload)
           });
-          var data = await res.json();
-          if (res.ok && !data.error) {
-            statusEl.textContent = "OK";
-            await refreshCounterState();
+          var d = await r.json();
+          if (r.ok && !d.error) {
+            setStatus(t("doneOk"));
+            await refreshCounterNow(true);
           } else {
-            statusEl.textContent = data.message || data.error || "No waiting ticket.";
+            setStatus(d.message || d.error || t("noMeta"));
           }
         } catch (e) {
-          statusEl.textContent = "Error calling next ticket.";
+          setStatus(t("noMeta"));
         }
       };
 
-      window.completeCurrentTicket = async function() {
-        var statusEl = document.getElementById("counterStatus");
-        if (!currentTicketId) {
-          statusEl.textContent = "No active ticket.";
+      window.recallCurrentTicket = async function() {
+        if (!selectedCounterId) {
+          setStatus(t("pickCounterFirst"));
           return;
         }
         try {
-          var res = await fetch("/api/tickets/" + currentTicketId + "/complete", { method: "POST" });
-          if (res.ok) {
-            statusEl.textContent = "Completed.";
-            await refreshCounterState();
-          }
-        } catch (e) {
-          statusEl.textContent = "Error completing ticket.";
-        }
-      };
-
-      window.transferCurrentTicket = async function() {
-        var statusEl = document.getElementById("counterStatus");
-        var selTicketId = (document.getElementById("transferTicketSelect")?.value || currentTicketId || (window.__qmsLatestTicket && window.__qmsLatestTicket.id) || "");
-        var targetSrvId = document.getElementById("transferServiceSelect").value;
-        if (!selTicketId || !targetSrvId) {
-          statusEl.textContent = "Select ticket and target service.";
-          return;
-        }
-        try {
-          var res = await fetch("/api/tickets/" + encodeURIComponent(selTicketId) + "/transfer", {
+          var payload = {};
+          if (activeTicket && activeTicket.id) payload.ticket_id = activeTicket.id;
+          var r = await fetch("/api/counter/" + encodeURIComponent(selectedCounterId) + "/call-next", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ target_service_id: Number(targetSrvId) })
+            body: JSON.stringify(payload)
           });
-          if (res.ok) {
-            statusEl.textContent = "Transferred.";
-            await refreshCounterState();
-          }
-        } catch (e) {
-          statusEl.textContent = "Error transferring ticket.";
-        }
+          var d = await r.json();
+          setStatus((r.ok && !d.error) ? t("doneOk") : (d.message || d.error || t("pickActiveFirst")));
+          await refreshCounterNow(true);
+        } catch (e) {}
       };
 
-      async function initCounters() {
-        try {
-          var res = await fetch("/api/counters?t=" + Date.now(), { cache: "no-store" });
-          if (res.ok) {
-            var list = await res.json();
-            var sel = document.getElementById("counterSelect");
-            if (Array.isArray(list) && sel) {
-              list.forEach(function(c) {
-                var opt = document.createElement("option");
-                opt.value = c.id;
-                var label = "Counter " + (c.counter_number || c.id);
-                if (c.employee_name) label += " — " + c.employee_name;
-                opt.textContent = label;
-                sel.appendChild(opt);
-              });
-              if (list.length > 0 && !sel.value) {
-                sel.value = list[0].id;
-                refreshCounterState();
-              } else {
-                loadLatestTicket();
-              }
-            }
-          }
-        } catch (e) {
-          loadLatestTicket();
+      async function postTicketAction(actionName) {
+        if (!activeTicket || !activeTicket.id) {
+          setStatus(t("pickActiveFirst"));
+          return;
         }
+        try {
+          var r = await fetch("/api/tickets/" + encodeURIComponent(activeTicket.id) + "/" + actionName, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ counter_id: selectedCounterId ? Number(selectedCounterId) : null })
+          });
+          var d = await r.json();
+          setStatus((r.ok && !d.error) ? t("doneOk") : (d.message || d.error || t("doneOk")));
+          await refreshCounterNow(true);
+        } catch (e) {}
       }
 
-      document.getElementById("qmsCounterThemeBtn").addEventListener("click", function() {
-        applyTheme(getTheme() === "dark" ? "light" : "dark");
+      window.completeCurrentTicket = function() { return postTicketAction("complete"); };
+      window.noShowCurrentTicket = function() { return postTicketAction("no-show"); };
+
+      window.transferCurrentTicket = async function() {
+        if (!activeTicket || !activeTicket.id) {
+          setStatus(t("pickActiveFirst"));
+          return;
+        }
+        var tSel = document.getElementById("transferServiceSelect");
+        var targetSrv = tSel ? tSel.value : "";
+        if (!targetSrv) {
+          setStatus(t("pickTransferSrv"));
+          return;
+        }
+        try {
+          var r = await fetch("/api/tickets/" + encodeURIComponent(activeTicket.id) + "/transfer", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ service_id: Number(targetSrv), to_service_id: Number(targetSrv) })
+          });
+          var d = await r.json();
+          setStatus((r.ok && !d.error) ? t("doneOk") : (d.message || d.error || t("doneOk")));
+          await refreshCounterNow(true);
+        } catch (e) {}
+      };
+
+      applyLanguageUI();
+      loadCountersAndServices().then(function() {
+        refreshCounterNow(true);
       });
 
-      document.getElementById("qmsCounterLangBtn").addEventListener("click", function() {
-        var next = LANGS[(LANGS.indexOf(curLang) + 1) % LANGS.length];
-        applyLang(next);
-        fetch("/api/sys/config", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ default_lang: next })
-        }).catch(function() {});
-      });
-
-      applyTheme(getTheme());
-      var startLang = normLang(localStorage.getItem("qms_sys_lang")) || "am";
-      applyLang(startLang);
-
-      fetch("/api/sys/config?t=" + Date.now(), { cache: "no-store" })
-        .then(function(r) { return r.json(); })
-        .then(function(cfg) {
-          var srv = normLang(cfg && (cfg.default_lang || cfg.lang || cfg.afaan));
-          if (srv) applyLang(srv);
-        })
-        .catch(function() {});
-
-      initCounters();
+      setInterval(function() {
+        refreshCounterNow(false);
+      }, 3500);
     })();
   </script>
-<script id="qmsFinalCounterPillFix">
-(function() {
-  if (typeof window.__qmsActiveSrv === "undefined") {
-    window.__qmsActiveSrv = "";
-  }
-
-  function currentLangMode() {
-    try {
-      var l = (localStorage.getItem("qms_sys_lang") || document.documentElement.getAttribute("lang") || (typeof curLang !== "undefined" ? curLang : "") || "am").toLowerCase();
-      if (l.indexOf("om") === 0 || l.indexOf("oro") === 0) return "om";
-      if (l.indexOf("en") === 0) return "en";
-      return "am";
-    } catch (e) {
-      return "am";
-    }
-  }
-
-  function autoPillText() {
-    var m = currentLangMode();
-    if (m === "om") return "Hunda / Ofumaan (Auto)";
-    if (m === "en") return "Auto / All";
-    return "ሁሉም / ራስ-ሰር (Auto)";
-  }
-
-  function syncActiveClassesOnly(srvId) {
-    var target = (srvId === undefined || srvId === null) ? "" : String(srvId);
-    window.__qmsActiveSrv = target;
-    window.selectedCounterServiceId = target;
-
-    var sel = document.getElementById("callServiceSelect");
-    if (sel) {
-      if (target && !Array.from(sel.options).some(function(o) { return String(o.value) === target; })) {
-        var matchedPill = document.querySelector('#serviceButtonsRow .srv-pill-btn[data-srv-id="' + target.replace(/"/g, '') + '"]');
-        var opt = document.createElement("option");
-        opt.value = target;
-        opt.textContent = matchedPill ? (matchedPill.textContent || ("Service " + target)) : ("Service " + target);
-        sel.appendChild(opt);
-      }
-      if (sel.value !== target) sel.value = target;
-    }
-
-    var row = document.getElementById("serviceButtonsRow");
-    if (!row) return;
-    var pills = row.querySelectorAll(".srv-pill-btn");
-    if (!pills.length) return;
-
-    var autoTxt = autoPillText();
-    var found = false;
-    pills.forEach(function(btn) {
-      var bid = btn.getAttribute("data-srv-id") || "";
-      if (bid === "" && btn.textContent !== autoTxt) {
-        btn.textContent = autoTxt;
-      }
-      var isAct = (bid === target);
-      if (btn.classList.contains("active") !== isAct) {
-        btn.classList.toggle("active", isAct);
-      }
-      if (isAct && target !== "") found = true;
-    });
-
-    if (!found) {
-      var autoBtn = row.querySelector('.srv-pill-btn[data-srv-id=""]');
-      if (autoBtn) {
-        if (target !== "") {
-          window.__qmsActiveSrv = "";
-          window.selectedCounterServiceId = "";
-          if (sel && sel.value !== "") sel.value = "";
-        }
-        if (!autoBtn.classList.contains("active")) {
-          autoBtn.classList.add("active");
-        }
-      }
-    }
-  }
-
-  var origSelect = window.selectServiceButton;
-  window.selectServiceButton = function(srvId) {
-    var val = (srvId === undefined || srvId === null) ? "" : String(srvId);
-    window.__qmsActiveSrv = val;
-    window.selectedCounterServiceId = val;
-    if (typeof origSelect === "function") {
-      try { origSelect(val); } catch (e) {}
-    }
-    syncActiveClassesOnly(val);
-  };
-
-  document.addEventListener("click", function(ev) {
-    var pill = ev.target && ev.target.closest ? ev.target.closest("#serviceButtonsRow .srv-pill-btn") : null;
-    if (!pill) return;
-    ev.preventDefault();
-    ev.stopPropagation();
-    var sid = pill.getAttribute("data-srv-id") || "";
-    window.selectServiceButton(sid);
-  }, true);
-
-  document.addEventListener("change", function(ev) {
-    if (ev.target && ev.target.id === "callServiceSelect") {
-      syncActiveClassesOnly(ev.target.value || "");
-    }
-  }, true);
-
-  // Run once on load; avoid continuous DOM mutation loops that cause layout jump
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function() {
-      syncActiveClassesOnly(window.__qmsActiveSrv || "");
-    });
-  } else {
-    syncActiveClassesOnly(window.__qmsActiveSrv || "");
-  }
-})();
-</script>
-
 </body>
 </html>
