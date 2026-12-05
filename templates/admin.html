@@ -5255,4 +5255,33 @@
 })();
 </script>
 
+
+<script id="qmsExactServiceAfterDir">
+(function() {
+  function placeRightAfterDirSelect() {
+    var dirSel = document.getElementById("newCounterDirSelect");
+    var srvSel = document.getElementById("newCounterSrvSelect");
+    var box = document.getElementById("adminSrvButtons");
+    if (!dirSel || !box || !dirSel.parentElement) return;
+
+    box.style.width = "100%";
+    box.style.flexBasis = "100%";
+    box.style.order = "0";
+    box.style.marginTop = "6px";
+    box.style.marginBottom = "4px";
+
+    if (dirSel.nextElementSibling !== box) {
+      dirSel.parentElement.insertBefore(box, dirSel.nextElementSibling);
+    }
+
+    if (srvSel && srvSel.hasAttribute("multiple")) {
+      srvSel.style.setProperty("display", "none", "important");
+    }
+  }
+
+  setInterval(placeRightAfterDirSelect, 800);
+  document.addEventListener("DOMContentLoaded", placeRightAfterDirSelect);
+})();
+</script>
+
 </body>
