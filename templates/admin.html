@@ -5071,7 +5071,9 @@
       save: "አስቀምጥ",
       edit: "እርም",
       del: "ሰርዝ",
-      autoAll: "ሁሉም / ራስ-ሰር (Auto)"
+      autoAll: "ሁሉም / ራስ-ሰር (Auto)",
+      phonePh: "ስልክ (ለምሳሌ +2519...)",
+      dirOpt: "ዳይሬክቶሬት ይምረጡ"
     },
     om: {
       title: "Bulchiinsa QMS — Daayirektoreetota, Tajaajiloota fi Iskiriinota",
@@ -5079,7 +5081,9 @@
       save: "Ol Kaa'i",
       edit: "Gulaali",
       del: "Haqi",
-      autoAll: "Hunda / Ofumaan (Auto)"
+      autoAll: "Hunda / Ofumaan (Auto)",
+      phonePh: "Bilbila (fkn +2519...)",
+      dirOpt: "Daayirektoreetii Filadhu"
     },
     en: {
       title: "QMS Admin — Directorates, Services & Screens",
@@ -5087,7 +5091,9 @@
       save: "Save",
       edit: "Edit",
       del: "Delete",
-      autoAll: "Auto / All"
+      autoAll: "Auto / All",
+      phonePh: "Phone (e.g. +2519...)",
+      dirOpt: "Select Directorate"
     }
   };
 
@@ -5125,12 +5131,30 @@
 
     var autoBtn = document.querySelector('#serviceButtonsRow .srv-pill-btn[data-srv-id=""]');
     if (autoBtn) autoBtn.textContent = d.autoAll;
+
+    document.querySelectorAll("input").forEach(function(inp) {
+      var ph = (inp.getAttribute("placeholder") || "").toLowerCase();
+      if (ph.indexOf("bilbila") !== -1 || ph.indexOf("ስልክ") !== -1 || ph.indexOf("phone") !== -1 || ph.indexOf("fkn") !== -1) {
+        inp.setAttribute("placeholder", d.phonePh);
+      }
+    });
+
+    document.querySelectorAll("select option").forEach(function(opt) {
+      var ot = (opt.textContent || "").trim();
+      if (ot === "Directorate Filadhu" || ot === "ዳይሬክቶሬት ይምረጡ" || ot === "Daayirektoreetii Filadhu" || ot === "Select Directorate") {
+        opt.textContent = d.dirOpt;
+      }
+    });
   }
 
   function buildAdminServicePills() {
     var srvSel = document.querySelector('select[id*="srv" i], select[name*="service" i]');
     var box = document.getElementById("adminSrvButtons");
     if (!srvSel || !box) return;
+    if (srvSel.hasAttribute("multiple")) {
+      srvSel.style.display = "none";
+    }
+    box.style.marginTop = "0";
     box.innerHTML = "";
     Array.from(srvSel.options || []).forEach(function(opt) {
       if (!opt.value) return;
