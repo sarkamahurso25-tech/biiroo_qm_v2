@@ -2676,5 +2676,64 @@
 </script>
 <!-- QMS_GLOBAL_SYS_LANG_SYNC_END -->
 
+
+<!-- QMS_TV_TRANSFER_SYNC_START -->
+<script>
+(function() {
+  var lastTrSig = "";
+  function renderTransferredBanner(list) {
+    if (!Array.isArray(list) || list.length === 0) return;
+    var sig = list.map(function(x) { return (x.id || "") + ":" + (x.service_id || "") + ":" + (x.counter_id || ""); }).join("|");
+    if (sig === lastTrSig) return;
+    lastTrSig = sig;
+
+    var bar = document.getElementById("qmsTvTransferBanner");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "qmsTvTransferBanner";
+      bar.style.cssText = [
+        "position:fixed",
+        "left:12px",
+        "bottom:12px",
+        "z-index:9999",
+        "background:rgba(217,119,6,0.95)",
+        "color:#ffffff",
+        "padding:8px 14px",
+        "border-radius:10px",
+        "font-weight:800",
+        "font-size:0.9rem",
+        "box-shadow:0 6px 18px rgba(0,0,0,0.35)",
+        "max-width:92vw"
+      ].join(";");
+      document.body.appendChild(bar);
+    }
+    var top = list[0];
+    var parts = ["↔ Transfer: " + (top.ticket_number || ("#" + top.id))];
+    if (top.service_name) parts.push(top.service_name);
+    if (top.counter_number) parts.push("C" + top.counter_number);
+    bar.textContent = parts.join(" → ");
+  }
+
+  async function pollTvTransfer() {
+    try {
+      var params = new URLSearchParams(window.location.search || "");
+      var tvId = params.get("tv_id") || "";
+      var url = "/api/tv/active?t=" + Date.now() + (tvId ? ("&tv_id=" + encodeURIComponent(tvId)) : "");
+      var r = await fetch(url, { cache: "no-store" });
+      if (r.ok) {
+        var d = await r.json();
+        if (d && Array.isArray(d.transferred_tickets) && d.transferred_tickets.length > 0) {
+          renderTransferredBanner(d.transferred_tickets);
+        }
+      }
+    } catch (e) {}
+  }
+
+  setInterval(pollTvTransfer, 2000);
+  document.addEventListener("DOMContentLoaded", pollTvTransfer);
+})();
+</script>
+<!-- QMS_TV_TRANSFER_SYNC_END -->
+
 </body>
 </html>

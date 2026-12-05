@@ -543,8 +543,14 @@ def transfer_ticket(ticket_id):
     cur = conn.cursor()
     target_srv = cur.execute("SELECT * FROM services WHERE id = ?", (target_service_id,)).fetchone()
     target_cnt = cur.execute("SELECT * FROM counters WHERE service_id = ? ORDER BY counter_number LIMIT 1", (target_service_id,)).fetchone()
-    cur.execute("UPDATE tickets SET service_id = ?, counter_id = ?, status = 'waiting' WHERE id = ?",
-                (target_service_id, target_cnt["id"] if target_cnt else None, ticket_id))
+    now_tr = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    t_cols = [r[1] for r in cur.execute("PRAGMA table_info(tickets)").fetchall()]
+    if "transferred_at" in t_cols:
+        cur.execute("UPDATE tickets SET service_id = ?, counter_id = ?, status = 'waiting', transferred_at = ? WHERE id = ?",
+                    (target_service_id, target_cnt["id"] if target_cnt else None, now_tr, ticket_id))
+    else:
+        cur.execute("UPDATE tickets SET service_id = ?, counter_id = ?, status = 'waiting' WHERE id = ?",
+                    (target_service_id, target_cnt["id"] if target_cnt else None, ticket_id))
     conn.commit()
     t = cur.execute("SELECT * FROM tickets WHERE id = ?", (ticket_id,)).fetchone()
     conn.close()
@@ -614,6 +620,18 @@ def tv_active():
         LEFT JOIN services s ON c.service_id = s.id
         ORDER BY c.counter_number
     """).fetchall()
+    t_cols_tv = [r[1] for r in cur.execute("PRAGMA table_info(tickets)").fetchall()]
+    tr_order = "t.transferred_at DESC, t.id DESC" if "transferred_at" in t_cols_tv else "t.id DESC"
+    tr_where = " AND t.transferred_at IS NOT NULL" if "transferred_at" in t_cols_tv else ""
+    transferred_rows = cur.execute(f"""
+        SELECT t.*, s.name AS service_name, s.code AS service_code,
+               c.counter_number, c.employee_name, c.employee_photo, c.phone
+        FROM tickets t
+        LEFT JOIN services s ON t.service_id = s.id
+        LEFT JOIN counters c ON t.counter_id = c.id
+        WHERE t.status NOT IN ('done', 'completed', 'served', 'cancelled', 'canceled', 'archived'){tr_where}{dir_where}
+        ORDER BY {tr_order} LIMIT 8
+    """, dir_params).fetchall()
 
     counters_out = []
     for c in counters_rows:
@@ -655,6 +673,7 @@ def tv_active():
         "active": dict(latest) if latest else None,
         "waiting": [dict(w) for w in waiting],
         "recent": [dict(r) for r in recent],
+        "transferred_tickets": [dict(r) for r in transferred_rows],
         "counters": counters_out
     })
 
