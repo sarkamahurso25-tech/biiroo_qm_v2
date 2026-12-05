@@ -4549,8 +4549,164 @@
 <!-- QMS_GLOBAL_SYS_LANG_SYNC_END -->
 
 
+<!-- QMS_ADMIN_SINGLE_LANG_CLEAN_START -->
+<style id="qmsAdminSingleLangStyle">
+  /* Hide dark/light buttons & theme selectors */
+  button[onclick*="theme" i],
+  button[onclick*="Light" i],
+  button[onclick*="Dark" i],
+  button[id*="theme" i],
+  button[class*="theme" i],
+  #tvThemeSelect,
+  #miniThemeSelect,
+  label[for*="tvThemeSelect"],
+  label[for*="miniThemeSelect"] {
+    display: none !important;
+  }
 
+  /* Hide extra sections so only Directorates, Services & System Configuration stay prominent */
+  #tvTitleInput,
+  #miniTitleInput,
+  #voiceFileInput,
+  #adminVoiceAudio,
+  #adminVoiceStatus {
+    display: none !important;
+  }
 
+  .qms-single-lang-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  .qms-single-lang-btn {
+    background: #16a34a;
+    color: #ffffff;
+    border: 0;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-weight: 800;
+    font-size: 0.88rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+</style>
+
+<script id="qmsAdminSingleLangScript">
+(function() {
+  var ORDER = ["am", "om", "en"];
+  var LABELS = {
+    am: "አማርኛ (AM)",
+    om: "Afaan Oromoo (OM)",
+    en: "English (EN)"
+  };
+
+  function normLang(raw) {
+    if (!raw) return "am";
+    var s = String(raw).toLowerCase().trim();
+    if (s === "am" || s.indexOf("amh") === 0 || s.indexOf("አማ") === 0) return "am";
+    if (s === "om" || s.indexOf("orm") === 0 || s.indexOf("oro") === 0 || s.indexOf("afaan") === 0) return "om";
+    if (s === "en" || s.indexOf("eng") === 0) return "en";
+    return "am";
+  }
+
+  function currentLang() {
+    var sel = document.getElementById("cfgDefaultLang");
+    if (sel && sel.value) return normLang(sel.value);
+    try {
+      return normLang(localStorage.getItem("qms_sys_lang") || "am");
+    } catch (e) {
+      return "am";
+    }
+  }
+
+  function applyLanguageEverywhere(lang) {
+    var code = normLang(lang);
+    try { localStorage.setItem("qms_sys_lang", code); } catch (e) {}
+    document.documentElement.setAttribute("data-qms-lang", code);
+
+    var sel = document.getElementById("cfgDefaultLang");
+    if (sel) {
+      if (!Array.prototype.some.call(sel.options, function(o) { return o.value === code; })) {
+        var opt = document.createElement("option");
+        opt.value = code;
+        opt.textContent = LABELS[code];
+        sel.appendChild(opt);
+      }
+      if (sel.value !== code) {
+        sel.value = code;
+      }
+    }
+
+    var btn = document.getElementById("qmsSingleLangButton");
+    if (btn) {
+      btn.textContent = "🌐 " + (LABELS[code] || code.toUpperCase());
+    }
+
+    // Hide unrelated sections by heading text while keeping Directorates, Services & System Configuration
+    document.querySelectorAll("section, .card, .panel, .box, div").forEach(function(box) {
+      if (!box || box === document.body) return;
+      var h = box.querySelector("h1, h2, h3, span");
+      if (!h) return;
+      var ht = (h.textContent || "").trim();
+      if (/TV Screen Management|Mini Screen Management|Audio|Sagalee|ድምጽ/i.test(ht) && !/System Configuration/i.test(ht)) {
+        if (box.offsetHeight > 0 && box.offsetHeight < 900) {
+          box.style.display = "none";
+        }
+      }
+    });
+
+    // Sync to backend config so TV, Kiosk, Counter & Mini Screen follow
+    fetch("/api/sys/config", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ default_lang: code })
+    }).catch(function() {});
+  }
+
+  function ensureSingleLangButton() {
+    if (document.getElementById("qmsSingleLangButton")) {
+      var cur = currentLang();
+      var b = document.getElementById("qmsSingleLangButton");
+      b.textContent = "🌐 " + (LABELS[cur] || cur.toUpperCase());
+      return;
+    }
+
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "qmsSingleLangButton";
+    btn.className = "qms-single-lang-btn";
+    btn.style.position = "fixed";
+    btn.style.top = "12px";
+    btn.style.right = "12px";
+    btn.style.zIndex = "9999";
+
+    btn.addEventListener("click", function() {
+      var cur = currentLang();
+      var idx = ORDER.indexOf(cur);
+      var next = ORDER[(idx + 1) % ORDER.length];
+      applyLanguageEverywhere(next);
+    });
+
+    document.body.appendChild(btn);
+    applyLanguageEverywhere(currentLang());
+  }
+
+  // Load initial config once
+  fetch("/api/sys/config?t=" + Date.now(), { cache: "no-store" })
+    .then(function(r) { return r.json(); })
+    .then(function(cfg) {
+      var l = normLang((cfg && (cfg.default_lang || cfg.lang || cfg.afaan)) || currentLang());
+      applyLanguageEverywhere(l);
+      ensureSingleLangButton();
+    })
+    .catch(function() {
+      ensureSingleLangButton();
+    });
+})();
+</script>
+<!-- QMS_ADMIN_SINGLE_LANG_CLEAN_END -->
 
 
 <!-- QMS_TOP_BAR_SIDE_BY_SIDE_START -->
@@ -4566,10 +4722,7 @@
   [id*="sound" i],
   button[id*="Voice" i],
   button[id*="Sound" i],
-  #qmsAdminBgManager {
-    display: none !important;
-  }
-
+  #qmsAdminBgManager,
   .qms-hide-unwanted {
     display: none !important;
   }
@@ -4635,6 +4788,9 @@
 
 <script id="qmsTopBarSideBySideScript">
 (function() {
+  if (window.__qmsTopBarSideBySideLoaded) return;
+  window.__qmsTopBarSideBySideLoaded = true;
+
   var LANGS = ["am", "om", "en"];
   var LANG_LABELS = {
     am: "🌐 አማርኛ",
@@ -4701,6 +4857,7 @@
 
   var curLang = "am";
   var busy = false;
+  var obsTimer = null;
 
   function normLang(v) {
     if (!v) return "";
@@ -4744,7 +4901,6 @@
   }
 
   function cleanUnwantedOnly() {
-    // Only hide specific unwanted panels/bars without hiding containers holding Directorates/Services/System Config
     var keepGuardRe = /newDirName|adminServicesList|cfgDefaultLang|Directorates|ዳይሬክቶሬቶች|Daayirektoreetota|Services|አገልግሎቶች|Tajaajiloota|System Configuration|የስርዓት ውቅር|Qindaa'ina Sirnaa/i;
     var hideCardRe = /^(Background Image Manager|TV Display Mode|TV\s*—|Live Text|በቀጥታ የሚንቀሳቀስ|Mini Screen|Counters|Role\s*&\s*Page Permission|Audio|Sagalee|ድምጽ)/i;
 
@@ -4777,6 +4933,7 @@
 
   function applyLang(lang) {
     var target = normLang(lang) || "am";
+    if (busy) return;
     busy = true;
     try {
       curLang = target;
@@ -4881,7 +5038,10 @@
 
   var obs = new MutationObserver(function() {
     if (busy) return;
-    applyLang(curLang);
+    if (obsTimer) clearTimeout(obsTimer);
+    obsTimer = setTimeout(function() {
+      applyLang(curLang);
+    }, 120);
   });
   obs.observe(document.body, { childList: true, subtree: true, characterData: true });
 })();
