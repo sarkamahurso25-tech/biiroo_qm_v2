@@ -531,25 +531,48 @@
           return;
         }
         try {
-          var res = await fetch("/api/tickets", {
+          var payload = {
+            service_id: Number(srvId)
+          };
+          if (dirId) payload.directorate_id = Number(dirId);
+
+          var res = await fetch("/api/tickets/issue", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              directorate_id: dirId ? Number(dirId) : null,
-              service_id: Number(srvId)
-            })
+            body: JSON.stringify(payload)
           });
           var data = await res.json();
+          if (!res.ok || data.error) {
+            statusEl.textContent = data.error || ("Error creating ticket (" + res.status + ").");
+            return;
+          }
           var tk = data.ticket || data;
           var dirText = document.getElementById("dirSelect").selectedOptions[0]?.textContent || "-";
           var srvText = document.getElementById("srvSelect").selectedOptions[0]?.textContent || "-";
           updatePreviewFromTicket(tk, dirText, srvText);
+          if (tk && tk.ticket_number) {
+            document.getElementById("editTicketInput").value = tk.ticket_number;
+          }
           statusEl.textContent = "OK";
           setTimeout(function() { window.print(); }, 250);
         } catch (e) {
           statusEl.textContent = "Error creating ticket.";
         }
       };
+
+      async function resolveTicketId(ref) {
+        if (/^\d+$/.test(ref)) return Number(ref);
+        var r = await fetch("/api/tickets?t=" + Date.now(), { cache: "no-store" });
+        if (!r.ok) return null;
+        var list = await r.json();
+        if (!Array.isArray(list)) return null;
+        var target = ref.toLowerCase();
+        var found = list.find(function(item) {
+          return String(item.ticket_number || "").trim().toLowerCase() === target ||
+                 String(item.code || "").trim().toLowerCase() === target;
+        });
+        return found ? found.id : null;
+      }
 
       window.saveEditedTicket = async function() {
         var ticketRef = (document.getElementById("editTicketInput").value || "").trim();
@@ -560,17 +583,26 @@
           return;
         }
         try {
-          var payload = {};
+          var ticketId = await resolveTicketId(ticketRef);
+          if (!ticketId) {
+            statusEl.textContent = "Ticket not found.";
+            return;
+          }
+          var payload = {
+            ticket_number: ticketRef
+          };
           if (srvId) payload.service_id = Number(srvId);
-          var res = await fetch("/api/tickets/" + encodeURIComponent(ticketRef), {
-            method: "PUT",
+
+          var res = await fetch("/api/tickets/" + ticketId + "/update", {
+            method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload)
           });
           var data = await res.json();
-          if (res.ok) {
+          if (res.ok && !data.error) {
             var tk = data.ticket || data;
-            updatePreviewFromTicket(tk);
+            var srvText = srvId ? (document.getElementById("editServiceSelect").selectedOptions[0]?.textContent || "-") : null;
+            updatePreviewFromTicket(tk, null, srvText);
             statusEl.textContent = "Saved.";
           } else {
             statusEl.textContent = data.error || "Update failed.";
