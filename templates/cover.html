@@ -309,6 +309,27 @@
 </style>
 <!-- QMS_SINGLE_PAGE_PRINT_END -->
 
+
+<!-- QMS_HOME_SCROLL_FIX_START -->
+<style id="qmsHomeScrollFixStyle">
+  html, body {
+    height: auto !important;
+    min-height: 100vh !important;
+    max-height: none !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    position: static !important;
+    padding-bottom: 48px !important;
+  }
+  main, .container, .wrapper, .page, .home-wrap, .cover-wrap, [class*="container" i], [class*="wrapper" i] {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+</style>
+<!-- QMS_HOME_SCROLL_FIX_END -->
+
 </head>
 <body>
   <div id="topBarMount"></div>
