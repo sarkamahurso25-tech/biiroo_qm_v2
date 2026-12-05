@@ -251,6 +251,10 @@
         transform: translateX(-50%);
       }
     }
+      100% {
+        transform: translateX(-50%);
+      }
+    }
 
 
   
@@ -1629,6 +1633,98 @@
 })();
 </script>
 <!-- QMS_TV_APPEND_ROWS_END -->
+
+
+<!-- QMS_TV_SINGLE_LANG_TICKER_START -->
+<style id="qmsTvSingleLangTickerStyle">
+  .tv-bottom-ticker {
+    display: flex !important;
+    align-items: center !important;
+    height: 40px !important;
+    background: #020617 !important;
+    border-top: 1px solid rgba(56, 189, 248, 0.35) !important;
+  }
+  .tv-ticker-viewport {
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    flex: 1 !important;
+  }
+  .tv-ticker-track {
+    display: inline-flex !important;
+    align-items: center !important;
+    white-space: nowrap !important;
+    animation: tvSeamlessScroll 36s linear infinite !important;
+  }
+  .tv-ticker-seg {
+    display: inline-block !important;
+    padding-right: 48px !important;
+    white-space: nowrap !important;
+  }
+  /* Hide extra duplicate/overlay ticker if present */
+  #qmsTvUnifiedTicker {
+    display: none !important;
+  }
+</style>
+
+<script id="qmsTvSingleLangTickerScript">
+(function() {
+  var MESSAGES = {
+    am: "እንኳን ወደ ድሬዳዋ መሬት ልማት ማኔጅመንት ቢሮ በሰላም መጡ! እባክዎ የቲኬት ቁጥርዎን በማያ ገጽ ላይ ይከታተሉ።",
+    om: "Baga Nagaan Dhuftan! Maaloo lakkoofsa tikkeettii keessanii iskiriinii irratti hordofaa.",
+    en: "Welcome! Please watch your ticket number on the display screen."
+  };
+
+  function normLang(raw) {
+    if (!raw) return "";
+    var s = String(raw).toLowerCase().trim();
+    if (s === "am" || s.indexOf("amh") === 0 || s.indexOf("አማ") === 0) return "am";
+    if (s === "om" || s.indexOf("orm") === 0 || s.indexOf("oro") === 0 || s.indexOf("afaan") === 0) return "om";
+    if (s === "en" || s.indexOf("eng") === 0) return "en";
+    return "";
+  }
+
+  function getSelectedLang() {
+    try {
+      var q = new URLSearchParams(window.location.search || "");
+      var ql = normLang(q.get("lang") || q.get("afaan") || "");
+      if (ql) return ql;
+    } catch (e) {}
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i) || "";
+        if (/lang|afaan|locale/i.test(k)) {
+          var v = normLang(localStorage.getItem(k));
+          if (v) return v;
+        }
+      }
+    } catch (e) {}
+    var txt = (document.body && document.body.innerText) || "";
+    if (/ቀጥታ የወረፋ ማሳያ|አሁን በአገልግሎት ላይ/.test(txt)) return "am";
+    if (/AGARSIISA TARREE KALLATTII|AMMA TAJAAJILAMAA JIRA/.test(txt)) return "om";
+    return "en";
+  }
+
+  function syncTickerText() {
+    var lang = getSelectedLang();
+    var msg = MESSAGES[lang] || MESSAGES.en;
+    var track = document.querySelector(".tv-ticker-track");
+    if (!track) return;
+    var segs = track.querySelectorAll(".tv-ticker-seg");
+    if (segs.length >= 2) {
+      segs[0].textContent = msg;
+      segs[1].textContent = msg;
+    } else {
+      track.innerHTML =
+        '<span class="tv-ticker-seg">' + msg + '</span>' +
+        '<span class="tv-ticker-seg">' + msg + '</span>';
+    }
+  }
+
+  syncTickerText();
+  setInterval(syncTickerText, 2000);
+})();
+</script>
+<!-- QMS_TV_SINGLE_LANG_TICKER_END -->
 
 </body>
 </html>
