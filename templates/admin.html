@@ -3899,4 +3899,42 @@
 </style>
 <!-- QMS_BG_MANAGER_FIX_END -->
 
+
+<!-- QMS_COUNTER_BTN_LOCK_START -->
+<style id="qmsCounterBtnLockStyle">
+  /* Stop jitter/bounce/shift on top navigation & Counter button */
+  header button, .topbar button, .nav button, .nav-btn,
+  button, a.btn, [class*="btn" i] {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
+  /* Keep Counter button & top action pills in a steady flex row */
+  .nav-buttons, .top-actions, .quick-links {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+</style>
+
+<script id="qmsCounterBtnLockScript">
+(function() {
+  function lockCounterButton() {
+    document.querySelectorAll("button, a").forEach(function(el) {
+      var txt = (el.textContent || "").trim();
+      if (txt.indexOf("ካውንተር") !== -1 || txt.toLowerCase().indexOf("counter") !== -1) {
+        el.style.setProperty("transition", "none", "important");
+        el.style.setProperty("animation", "none", "important");
+        el.style.setProperty("transform", "none", "important");
+        el.style.setProperty("position", "relative", "important");
+      }
+    });
+  }
+  lockCounterButton();
+  setInterval(lockCounterButton, 2000);
+})();
+</script>
+<!-- QMS_COUNTER_BTN_LOCK_END -->
+
 </body>
