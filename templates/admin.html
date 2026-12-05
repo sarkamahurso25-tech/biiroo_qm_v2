@@ -42,25 +42,30 @@
   .adm-srv-btn-grid {
     display: flex;
     flex-wrap: wrap;
-    gap: 7px;
-    margin-top: 8px;
+    gap: 6px;
+    margin-top: 6px;
+    padding: 8px;
+    border-radius: 8px;
+    background: #0f172a;
+    border: 1px solid #334155;
+    max-height: 132px;
+    overflow-y: auto;
   }
   .adm-srv-pill {
     border: 1px solid #475569;
-    background: #0f172a;
+    background: #1e293b;
     color: #f8fafc;
-    border-radius: 999px;
-    padding: 6px 11px;
+    border-radius: 6px;
+    padding: 5px 10px;
     font-size: 0.8rem;
     font-weight: 700;
     cursor: pointer;
   }
   .adm-srv-pill.selected {
-    background: #16a34a;
-    border-color: #22c55e;
+    background: #2563eb;
+    border-color: #60a5fa;
     color: #ffffff;
   }
-
 </style>
 <style id="ltrListsScrollStyle">
   /* List Directorate, Service fi Counter warra haaraa galmaa'an Left-to-Right scroll akka ta'an */
@@ -5215,6 +5220,38 @@
     buildAdminServicePills();
     applyAdminLang();
   });
+})();
+</script>
+
+
+<script id="qmsPlaceServiceLikeDir">
+(function() {
+  function placeServiceAfterDir() {
+    var srvSel = document.getElementById("newCounterSrvSelect");
+    var box = document.getElementById("adminSrvButtons");
+    if (!srvSel) return;
+
+    var dirEl = document.querySelector('select[id*="dir" i], select[name*="dir" i]');
+    var dirWrap = dirEl ? (dirEl.closest(".field, .form-group, .input-group, .row, div") || dirEl) : null;
+    var srvWrap = srvSel.closest(".field, .form-group, .input-group, .row, div") || srvSel;
+
+    if (dirWrap && srvWrap && dirWrap !== srvWrap && dirWrap.parentElement === srvWrap.parentElement) {
+      if (dirWrap.nextElementSibling !== srvWrap) {
+        dirWrap.parentElement.insertBefore(srvWrap, dirWrap.nextElementSibling);
+      }
+    }
+
+    if (box && srvWrap && box.parentElement !== srvWrap) {
+      srvWrap.appendChild(box);
+    }
+
+    if (srvSel.hasAttribute("multiple")) {
+      srvSel.style.setProperty("display", "none", "important");
+    }
+  }
+
+  setInterval(placeServiceAfterDir, 1000);
+  document.addEventListener("DOMContentLoaded", placeServiceAfterDir);
 })();
 </script>
 
