@@ -3138,5 +3138,70 @@
 </script>
 <!-- QMS_STOP_OLD_RECORDED_AUDIO_END -->
 
+
+<!-- QMS_KIOSK_FULL_VIEW_START -->
+<style id="qmsKioskFullViewStyle">
+  html, body {
+    height: auto !important;
+    min-height: 100vh !important;
+    max-height: none !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    position: static !important;
+    padding-bottom: 90px !important;
+  }
+  .card, .card *, div, span, button, input, label, select, section, main {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  /* Ensure service & directorate cards wrap cleanly without clipping */
+  [class*="grid" i], [class*="cards" i], [class*="list" i] {
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+  button, a.btn, [class*="btn" i], .service-card, .service-btn {
+    white-space: normal !important;
+    word-break: break-word !important;
+    line-height: 1.3 !important;
+    height: auto !important;
+    min-height: 44px !important;
+  }
+  /* Keep bottom floating bars/footers from covering kiosk action buttons */
+  [style*="position: fixed"][style*="bottom: 0"],
+  [style*="position:fixed"][style*="bottom:0"] {
+    z-index: 20 !important;
+  }
+  @media print {
+    html, body {
+      padding-bottom: 0 !important;
+      overflow: visible !important;
+    }
+  }
+</style>
+
+<script id="qmsKioskFullViewScript">
+(function() {
+  function ensureKioskFullyVisible() {
+    document.querySelectorAll("div, section, main, article").forEach(function(el) {
+      if (!el || !el.style) return;
+      var st = window.getComputedStyle(el);
+      var rect = el.getBoundingClientRect();
+      // Unlock tall containers that clip inner kiosk cards
+      if ((st.overflowY === "hidden" || st.overflowY === "clip") && rect.height > 260) {
+        el.style.setProperty("overflow-y", "visible", "important");
+        el.style.setProperty("max-height", "none", "important");
+        el.style.setProperty("height", "auto", "important");
+      }
+    });
+  }
+
+  ensureKioskFullyVisible();
+  setInterval(ensureKioskFullyVisible, 1500);
+})();
+</script>
+<!-- QMS_KIOSK_FULL_VIEW_END -->
+
 </body>
 </html>
