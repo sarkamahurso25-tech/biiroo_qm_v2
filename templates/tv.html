@@ -1053,319 +1053,192 @@
 
 
 
-<!-- QMS_TV_MASTER_SYNC_START -->
-<style id="qmsTvMasterSyncStyle">
+
+
+
+<!-- QMS_TV_SINGLE_CLEAN_FIX_START -->
+<style id="qmsTvSingleCleanStyle">
   body {
-    padding-bottom: 58px !important;
+    padding-bottom: 54px !important;
     overflow-x: hidden !important;
   }
-  /* Prevent top header items (Room, Full Screen, Sync) from overlapping */
-  header, .topbar, .top-bar, .tv-header {
+
+  /* 1. Header: keep LIVE QUEUE DISPLAY on left and Full Screen + clock + LIVE neatly on right */
+  .tv-header {
     display: flex !important;
     flex-wrap: wrap !important;
     align-items: center !important;
     justify-content: space-between !important;
+    gap: 10px !important;
+    padding-right: 6px !important;
+  }
+  .tv-meta {
+    display: flex !important;
+    align-items: center !important;
     gap: 8px !important;
+    flex-wrap: wrap !important;
   }
-  /* Active Employee Card (bottom-right above ticker) */
-  #qmsTvActiveEmpCard {
-    position: fixed;
-    right: 12px;
-    bottom: 50px;
-    z-index: 9990;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 8px 14px;
-    border-radius: 14px;
-    background: rgba(15, 23, 42, 0.95);
-    border: 2px solid #38bdf8;
-    color: #f8fafc;
-    max-width: 350px;
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
-  }
-  #qmsTvActiveEmpAvatar {
-    width: 54px;
-    height: 54px;
-    border-radius: 50%;
-    overflow: hidden;
-    flex-shrink: 0;
-    border: 2px solid #22c55e;
-    background: #1e293b;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 800;
-    font-size: 18px;
-    color: #fff;
-  }
-  #qmsTvActiveEmpAvatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-  #qmsTvActiveEmpBadge {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: #16a34a;
-    color: #fff;
-    font-size: 11px;
-    font-weight: 800;
-  }
-  #qmsTvActiveEmpName {
-    font-size: 16px;
-    font-weight: 800;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  #qmsTvActiveEmpSub {
-    font-size: 12px;
-    color: #cbd5e1;
+  #qmsTopFsBtn {
+    position: static !important;
+    margin: 0 !important;
+    padding: 5px 10px !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    border-radius: 8px !important;
+    border: 1px solid #38bdf8 !important;
+    background: #0f172a !important;
+    color: #f8fafc !important;
+    cursor: pointer !important;
+    z-index: 20 !important;
   }
 
-  /* Newly Printed & Waiting Tickets paired with Assigned Employee & Counter */
-  #qmsTvPairedTicketsBox {
-    margin: 12px 14px 72px 14px;
-    padding: 12px;
-    border-radius: 14px;
-    background: rgba(15, 23, 42, 0.92);
-    border: 1px solid rgba(56, 189, 248, 0.5);
-    color: #f8fafc;
+  /* 2. Bottom counter/employee card sits cleanly above the LIVE ticker bar */
+  #qmsTvCounterFooterCard {
+    position: fixed !important;
+    left: 10px !important;
+    right: 10px !important;
+    bottom: 46px !important;
+    z-index: 9990 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    padding: 8px 14px !important;
+    border-radius: 12px !important;
+    background: rgba(15, 23, 42, 0.94) !important;
+    border: 1.5px solid #38bdf8 !important;
+    color: #f8fafc !important;
   }
-  #qmsTvPairedTicketsHeader {
-    font-size: 12px;
-    font-weight: 800;
-    color: #38bdf8;
-    margin-bottom: 8px;
-    letter-spacing: 0.4px;
-    text-transform: uppercase;
-  }
-  #qmsTvPairedTicketsGrid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
-    gap: 8px;
-  }
-  .qms-tv-pair-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 8px 10px;
-    border-radius: 10px;
-    background: #1e293b;
-    border: 1px solid #475569;
-  }
-  .qms-tv-pair-av {
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    overflow: hidden;
-    flex-shrink: 0;
-    border: 2px solid #22c55e;
-    background: #0f172a;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 800;
-    font-size: 14px;
-    color: #fff;
-  }
-  .qms-tv-pair-av img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
+  .tv-wrap {
+    padding-bottom: 112px !important;
   }
 
-  /* Single Clean LIVE Bottom Ticker */
-  #qmsTvLiveTickerBar {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 40px;
-    z-index: 9999;
-    display: flex;
-    align-items: stretch;
-    background: #020617;
-    border-top: 2px solid #22c55e;
-    overflow: hidden;
+  /* 3. Single LIVE ticker bar locked cleanly at bottom: 0 */
+  #qmsTvSingleTicker {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    height: 38px !important;
+    z-index: 9999 !important;
+    display: flex !important;
+    align-items: stretch !important;
+    background: #020617 !important;
+    border-top: 2px solid #22c55e !important;
+    overflow: hidden !important;
   }
-  #qmsTvLiveTickerTag {
-    flex-shrink: 0;
-    padding: 0 12px;
-    display: flex;
-    align-items: center;
-    background: #16a34a;
-    color: #fff;
-    font-size: 12px;
-    font-weight: 900;
+  #qmsTvSingleTickerBadge {
+    flex-shrink: 0 !important;
+    padding: 0 12px !important;
+    display: flex !important;
+    align-items: center !important;
+    background: #16a34a !important;
+    color: #ffffff !important;
+    font-size: 12px !important;
+    font-weight: 900 !important;
   }
-  #qmsTvLiveTickerTrack {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
+  #qmsTvSingleTickerTrack {
+    flex: 1 !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    display: flex !important;
+    align-items: center !important;
   }
-  #qmsTvLiveTickerText {
-    display: inline-block;
-    white-space: nowrap;
-    font-size: 16px;
-    font-weight: 700;
-    color: #f8fafc;
-    animation: qmsTvTickerRun 26s linear infinite;
+  #qmsTvSingleTickerMarquee {
+    width: 100% !important;
+    max-height: 36px !important;
+    overflow: hidden !important;
+    color: #f8fafc !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
   }
-  @keyframes qmsTvTickerRun {
-    0%   { transform: translateX(65%); }
-    100% { transform: translateX(-100%); }
+
+  /* 4. Video mode: keep media clear and overlays compact & non-overlapping */
+  body.qms-tv-video-playing #tvMediaStage {
+    position: relative !important;
+    z-index: 2 !important;
+    max-height: 46vh !important;
+    overflow: hidden !important;
+    border-radius: 12px !important;
+    margin-bottom: 10px !important;
   }
+  body.qms-tv-video-playing #tvMediaStage video {
+    width: 100% !important;
+    max-height: 46vh !important;
+    object-fit: cover !important;
+    display: block !important;
+  }
+  body.qms-tv-video-playing .hero-card {
+    padding: 12px 16px !important;
+    background: rgba(15, 23, 42, 0.82) !important;
+  }
+  body.qms-tv-video-playing #qmsTvCounterFooterCard {
+    background: rgba(15, 23, 42, 0.80) !important;
+  }
+
   @media print {
-    #qmsTvActiveEmpCard, #qmsTvPairedTicketsBox, #qmsTvLiveTickerBar { display: none !important; }
+    #qmsTopFsBtn, #qmsTvCounterFooterCard, #qmsTvSingleTicker { display: none !important; }
   }
 </style>
 
-<div id="qmsTvActiveEmpCard">
-  <div id="qmsTvActiveEmpAvatar"><span id="qmsTvActiveEmpInit">QM</span></div>
+<div id="qmsTvCounterFooterCard">
   <div style="min-width:0;">
-    <span id="qmsTvActiveEmpBadge">COUNTER #1</span>
-    <div id="qmsTvActiveEmpName">Hojjetaa Kaawuntarii</div>
-    <div id="qmsTvActiveEmpSub">Tikkeettii: ---</div>
+    <div id="qmsTvFooterEmpName" style="font-size:14px;font-weight:800;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Hojjetaa Kaawuntarii</div>
+    <div id="qmsTvFooterService" style="font-size:12px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Eegaa jira</div>
+  </div>
+  <div id="qmsTvFooterCounter" style="flex-shrink:0;padding:4px 10px;border-radius:999px;background:#16a34a;color:#fff;font-size:12px;font-weight:800;">COUNTER ---</div>
+</div>
+
+<div id="qmsTvSingleTicker">
+  <div id="qmsTvSingleTickerBadge">LIVE</div>
+  <div id="qmsTvSingleTickerTrack">
+    <marquee id="qmsTvSingleTickerMarquee" behavior="scroll" direction="left" scrollamount="5">Baga Nagaan Dhuftan!</marquee>
   </div>
 </div>
 
-<div id="qmsTvPairedTicketsBox">
-  <div id="qmsTvPairedTicketsHeader">TIKKEETTII HAARAA & HOJJETAA ITTI MURAME</div>
-  <div id="qmsTvPairedTicketsGrid"><div style="font-size:12px;color:#94a3b8;">Eegamaa jira...</div></div>
-</div>
-
-<div id="qmsTvLiveTickerBar">
-  <div id="qmsTvLiveTickerTag">LIVE</div>
-  <div id="qmsTvLiveTickerTrack"><span id="qmsTvLiveTickerText">Baga Nagaan Dhuftan!</span></div>
-</div>
-
-<script id="qmsTvMasterSyncScript">
+<script id="qmsTvSingleCleanScript">
 (function() {
-  document.querySelectorAll("marquee, .ticker, .ticker-bar, .marquee, .marquee-bar").forEach(function(el) {
-    if (!el.closest("#qmsTvLiveTickerBar")) el.style.display = "none";
-  });
-
-  function resolvePhoto(src) {
-    if (!src) return "";
-    src = String(src).trim();
-    if (!src || src === "None" || src === "null" || src === "undefined") return "";
-    if (src.startsWith("http://") || src.startsWith("https://") || src.startsWith("/")) return src;
-    if (src.startsWith("static/")) return "/" + src;
-    return "/uploads/" + encodeURIComponent(src);
-  }
-
-  function getInitials(name) {
-    var parts = String(name || "QM").trim().split(/\s+/).filter(Boolean);
-    return parts.length ? parts.slice(0, 2).map(function(p) { return p[0].toUpperCase(); }).join("") : "QM";
-  }
-
-  function renderAvatar(el, name, url) {
-    if (!el) return;
-    if (url) {
-      el.innerHTML =
-        '<img src="' + url + '" alt="' + name + '" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />' +
-        '<span style="display:none;width:100%;height:100%;align-items:center;justify-content:center;">' + getInitials(name) + '</span>';
-    } else {
-      el.innerHTML = '<span>' + getInitials(name) + '</span>';
+  // Move #qmsTopFsBtn into .tv-meta so it never overlaps .tv-title
+  function placeFullscreenBtn() {
+    var btn = document.getElementById("qmsTopFsBtn");
+    var meta = document.querySelector(".tv-meta");
+    if (btn && meta && btn.parentElement !== meta) {
+      meta.insertBefore(btn, meta.firstChild);
     }
   }
 
-  function pollTvActiveAndTicker() {
+  // Detect active video in #tvMediaStage or anywhere on TV
+  function checkVideoPlaying() {
+    var vids = Array.prototype.slice.call(document.querySelectorAll("video"));
+    var activeVid = vids.some(function(v) {
+      var st = window.getComputedStyle(v);
+      var r = v.getBoundingClientRect();
+      return st.display !== "none" && st.visibility !== "hidden" && (r.width > 50 || !v.paused);
+    });
+    if (activeVid) {
+      document.body.classList.add("qms-tv-video-playing");
+    } else {
+      document.body.classList.remove("qms-tv-video-playing");
+    }
+  }
+
+  // Sync bottom counter card & ticker from /api/tv/active and /api/ticker-text
+  function syncFooterAndTicker() {
+    placeFullscreenBtn();
+    checkVideoPlaying();
+
     fetch("/api/tv/active?t=" + Date.now(), { cache: "no-store" })
       .then(function(r) { return r.json(); })
-      .then(function(data) {
-        if (!data) return;
-
-        var counters = Array.isArray(data.counters) ? data.counters : [];
-        var byCounter = {};
-        var byService = {};
-        counters.forEach(function(c) {
-          var cn = String(c.counter_number || c.id || "").trim();
-          if (cn) byCounter[cn] = c;
-          if (c.service_id != null && !byService[String(c.service_id)]) {
-            byService[String(c.service_id)] = c;
-          }
-        });
-
-        // 1. Update bottom-right active employee card
-        var active = data.active || (Array.isArray(data.recent) && data.recent[0]) || counters[0] || null;
-        if (active) {
-          var cNo = String(active.counter_number || "1").trim();
-          var cRef = byCounter[cNo] || {};
-          var empName = active.employee_name || cRef.employee_name || ("Hojjetaa Kaawuntarii #" + cNo);
-          var empPhoto = resolvePhoto(active.employee_photo || cRef.employee_photo || "");
-          var tktNum = active.ticket_number || active.current_ticket_number || "";
-          document.getElementById("qmsTvActiveEmpBadge").textContent = "COUNTER #" + cNo;
-          document.getElementById("qmsTvActiveEmpName").textContent = empName;
-          document.getElementById("qmsTvActiveEmpSub").textContent = tktNum ? ("Tikkeettii: " + tktNum) : ("Kaawuntarii #" + cNo);
-          renderAvatar(document.getElementById("qmsTvActiveEmpAvatar"), empName, empPhoto);
-        }
-
-        // 2. Pair all waiting + active/recent printed tickets with assigned employee & counter
-        var combined = [];
-        if (data.active) combined.push(data.active);
-        if (Array.isArray(data.waiting)) combined = combined.concat(data.waiting);
-        if (Array.isArray(data.recent)) combined = combined.concat(data.recent);
-
-        var seen = {};
-        var paired = [];
-        combined.forEach(function(t) {
-          if (!t || !t.ticket_number) return;
-          var code = String(t.ticket_number).trim();
-          if (!code || seen[code]) return;
-          seen[code] = true;
-
-          var assignedCounter =
-            (t.counter_number != null ? byCounter[String(t.counter_number)] : null) ||
-            (t.service_id != null ? byService[String(t.service_id)] : null) ||
-            counters[0] || {};
-
-          var cn = String(t.counter_number || assignedCounter.counter_number || "1").trim();
-          var ename = t.employee_name || assignedCounter.employee_name || ("Hojjetaa Kaawuntarii #" + cn);
-          var ephoto = resolvePhoto(t.employee_photo || assignedCounter.employee_photo || "");
-          var svc = String(t.service_name || t.status || "waiting").trim();
-
-          paired.push({
-            code: code,
-            status: String(t.status || "waiting").toUpperCase(),
-            cn: cn,
-            ename: ename,
-            ephoto: ephoto,
-            svc: svc
-          });
-        });
-
-        var grid = document.getElementById("qmsTvPairedTicketsGrid");
-        if (!paired.length) {
-          grid.innerHTML = '<div style="font-size:12px;color:#94a3b8;">Tikkeettiin haaraa murame hin jiru</div>';
-        } else {
-          grid.innerHTML = paired.slice(0, 10).map(function(p) {
-            var avHtml = p.ephoto
-              ? ('<img src="' + p.ephoto + '" alt="' + p.ename + '" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />' +
-                 '<span style="display:none;width:100%;height:100%;align-items:center;justify-content:center;">' + getInitials(p.ename) + '</span>')
-              : ('<span>' + getInitials(p.ename) + '</span>');
-
-            return (
-              '<div class="qms-tv-pair-item">' +
-                '<div class="qms-tv-pair-av">' + avHtml + '</div>' +
-                '<div style="min-width:0;flex:1;">' +
-                  '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">' +
-                    '<strong style="font-size:15px;color:#fff;">' + p.code + '</strong>' +
-                    '<span style="font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;background:#16a34a;color:#fff;">COUNTER #' + p.cn + '</span>' +
-                  '</div>' +
-                  '<div style="font-size:13px;font-weight:700;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + p.ename + '</div>' +
-                  '<div style="font-size:11px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + p.svc + ' • ' + p.status + '</div>' +
-                '</div>' +
-              '</div>'
-            );
-          }).join("");
+      .then(function(d) {
+        if (!d) return;
+        var act = d.active || (Array.isArray(d.recent) && d.recent[0]) || null;
+        var empEl = document.getElementById("qmsTvFooterEmpName");
+        var svcEl = document.getElementById("qmsTvFooterService");
+        var cntEl = document.getElementById("qmsTvFooterCounter");
+        if (act) {
+          if (empEl) empEl.textContent = act.employee_name || ("Kaawuntarii #" + (act.counter_number || ""));
+          if (svcEl) svcEl.textContent = (act.ticket_number ? ("Tikkeettii: " + act.ticket_number + " • ") : "") + (act.service_name || "");
+          if (cntEl) cntEl.textContent = act.counter_number ? ("COUNTER #" + act.counter_number) : "COUNTER ---";
         }
       })
       .catch(function() {});
@@ -1373,178 +1246,24 @@
     fetch("/api/ticker-text?t=" + Date.now(), { cache: "no-store" })
       .then(function(r) { return r.json(); })
       .then(function(cfg) {
-        var bar = document.getElementById("qmsTvLiveTickerBar");
-        var sp = document.getElementById("qmsTvLiveTickerText");
+        var bar = document.getElementById("qmsTvSingleTicker");
+        var mq = document.getElementById("qmsTvSingleTickerMarquee");
         if (!cfg || !cfg.ok) return;
-        bar.style.display = (cfg.enabled === false) ? "none" : "flex";
-        if (cfg.text && String(cfg.text).trim()) sp.textContent = String(cfg.text).trim();
-        var spd = parseInt(cfg.speed || 26, 10) || 26;
-        sp.style.animationDuration = spd + "s";
-      })
-      .catch(function() {});
-  }
-
-  pollTvActiveAndTicker();
-  setInterval(pollTvActiveAndTicker, 2000);
-})();
-</script>
-<!-- QMS_TV_MASTER_SYNC_END -->
-
-
-<!-- QMS_STOP_OLD_RECORDED_AUDIO_START -->
-<script id="qmsStopOldRecordedAudioScript">
-(function() {
-  // Pause & clear any pre-existing audio/voice queues on load
-  try {
-    localStorage.removeItem("qms_voice_queue");
-    localStorage.removeItem("qms_played_voice_ids");
-    localStorage.removeItem("last_voice_id");
-    sessionStorage.removeItem("qms_voice_queue");
-  } catch (e) {}
-
-  function silenceLegacyAudio() {
-    document.querySelectorAll("audio").forEach(function(a) {
-      try {
-        a.pause();
-        a.autoplay = false;
-        a.currentTime = 0;
-      } catch (e) {}
-    });
-  }
-
-  silenceLegacyAudio();
-  window.addEventListener("load", function() {
-    silenceLegacyAudio();
-    // Mark current max voice event id so old historical events are not replayed
-    fetch("/api/voice/events?since_id=0", { cache: "no-store" })
-      .then(function(r) { return r.json(); })
-      .then(function(d) {
-        var evs = Array.isArray(d) ? d : (Array.isArray(d && d.events) ? d.events : []);
-        if (evs.length) {
-          var maxId = evs.reduce(function(m, x) {
-            var id = parseInt(x.id || 0, 10) || 0;
-            return id > m ? id : m;
-          }, 0);
-          try {
-            localStorage.setItem("qms_last_seen_voice_id", String(maxId));
-          } catch (e) {}
+        if (bar) bar.style.display = (cfg.enabled === false) ? "none" : "flex";
+        if (mq && cfg.text && String(cfg.text).trim()) {
+          var nextText = String(cfg.text).trim();
+          if (mq.textContent !== nextText) mq.textContent = nextText;
         }
       })
       .catch(function() {});
-  });
+  }
+
+  setTimeout(placeFullscreenBtn, 400);
+  syncFooterAndTicker();
+  setInterval(syncFooterAndTicker, 2500);
 })();
 </script>
-<!-- QMS_STOP_OLD_RECORDED_AUDIO_END -->
-
-
-<!-- QMS_TV_COUNTER_AND_VIDEO_FIX_START -->
-<style id="qmsTvCounterAndVideoFixStyle">
-  /* 1. Fix top header so Full Screen never overlaps LIVE QUEUE DISPLAY */
-  header, .topbar, .top-bar, .tv-header {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 8px !important;
-    padding-right: 8px !important;
-  }
-  header button, .topbar button, .tv-header button,
-  header a, .topbar a, .tv-header a {
-    position: relative !important;
-    z-index: 5 !important;
-    flex-shrink: 0 !important;
-  }
-
-  /* 2. Keep bottom counter card cleanly above LIVE ticker bar */
-  #qmsTvActiveEmpCard, #qmsCleanEmpCard {
-    position: fixed !important;
-    left: 10px !important;
-    right: 10px !important;
-    bottom: 48px !important;
-    max-width: none !important;
-    z-index: 9990 !important;
-    padding: 8px 12px !important;
-    border-radius: 12px !important;
-  }
-
-  /* Add enough bottom space so scroll cards never sit under fixed card + ticker */
-  #qmsTvPairedTicketsBox, #qmsCleanPairedBox {
-    margin: 10px 10px 126px 10px !important;
-  }
-
-  /* 3. When a video is playing/visible on TV, keep overlays compact & semi-transparent */
-  body.qms-video-active #qmsTvPairedTicketsBox,
-  body.qms-video-active #qmsCleanPairedBox {
-    background: rgba(15, 23, 42, 0.72) !important;
-    padding: 8px 10px !important;
-    margin-bottom: 118px !important;
-  }
-  body.qms-video-active #qmsTvActiveEmpCard,
-  body.qms-video-active #qmsCleanEmpCard {
-    background: rgba(15, 23, 42, 0.78) !important;
-    backdrop-filter: blur(4px);
-  }
-  body.qms-video-active video {
-    z-index: 1 !important;
-    max-height: 55vh !important;
-    object-fit: cover !important;
-  }
-
-  /* 4. Keep LIVE ticker cleanly locked at very bottom */
-  #qmsTvLiveTickerBar, #qmsCleanTickerBar, #qmsTvBottomTickerWrap {
-    position: fixed !important;
-    left: 0 !important;
-    right: 0 !important;
-    bottom: 0 !important;
-    height: 40px !important;
-    z-index: 9999 !important;
-  }
-  @media print {
-    #qmsTvActiveEmpCard, #qmsCleanEmpCard,
-    #qmsTvPairedTicketsBox, #qmsCleanPairedBox,
-    #qmsTvLiveTickerBar, #qmsCleanTickerBar, #qmsTvBottomTickerWrap {
-      display: none !important;
-    }
-  }
-</style>
-
-<script id="qmsTvCounterAndVideoFixScript">
-(function() {
-  function syncTvVideoState() {
-    var vids = Array.prototype.slice.call(document.querySelectorAll("video"));
-    var hasVisibleVideo = vids.some(function(v) {
-      var st = window.getComputedStyle(v);
-      var r = v.getBoundingClientRect();
-      return st.display !== "none" && st.visibility !== "hidden" && (r.width > 40 || !v.paused);
-    });
-    if (hasVisibleVideo) {
-      document.body.classList.add("qms-video-active");
-    } else {
-      document.body.classList.remove("qms-video-active");
-    }
-
-    // Ensure header title and Full Screen button do not overlap
-    var header = document.querySelector("header, .topbar, .top-bar, .tv-header");
-    if (header) {
-      var children = Array.prototype.slice.call(header.children || []);
-      for (var i = 0; i < children.length; i++) {
-        for (var j = i + 1; j < children.length; j++) {
-          var a = children[i].getBoundingClientRect();
-          var b = children[j].getBoundingClientRect();
-          if (a.width > 0 && b.width > 0 && !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom)) {
-            children[j].style.setProperty("margin-top", "6px", "important");
-            children[j].style.setProperty("position", "relative", "important");
-          }
-        }
-      }
-    }
-  }
-
-  syncTvVideoState();
-  setInterval(syncTvVideoState, 1200);
-})();
-</script>
-<!-- QMS_TV_COUNTER_AND_VIDEO_FIX_END -->
+<!-- QMS_TV_SINGLE_CLEAN_FIX_END -->
 
 </body>
 </html>
