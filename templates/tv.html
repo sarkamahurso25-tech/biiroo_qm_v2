@@ -2014,5 +2014,98 @@
 </script>
 <!-- QMS_TV_FLICKER_LOCK_END -->
 
+
+<!-- QMS_TV_REMOVE_FALLBACK_OFFICER_ROWS_START -->
+<script id="qmsTvRemoveFallbackOfficerRowsScript">
+(function() {
+  function esc(v) {
+    return String(v == null ? "" : v)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function photoUrl(raw) {
+    if (!raw) return "";
+    var s = String(raw).trim();
+    if (!s || s === "None" || s === "null" || s === "undefined") return "";
+    if (s.startsWith("http://") || s.startsWith("https://") || s.startsWith("/")) {
+      return s + (s.indexOf("?") === -1 ? "?v=" + Date.now() : "");
+    }
+    if (s.startsWith("static/")) return "/" + s + "?v=" + Date.now();
+    return "/uploads/" + encodeURIComponent(s) + "?v=" + Date.now();
+  }
+
+  function isRealOfficerName(name) {
+    if (!name) return false;
+    var n = String(name).trim();
+    if (!n || n === "---") return false;
+    return !/^(ሰራተኛ|Hojjetaa|Officer|Ticket|T)$/i.test(n);
+  }
+
+  function renderOnlyRealOfficersInTable() {
+    var bodyEl = document.getElementById("qmsTvUnifiedBody");
+    if (!bodyEl) return;
+
+    fetch("/api/tv/active?t=" + Date.now(), { cache: "no-store" })
+      .then(function(r) { return r.json(); })
+      .then(function(d) {
+        if (!d) return;
+        var counters = Array.isArray(d.counters) ? d.counters : [];
+        var activeList = Array.isArray(d.active_tickets) ? d.active_tickets : [];
+        var recList = Array.isArray(d.recent) ? d.recent : [];
+
+        var byCounter = {};
+        activeList.concat(recList).forEach(function(t) {
+          var cid = Number(t.counter_id || t.counter_number || 0);
+          if (cid && !byCounter[cid]) byCounter[cid] = t;
+        });
+
+        var rows = [];
+        counters.forEach(function(c) {
+          var emp = c.employee_name || "";
+          if (!isRealOfficerName(emp)) return;
+          var cidKey = Number(c.id || c.counter_number || 0);
+          var tObj = byCounter[cidKey] || byCounter[Number(c.counter_number || 0)] || null;
+          var tkt = (tObj && tObj.ticket_number) ? tObj.ticket_number : "---";
+          var svc = (tObj && tObj.service_name) || c.service_name || "---";
+          var ph = c.phone || (tObj && tObj.phone) || "";
+          var pUrl = photoUrl(c.employee_photo || (tObj && tObj.employee_photo) || "");
+          var cntLbl = "ካውንተር " + (c.counter_number || c.id || "");
+
+          var avHtml = pUrl
+            ? '<img class="qms-tv-u-avatar" src="' + esc(pUrl) + '" alt="' + esc(emp) + '" />'
+            : '<div class="qms-tv-u-avatar" style="display:flex;align-items:center;justify-content:center;font-weight:900;color:#1d4ed8;">' + esc(c.counter_number || "#") + '</div>';
+
+          rows.push(
+            '<div class="qms-tv-unified-row">' +
+              '<div class="qms-tv-u-emp">' +
+                avHtml +
+                '<div style="min-width:0;">' +
+                  '<div class="qms-tv-u-name">' + esc(emp) + '</div>' +
+                  (ph ? '<div class="qms-tv-u-phone">📞 ' + esc(ph) + '</div>' : '') +
+                '</div>' +
+              '</div>' +
+              '<div class="qms-tv-u-tkt">' + esc(tkt) + '</div>' +
+              '<div class="qms-tv-u-svc">' + esc(svc) + '</div>' +
+              '<div class="qms-tv-u-cnt">' + esc(cntLbl) + '</div>' +
+            '</div>'
+          );
+        });
+
+        if (rows.length > 0) {
+          bodyEl.innerHTML = rows.join("");
+        }
+      })
+      .catch(function() {});
+  }
+
+  renderOnlyRealOfficersInTable();
+  setInterval(renderOnlyRealOfficersInTable, 2000);
+})();
+</script>
+<!-- QMS_TV_REMOVE_FALLBACK_OFFICER_ROWS_END -->
+
 </body>
 </html>
