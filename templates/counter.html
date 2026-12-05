@@ -418,15 +418,42 @@
       var curLang = "am";
       var currentTicketId = null;
 
+      window.selectedCounterServiceId = "";
       window.selectServiceButton = function(srvId) {
         var target = (srvId === undefined || srvId === null) ? "" : String(srvId);
+        window.selectedCounterServiceId = target;
         var sel = document.getElementById("callServiceSelect");
-        if (sel) sel.value = target;
-        document.querySelectorAll("#serviceButtonsRow .srv-pill-btn").forEach(function(el) {
+        if (sel) {
+          if (target && !Array.from(sel.options).some(function(o) { return String(o.value) === target; })) {
+            var pillEl = document.querySelector('#serviceButtonsRow .srv-pill-btn[data-srv-id="' + target.replace(/"/g, '') + '"]');
+            var opt = document.createElement("option");
+            opt.value = target;
+            opt.textContent = pillEl ? (pillEl.textContent || ("Service " + target)) : ("Service " + target);
+            sel.appendChild(opt);
+          }
+          sel.value = target;
+        }
+        var pills = document.querySelectorAll("#serviceButtonsRow .srv-pill-btn");
+        var matchedAny = false;
+        pills.forEach(function(el) {
           var bId = el.getAttribute("data-srv-id") || "";
-          el.classList.toggle("active", bId === target);
+          var isAct = (bId === target);
+          el.classList.toggle("active", isAct);
+          if (isAct && target !== "") matchedAny = true;
         });
+        if (!matchedAny && target === "") {
+          var autoP = document.querySelector('#serviceButtonsRow .srv-pill-btn[data-srv-id=""]');
+          if (autoP) autoP.classList.add("active");
+        }
       };
+
+      document.addEventListener("click", function(ev) {
+        var pill = ev.target.closest("#serviceButtonsRow .srv-pill-btn");
+        if (!pill) return;
+        ev.preventDefault();
+        var srvId = pill.getAttribute("data-srv-id") || "";
+        window.selectServiceButton(srvId);
+      });
 
       window.syncServiceButtonsFromSelect = function() {
         var sel = document.getElementById("callServiceSelect");
