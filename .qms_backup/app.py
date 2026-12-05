@@ -2536,6 +2536,145 @@ def qms_ticker_text_api():
 # --- QMS_LIVE_TICKER_API_END ---
 
 
+
+# --- QMS_SCREEN_SYNC_ENRICH_START ---
+import sqlite3 as _qms_sqlite3
+
+def _qms_find_db():
+    for cand in ["qms.db", "database.db", "biiroo_qm.db", "instance/qms.db", "instance/database.db"]:
+        p = os.path.join(os.path.dirname(os.path.abspath(__file__)), cand)
+        if os.path.exists(p):
+            return p
+    for root, _, files in os.walk(os.path.dirname(os.path.abspath(__file__))):
+        for fn in files:
+            if fn.endswith(".db") or fn.endswith(".sqlite") or fn.endswith(".sqlite3"):
+                return os.path.join(root, fn)
+    return None
+
+def _qms_build_live_payload():
+    info = {
+        "tickets": [],
+        "waiting_tickets": [],
+        "new_tickets": [],
+        "counters": [],
+        "active_call": None
+    }
+    db_path = _qms_find_db()
+    if not db_path:
+        return info
+    try:
+        conn = _qms_sqlite3.connect(db_path)
+        conn.row_factory = _qms_sqlite3.Row
+        cur = conn.cursor()
+        tables = [r[0] for r in cur.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()]
+
+        # Load employees if an employee/staff/user table exists
+        emp_by_id = {}
+        emp_by_counter = {}
+        for tname in tables:
+            tl = tname.lower()
+            if any(k in tl for k in ["employee", "staff", "worker", "teller", "operator"]):
+                cols = [c[1] for c in cur.execute(f"PRAGMA table_info('{tname}')").fetchall()]
+                rows = [dict(r) for r in cur.execute(f"SELECT * FROM '{tname}'").fetchall()]
+                for r in rows:
+                    name = r.get("name") or r.get("full_name") or r.get("employee_name") or r.get("staff_name") or ""
+                    photo = r.get("photo") or r.get("employee_photo") or r.get("avatar") or r.get("image") or ""
+                    c_no = r.get("counter_number") or r.get("counter_no") or r.get("counter_id") or r.get("counter") or ""
+                    emp_obj = {"employee_name": name, "employee_photo": photo, "counter_number": str(c_no) if c_no else ""}
+                    if r.get("id") is not None:
+                        emp_by_id[str(r.get("id"))] = emp_obj
+                    if c_no:
+                        emp_by_counter[str(c_no)] = emp_obj
+
+        # Load counters
+        for tname in tables:
+            tl = tname.lower()
+            if "counter" in tl and "ticket" not in tl:
+                rows = [dict(r) for r in cur.execute(f"SELECT * FROM '{tname}'").fetchall()]
+                for r in rows:
+                    c_no = str(r.get("number") or r.get("counter_number") or r.get("counter_no") or r.get("id") or "").strip()
+                    emp_id = str(r.get("employee_id") or r.get("staff_id") or r.get("user_id") or "").strip()
+                    emp = emp_by_id.get(emp_id) or emp_by_counter.get(c_no) or {}
+                    emp_name = r.get("employee_name") or r.get("staff_name") or emp.get("employee_name") or ""
+                    emp_photo = r.get("employee_photo") or r.get("photo") or emp.get("employee_photo") or ""
+                    cur_tkt = r.get("current_ticket") or r.get("ticket_number") or r.get("active_ticket") or ""
+                    info["counters"].append({
+                        "counter_number": c_no or "1",
+                        "employee_name": emp_name,
+                        "employee_photo": emp_photo,
+                        "current_ticket": cur_tkt
+                    })
+
+        # Load tickets
+        for tname in tables:
+            tl = tname.lower()
+            if "ticket" in tl or "queue" in tl:
+                rows = [dict(r) for r in cur.execute(f"SELECT * FROM '{tname}' ORDER BY rowid DESC LIMIT 25").fetchall()]
+                if rows and any(("ticket_number" in r or "number" in r or "code" in r or "ticket" in r) for r in rows):
+                    for r in rows:
+                        t_num = str(r.get("ticket_number") or r.get("number") or r.get("code") or r.get("ticket") or "").strip()
+                        if not t_num:
+                            continue
+                        status = str(r.get("status") or r.get("state") or "waiting").strip()
+                        c_no = str(r.get("counter_number") or r.get("counter_no") or r.get("counter") or "1").strip()
+                        emp_id = str(r.get("employee_id") or r.get("staff_id") or "").strip()
+                        emp = emp_by_id.get(emp_id) or emp_by_counter.get(c_no) or {}
+                        emp_name = r.get("employee_name") or r.get("staff_name") or emp.get("employee_name") or ""
+                        emp_photo = r.get("employee_photo") or r.get("photo") or emp.get("employee_photo") or ""
+                        svc = str(r.get("service_name") or r.get("service") or r.get("department") or "").strip()
+                        item = {
+                            "ticket_number": t_num,
+                            "status": status,
+                            "counter_number": c_no,
+                            "employee_name": emp_name,
+                            "employee_photo": emp_photo,
+                            "service_name": svc
+                        }
+                        info["tickets"].append(item)
+                        if status.lower() in ["waiting", "new", "printed", "pending"]:
+                            info["waiting_tickets"].append(item)
+                            info["new_tickets"].append(item)
+                        if status.lower() in ["called", "serving", "active"] and info["active_call"] is None:
+                            info["active_call"] = item
+                    break
+        conn.close()
+    except Exception:
+        pass
+    return info
+
+# Wrap /api/screen-sync response if route exists
+for _rule in list(app.url_map.iter_rules()):
+    if _rule.rule == "/api/screen-sync":
+        _orig_view = app.view_functions[_rule.endpoint]
+        def _wrapped_screen_sync(*args, **kwargs):
+            from flask import jsonify
+            resp = _orig_view(*args, **kwargs)
+            try:
+                if hasattr(resp, "get_json"):
+                    data = resp.get_json(silent=True) or {}
+                elif isinstance(resp, tuple) and len(resp) >= 1 and hasattr(resp[0], "get_json"):
+                    data = resp[0].get_json(silent=True) or {}
+                else:
+                    data = {"ok": True, "state": {}}
+                if not isinstance(data, dict):
+                    data = {"ok": True, "state": {}}
+                st = data.get("state") if isinstance(data.get("state"), dict) else {}
+                pl = st.get("payload") if isinstance(st.get("payload"), dict) else {}
+                live = _qms_build_live_payload()
+                for k, v in live.items():
+                    if not pl.get(k):
+                        pl[k] = v
+                st["payload"] = pl
+                data["state"] = st
+                data.update({k: v for k, v in live.items() if not data.get(k)})
+                return jsonify(data)
+            except Exception:
+                return resp
+        app.view_functions[_rule.endpoint] = _wrapped_screen_sync
+        break
+# --- QMS_SCREEN_SYNC_ENRICH_END ---
+
+
 if __name__ == "__main__":
     init_db()
     app.run(host="0.0.0.0", port=5000, debug=True)

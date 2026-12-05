@@ -3203,5 +3203,152 @@
 </script>
 <!-- QMS_KIOSK_FULL_VIEW_END -->
 
+
+<!-- QMS_GLOBAL_LANGUAGE_SYNC_START -->
+<script id="qmsGlobalLanguageSyncScript">
+(function() {
+  var LANG_KEY = "qms_selected_lang";
+  var DICT = {
+    om: {
+      "Counter # (e.g. 1)": "Lakkoofsa Kaawuntarii (fkn. 1)",
+      "Maqaa Hojjettootaa (Officer)": "Maqaa Hojjetaa Kaawuntarii",
+      "Directorate Filadhu": "Daayirektoreetii Filadhu",
+      "Tajaajila Filadhu": "Tajaajila Filadhu",
+      "Bilbila (fkn +251...)": "Bilbila (fkn +251...)",
+      "Suuraa": "Suuraa Hojjetaa",
+      "አስቀምጥ": "Ol Kaayi",
+      "አርም": "Gulaali",
+      "ሰርዝ": "Haqi",
+      "Full Screen": "Guutummaa Iskiriinii",
+      "LIVE QUEUE DISPLAY": "AGARSIISA TARREE KAAWUNTARII",
+      "NOW SERVING": "AMMA TITA'AA JIRA",
+      "COUNTER / STATUS": "KAAWUNTARII / HAALA",
+      "OTHER TICKETS / WAITING & RECENT": "TIKKEETTIIWWAN BIRAAN / EEGAA JIRAN"
+    },
+    am: {
+      "Lakkoofsa Kaawuntarii (fkn. 1)": "የካውንተር ቁጥር (ምሳሌ 1)",
+      "Maqaa Hojjetaa Kaawuntarii": "የሰራተኛ ስም",
+      "Daayirektoreetii Filadhu": "ዳይሬክቶሬት ይምረጡ",
+      "Tajaajila Filadhu": "አገልግሎት ይምረጡ",
+      "Suuraa Hojjetaa": "የሰራተኛ ፎቶ",
+      "Ol Kaayi": "አስቀምጥ",
+      "Gulaali": "አርም",
+      "Haqi": "ሰርዝ",
+      "Guutummaa Iskiriinii": "ሙሉ ስክሪን",
+      "AGARSIISA TARREE KAAWUNTARII": "LIVE QUEUE DISPLAY",
+      "AMMA TITA'AA JIRA": "በአገልግሎት ላይ",
+      "KAAWUNTARII / HAALA": "ካውንተር / ሁኔታ"
+    },
+    en: {
+      "Lakkoofsa Kaawuntarii (fkn. 1)": "Counter # (e.g. 1)",
+      "Maqaa Hojjetaa Kaawuntarii": "Officer Name",
+      "Daayirektoreetii Filadhu": "Select Directorate",
+      "Tajaajila Filadhu": "Select Service",
+      "Suuraa Hojjetaa": "Officer Photo",
+      "Ol Kaayi": "Save",
+      "Gulaali": "Edit",
+      "Haqi": "Delete",
+      "Guutummaa Iskiriinii": "Full Screen",
+      "AGARSIISA TARREE KAAWUNTARII": "LIVE QUEUE DISPLAY",
+      "AMMA TITA'AA JIRA": "NOW SERVING",
+      "KAAWUNTARII / HAALA": "COUNTER / STATUS"
+    }
+  };
+
+  function getSavedLang() {
+    try {
+      var v = localStorage.getItem(LANG_KEY) || localStorage.getItem("lang") || localStorage.getItem("qms_lang") || "";
+      if (v) return v.toLowerCase();
+      var m = document.cookie.match(/(?:^|;\s*)(?:lang|qms_lang|qms_selected_lang)=([^;]+)/i);
+      if (m && m[1]) return decodeURIComponent(m[1]).toLowerCase();
+    } catch (e) {}
+    return "";
+  }
+
+  function setSavedLang(code) {
+    if (!code) return;
+    code = String(code).toLowerCase();
+    try {
+      localStorage.setItem(LANG_KEY, code);
+      localStorage.setItem("lang", code);
+      localStorage.setItem("qms_lang", code);
+      document.cookie = LANG_KEY + "=" + encodeURIComponent(code) + ";path=/;max-age=31536000";
+    } catch (e) {}
+  }
+
+  function detectLangFromSelect(sel) {
+    if (!sel) return "";
+    var val = String(sel.value || "").toLowerCase();
+    var optText = "";
+    if (sel.selectedIndex >= 0 && sel.options[sel.selectedIndex]) {
+      optText = String(sel.options[sel.selectedIndex].textContent || "").toLowerCase();
+    }
+    if (val.indexOf("om") !== -1 || val.indexOf("oromo") !== -1 || optText.indexOf("oromo") !== -1 || optText.indexOf("afaan") !== -1) return "om";
+    if (val.indexOf("am") !== -1 || val.indexOf("amharic") !== -1 || optText.indexOf("አማርኛ") !== -1 || optText.indexOf("amharic") !== -1) return "am";
+    if (val.indexOf("en") !== -1 || val.indexOf("eng") !== -1 || optText.indexOf("english") !== -1) return "en";
+    return val;
+  }
+
+  function applySelectedLanguage() {
+    var lang = getSavedLang();
+    if (!lang || !DICT[lang]) return;
+    var map = DICT[lang];
+
+    document.querySelectorAll("button, a, label, span, div, h1, h2, h3, h4, option").forEach(function(el) {
+      if (!el || el.children.length > 0) return;
+      var t = (el.textContent || "").trim();
+      if (map[t]) {
+        el.textContent = map[t];
+      }
+    });
+
+    document.querySelectorAll("input, textarea").forEach(function(inp) {
+      var ph = (inp.getAttribute("placeholder") || "").trim();
+      if (map[ph]) {
+        inp.setAttribute("placeholder", map[ph]);
+      }
+    });
+  }
+
+  // Watch any language selector on the page and persist selection system-wide
+  document.addEventListener("change", function(ev) {
+    var target = ev.target;
+    if (!target) return;
+    var idOrName = ((target.id || "") + " " + (target.name || "") + " " + (target.className || "")).toLowerCase();
+    if (idOrName.indexOf("lang") !== -1 || (target.tagName === "SELECT" && Array.prototype.some.call(target.options || [], function(o){
+      var ot = (o.textContent || "").toLowerCase();
+      return ot.indexOf("oromo") !== -1 || ot.indexOf("አማርኛ") !== -1 || ot.indexOf("english") !== -1;
+    }))) {
+      var detected = detectLangFromSelect(target);
+      if (detected) {
+        setSavedLang(detected);
+        applySelectedLanguage();
+      }
+    }
+  });
+
+  // Also capture clicks on language buttons/pills
+  document.addEventListener("click", function(ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest("button, a, [data-lang]") : null;
+    if (!btn) return;
+    var dl = (btn.getAttribute("data-lang") || btn.textContent || "").toLowerCase();
+    if (dl.indexOf("oromo") !== -1 || dl.indexOf("afaan") !== -1 || dl === "om") {
+      setSavedLang("om");
+      setTimeout(applySelectedLanguage, 80);
+    } else if (dl.indexOf("አማርኛ") !== -1 || dl.indexOf("amharic") !== -1 || dl === "am") {
+      setSavedLang("am");
+      setTimeout(applySelectedLanguage, 80);
+    } else if (dl.indexOf("english") !== -1 || dl === "en") {
+      setSavedLang("en");
+      setTimeout(applySelectedLanguage, 80);
+    }
+  });
+
+  setTimeout(applySelectedLanguage, 200);
+  setInterval(applySelectedLanguage, 2000);
+})();
+</script>
+<!-- QMS_GLOBAL_LANGUAGE_SYNC_END -->
+
 </body>
 </html>
