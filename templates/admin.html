@@ -68,6 +68,73 @@
     border-color: #60a5fa;
     color: #ffffff;
   }
+.adm-srv-wrap {
+    width: 100%;
+    flex-basis: 100%;
+    margin-top: 4px;
+    margin-bottom: 4px;
+  }
+  .adm-srv-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px solid #475569;
+    background: #0f172a;
+    color: #f8fafc;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+  }
+  .adm-srv-drawer {
+    display: none;
+    margin-top: 6px;
+    padding: 8px;
+    border-radius: 8px;
+    background: #0f172a;
+    border: 1px solid #334155;
+  }
+  .adm-srv-drawer.open {
+    display: block;
+  }
+  .adm-srv-search {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 6px 9px;
+    margin-bottom: 7px;
+    border-radius: 6px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #f8fafc;
+    font-size: 0.8rem;
+  }
+  .adm-srv-btn-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    max-height: 120px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .adm-srv-pill {
+    border: 1px solid #475569;
+    background: #1e293b;
+    color: #f8fafc;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+    cursor: pointer;
+  }
+  .adm-srv-pill.selected {
+    background: #2563eb;
+    border-color: #60a5fa;
+    color: #ffffff;
+  }
 </style>
 <style id="ltrListsScrollStyle">
   /* List Directorate, Service fi Counter warra haaraa galmaa'an Left-to-Right scroll akka ta'an */
@@ -5333,6 +5400,104 @@
       window.applyCounterServiceIdsToPills(ids);
     }, 80);
   });
+})();
+</script>
+
+
+<script id="qmsCollapsibleServiceSelector">
+(function() {
+  function getLangCode() {
+    try {
+      var l = (localStorage.getItem("qms_sys_lang") || document.documentElement.getAttribute("lang") || "am").toLowerCase();
+      if (l.indexOf("om") === 0 || l.indexOf("oro") === 0) return "om";
+      if (l.indexOf("en") === 0) return "en";
+      return "am";
+    } catch (e) { return "am"; }
+  }
+
+  function updateToggleLabel(wrap) {
+    if (!wrap) return;
+    var toggle = wrap.querySelector(".adm-srv-toggle");
+    var srvSel = document.getElementById("newCounterSrvSelect");
+    if (!toggle || !srvSel) return;
+    var count = Array.from(srvSel.options || []).filter(function(o) { return o.value && o.selected; }).length;
+    var lang = getLangCode();
+    var base = lang === "om" ? "Tajaajiloota Filadhu" : (lang === "en" ? "Select Services" : "አገልግሎቶችን ይምረጡ");
+    var selTxt = lang === "om" ? "filataman" : (lang === "en" ? "selected" : "ተመርጠዋል");
+    var arrow = wrap.querySelector(".adm-srv-drawer")?.classList.contains("open") ? "▴" : "▾";
+    toggle.innerHTML = '<span>' + base + (count > 0 ? ' (' + count + ' ' + selTxt + ')' : '') + '</span><span>' + arrow + '</span>';
+  }
+
+  function ensureCollapsibleUI() {
+    var dirSel = document.getElementById("newCounterDirSelect");
+    var srvSel = document.getElementById("newCounterSrvSelect");
+    var box = document.getElementById("adminSrvButtons");
+    if (!dirSel || !srvSel || !box || !dirSel.parentElement) return;
+
+    var wrap = document.getElementById("admSrvCollapsibleWrap");
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.id = "admSrvCollapsibleWrap";
+      wrap.className = "adm-srv-wrap";
+
+      var toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "adm-srv-toggle";
+      toggle.onclick = function() {
+        var drawer = wrap.querySelector(".adm-srv-drawer");
+        if (drawer) {
+          drawer.classList.toggle("open");
+          updateToggleLabel(wrap);
+        }
+      };
+
+      var drawer = document.createElement("div");
+      drawer.className = "adm-srv-drawer";
+
+      var search = document.createElement("input");
+      search.type = "text";
+      search.className = "adm-srv-search";
+      search.placeholder = "Search / Barbaadi...";
+      search.oninput = function() {
+        var q = (search.value || "").trim().toLowerCase();
+        box.querySelectorAll(".adm-srv-pill").forEach(function(p) {
+          var match = !q || (p.textContent || "").toLowerCase().indexOf(q) !== -1;
+          p.style.display = match ? "" : "none";
+        });
+      };
+
+      drawer.appendChild(search);
+      drawer.appendChild(box);
+      wrap.appendChild(toggle);
+      wrap.appendChild(drawer);
+    }
+
+    if (dirSel.nextElementSibling !== wrap) {
+      dirSel.parentElement.insertBefore(wrap, dirSel.nextElementSibling);
+    }
+
+    var drawerEl = wrap.querySelector(".adm-srv-drawer");
+    if (drawerEl && box.parentElement !== drawerEl) {
+      drawerEl.appendChild(box);
+    }
+
+    if (srvSel.hasAttribute("multiple")) {
+      srvSel.style.setProperty("display", "none", "important");
+    }
+
+    updateToggleLabel(wrap);
+  }
+
+  document.addEventListener("click", function(ev) {
+    if (ev.target.closest(".adm-srv-pill")) {
+      setTimeout(function() {
+        updateToggleLabel(document.getElementById("admSrvCollapsibleWrap"));
+      }, 20);
+    }
+  });
+
+  setInterval(ensureCollapsibleUI, 800);
+  document.addEventListener("DOMContentLoaded", ensureCollapsibleUI);
 })();
 </script>
 
