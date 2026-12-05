@@ -4552,6 +4552,7 @@
 
 
 
+
 <!-- QMS_TOP_BAR_SIDE_BY_SIDE_START -->
 <style id="qmsTopBarSideBySideStyle">
   button[onclick*="theme" i]:not(#qmsTopThemeBtn),
@@ -4565,7 +4566,11 @@
   [id*="sound" i],
   button[id*="Voice" i],
   button[id*="Sound" i],
-  .qms-hidden-section {
+  #qmsAdminBgManager {
+    display: none !important;
+  }
+
+  .qms-hide-unwanted {
     display: none !important;
   }
 
@@ -4643,10 +4648,8 @@
       dirs: "ዳይሬክቶሬቶች",
       srvs: "አገልግሎቶች",
       sysCfg: "የስርዓት ውቅር",
-      perm: "የሚና እና የገጽ ፈቃድ",
       save: "አስቀምጥ",
       saveCfg: "ውቅር አስቀምጥ",
-      savePerm: "ፈቃድ አስቀምጥ",
       reset: "ቅጽ ዳግም አስጀምር",
       delCfg: "ውቅር ሰርዝ",
       edit: "አርም",
@@ -4663,10 +4666,8 @@
       dirs: "Daayirektoreetota",
       srvs: "Tajaajiloota",
       sysCfg: "Qindaa'ina Sirnaa",
-      perm: "Hayyama Gahee fi Fuulaa",
       save: "Ol Kaayi",
       saveCfg: "Qindaa'ina Ol Kaayi",
-      savePerm: "Hayyama Ol Kaayi",
       reset: "Foormii Deebisi",
       delCfg: "Qindaa'ina Haqi",
       edit: "Gulaali",
@@ -4683,10 +4684,8 @@
       dirs: "Directorates",
       srvs: "Services",
       sysCfg: "System Configuration",
-      perm: "Role & Page Permission",
       save: "Save",
       saveCfg: "Save Config",
-      savePerm: "Save Permission",
       reset: "Reset Form",
       delCfg: "Delete Config",
       edit: "Edit",
@@ -4744,18 +4743,23 @@
     return map;
   }
 
-  function hideExtraBlocks() {
-    var keepRe = /Directorates|ዳይሬክቶሬቶች|Daayirektoreetota|Services|አገልግሎቶች|Tajaajiloota|System Configuration|የስርዓት ውቅር|Qindaa'ina Sirnaa/i;
-    var hideRe = /TV\s*—|Live Text|በቀጥታ የሚንቀሳቀስ|Mini Screen|Counters|Role\s*&\s*Page Permission|የሚና እና የገጽ ፈቃድ|Hayyama Gahee|Background Image Manager|Audio|Sagalee|ድምጽ/i;
+  function cleanUnwantedOnly() {
+    // Only hide specific unwanted panels/bars without hiding containers holding Directorates/Services/System Config
+    var keepGuardRe = /newDirName|adminServicesList|cfgDefaultLang|Directorates|ዳይሬክቶሬቶች|Daayirektoreetota|Services|አገልግሎቶች|Tajaajiloota|System Configuration|የስርዓት ውቅር|Qindaa'ina Sirnaa/i;
+    var hideCardRe = /^(Background Image Manager|TV Display Mode|TV\s*—|Live Text|በቀጥታ የሚንቀሳቀስ|Mini Screen|Counters|Role\s*&\s*Page Permission|Audio|Sagalee|ድምጽ)/i;
 
-    document.querySelectorAll("section, .card, .panel, .box, form, div").forEach(function(el) {
-      if (!el || el === document.body || el.id === "qmsTopControlsRow") return;
-      if (el.contains(document.getElementById("qmsTopControlsRow"))) return;
-      var txt = (el.innerText || el.textContent || "").trim();
-      if (!txt || txt.length > 1400) return;
-      var firstLine = txt.split("\n")[0].trim();
-      if (hideRe.test(firstLine) && !keepRe.test(firstLine)) {
-        el.classList.add("qms-hidden-section");
+    document.querySelectorAll("section, .card, .panel, .box").forEach(function(card) {
+      if (!card || card === document.body || card.id === "qmsTopControlsRow") return;
+      if (card.contains(document.getElementById("qmsTopControlsRow"))) return;
+      var fullTxt = (card.innerText || card.textContent || "").trim();
+      if (!fullTxt || keepGuardRe.test(fullTxt)) {
+        card.classList.remove("qms-hide-unwanted");
+        return;
+      }
+      var h = card.querySelector("h1, h2, h3, h4, span, div");
+      var headTxt = h ? (h.textContent || "").trim() : fullTxt.split("\n")[0].trim();
+      if (hideCardRe.test(headTxt)) {
+        card.classList.add("qms-hide-unwanted");
       }
     });
 
@@ -4764,8 +4768,8 @@
       var t = (el.textContent || "").trim();
       if (/^(sound\s*:|rec voice\s*:|am voice\s*:|tap\s*:\s*enable sound)/i.test(t) ||
           /Afaan Oromoo\s*•\s*አማርኛ\s*•\s*English/i.test(t)) {
-        if (el.children.length === 0 || el.tagName === "DIV") {
-          el.classList.add("qms-hidden-section");
+        if (el.children.length === 0) {
+          el.classList.add("qms-hide-unwanted");
         }
       }
     });
@@ -4817,7 +4821,7 @@
         });
       }
 
-      hideExtraBlocks();
+      cleanUnwantedOnly();
     } finally {
       busy = false;
     }
