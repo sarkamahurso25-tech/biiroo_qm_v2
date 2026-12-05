@@ -1,0 +1,4711 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin — Queue Management System</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="manifest" href="/static/manifest.json">
+  <meta name="theme-color" content="#16a34a">
+  <script src="/static/i18n.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 16px; background: #0f172a; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
+    .container { max-width: 1220px; margin: 0 auto; }
+    .top-nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px; }
+    h1 { margin: 0; color: #4ade80; font-size: 1.45rem; }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+    .card h2 { margin: 0 0 12px; font-size: 1.1rem; color: #38bdf8; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; }
+    .color-group { display: inline-flex; align-items: center; gap: 5px; background: #0f172a; border: 1px solid #334155; padding: 5px 8px; border-radius: 8px; font-size: 0.8rem; color: #cbd5e1; }
+    input[type="color"] { width: 32px; height: 26px; padding: 0; border: none; background: transparent; cursor: pointer; }
+    input, select { padding: 8px 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; }
+    button { padding: 8px 12px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; }
+    .btn-save { background: #16a34a; color: #fff; }
+    .btn-edit { background: #eab308; color: #0f172a; }
+    .btn-delete { background: #dc2626; color: #fff; }
+    .btn-open { background: #0284c7; color: #fff; text-decoration: none; padding: 6px 10px; border-radius: 8px; font-size: 0.82rem; font-weight: 700; }
+    .dir-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 8px; border: 1px solid #334155; margin-bottom: 8px; cursor: pointer; background: #0f172a; }
+    .dir-item.active { border-color: #4ade80; background: #14532d; }
+    .badge { background: #334155; color: #f8fafc; padding: 3px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 800; display: inline-flex; align-items: center; gap: 5px; }
+    .swatch { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.4); display: inline-block; }
+    .badge-on { background: #166534; color: #bbf7d0; }
+    .badge-off { background: #7f1d1d; color: #fecaca; }
+    .item-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 10px; border-radius: 10px; background: #0f172a; border: 1px solid #334155; margin-bottom: 8px; }
+    .item-meta { flex: 1; min-width: 240px; }
+    .item-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .check-label { display: inline-flex; align-items: center; gap: 5px; font-size: 0.85rem; color: #cbd5e1; cursor: pointer; }
+    .toast { position: fixed; right: 16px; bottom: 16px; background: #16a34a; color: #fff; padding: 10px 16px; border-radius: 10px; font-weight: 700; display: none; z-index: 9999; box-shadow: 0 8px 20px rgba(0,0,0,0.35); }
+  </style>
+<style id="ltrListsScrollStyle">
+  /* List Directorate, Service fi Counter warra haaraa galmaa'an Left-to-Right scroll akka ta'an */
+  #adminDirsList,
+  #adminServicesList,
+  #adminCountersList {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 8px;
+    direction: ltr;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #adminDirsList .dir-item,
+  #adminServicesList .item-row,
+  #adminCountersList .item-row {
+    flex: 0 0 auto;
+    min-width: 240px;
+    max-width: 320px;
+    margin-bottom: 0;
+  }
+
+  #adminServicesList .item-meta,
+  #adminCountersList .item-meta {
+    min-width: 0;
+  }
+
+  #adminDirsList::-webkit-scrollbar,
+  #adminServicesList::-webkit-scrollbar,
+  #adminCountersList::-webkit-scrollbar {
+    height: 7px;
+  }
+
+  #adminDirsList::-webkit-scrollbar-thumb,
+  #adminServicesList::-webkit-scrollbar-thumb,
+  #adminCountersList::-webkit-scrollbar-thumb {
+    background: #475569;
+    border-radius: 999px;
+  }
+
+  #adminDirsList::-webkit-scrollbar-track,
+  #adminServicesList::-webkit-scrollbar-track,
+  #adminCountersList::-webkit-scrollbar-track {
+    background: #0f172a;
+    border-radius: 999px;
+  }
+</style>
+<style id="qmsShowSoundBarAdminOnly">
+  #qmsVoiceBarV6, #qmsVoiceBarV5, #qmsVoiceBarV4, #qmsVoiceBarV3,
+  [id*="qmsVoiceBar" i], [id*="VoiceControlBar" i] {
+    display: flex !important;
+  }
+</style>
+<style id="qmsAdminOnlyNavStyle">
+  /* Hide global nav/controls everywhere EXCEPT /admin */
+  body:not([data-page="admin"]) #topBarMount,
+  body:not([data-page="admin"]) .top-bar,
+  body:not([data-page="admin"]) .topbar,
+  body:not([data-page="admin"]) .navbar,
+  body:not([data-page="admin"]) .nav-bar,
+  body:not([data-page="admin"]) select[id*="lang" i],
+  body:not([data-page="admin"]) select[class*="lang" i],
+  body:not([data-page="admin"]) button[onclick*="Cover" i],
+  body:not([data-page="admin"]) button[onclick*="Kiosk" i],
+  body:not([data-page="admin"]) button[onclick*="Print" i],
+  body:not([data-page="admin"]) button[onclick*="Counter" i],
+  body:not([data-page="admin"]) button[onclick*="TV" i],
+  body:not([data-page="admin"]) button[onclick*="Admin" i],
+  body:not([data-page="admin"]) button[onclick*="theme" i],
+  body:not([data-page="admin"]) button[onclick*="Light" i],
+  body:not([data-page="admin"]) button[onclick*="Dark" i],
+  body:not([data-page="admin"]) button[onclick*="Sound" i],
+  body:not([data-page="admin"]) button[onclick*="ድምጽ" i] {
+    display: none !important;
+  }
+
+  /* Ensure clean visibility and layout on /admin */
+  body[data-page="admin"] #topBarMount,
+  body[data-page="admin"] .top-bar,
+  body[data-page="admin"] .topbar,
+  body[data-page="admin"] .navbar,
+  body[data-page="admin"] .nav-bar {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+
+  body[data-page="admin"] button,
+  body[data-page="admin"] select {
+    display: inline-flex !important;
+    align-items: center !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+</style>
+<style id="qmsModernTvCounterMiniStyle">
+  @keyframes qmsSoftPulse {
+    0%, 100% { transform: translateY(0px) scale(1); }
+    50% { transform: translateY(-2px) scale(1.012); }
+  }
+
+  @keyframes qmsGentleGlow {
+    0%, 100% { box-shadow: 0 8px 24px rgba(15, 23, 42, 0.28); }
+    50% { box-shadow: 0 12px 30px rgba(34, 197, 94, 0.22); }
+  }
+
+  .qms-modern-surface {
+    border-radius: 16px !important;
+    backdrop-filter: blur(8px);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
+    animation: qmsGentleGlow 4.5s ease-in-out infinite;
+  }
+
+  .qms-subtle-motion {
+    animation: qmsSoftPulse 3.6s ease-in-out infinite;
+  }
+
+  .qms-page-helper-banner {
+    margin: 10px 0 14px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 0.94rem;
+    font-weight: 600;
+    background: rgba(30, 41, 59, 0.82);
+    color: #f8fafc;
+    border-left: 4px solid #22c55e;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .qms-live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(34, 197, 94, 0.18);
+    color: #4ade80;
+    white-space: nowrap;
+  }
+</style>
+<style id="qmsTvStaticAndSmallDisplayStyle">
+  /* Stop continuous text/card bouncing or floating on TV */
+  .qms-subtle-motion,
+  .qms-modern-surface {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  /* Small office wall display / compact screen scaling so text is never tiny */
+  @media (max-width: 768px), (max-height: 600px) {
+    body {
+      font-size: clamp(16px, 2.4vw, 22px) !important;
+    }
+    .qms-page-helper-banner {
+      font-size: clamp(14px, 2vw, 18px) !important;
+      padding: 10px 14px !important;
+    }
+    .qms-live-pill {
+      font-size: clamp(12px, 1.6vw, 15px) !important;
+    }
+  }
+
+  /* Ensure translated elements stay legible and crisp */
+  [data-qms-i18n-applied="1"] {
+    transition: color 0.15s ease;
+  }
+</style>
+<style id="qmsAdminTvPanelStyle">
+  #qmsAdminTvControlCard {
+    margin: 16px 0;
+    padding: 16px;
+    border-radius: 12px;
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+  }
+  #qmsAdminTvControlCard .qms-adm-tv-title {
+    font-size: 1rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  #qmsAdminTvControlCard .qms-adm-tv-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  #qmsAdminTvControlCard button,
+  #qmsAdminTvControlCard label.qms-adm-upload-btn {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: #1e293b;
+    color: #f8fafc;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  #qmsAdminTvControlCard button.active-mode {
+    background: #059669;
+    border-color: #34d399;
+    color: #ffffff;
+  }
+  #qmsAdminTvMediaList {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .qms-adm-media-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #1e293b;
+    font-size: 0.8rem;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+  }
+  .qms-adm-media-item button {
+    padding: 2px 7px !important;
+    background: #7f1d1d !important;
+    border-color: #fca5a5 !important;
+    color: #ffffff !important;
+  }
+</style>
+
+<style id="qmsHideTopLangBanner">
+  /* Hide top language auto-apply notice banner */
+  body > div:first-child,
+  .lang-banner,
+  .language-banner,
+  .auto-lang-banner {
+    display: none !important;
+  }
+</style>
+
+
+</head>
+<body data-page="admin">
+  <div class="container">
+    <div class="top-nav">
+      <h1>QMS Admin — Directorates, Services & Screens</h1>
+      <div class="nav-links">
+        <a href="/">Cover</a>
+        <a href="/tv">TV Screen (/tv)</a>
+        <a href="/mini/1">Mini Screen (/mini)</a>
+        <a href="/counter">Counter</a>
+        <a href="/kiosk">Kiosk</a>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Directorates</h2>
+        <div class="row">
+          <input id="newDirName" type="text" placeholder="Maqaa Directorate haaraa" style="flex:1;">
+          <button class="btn-save" onclick="createDirectorate()">Save</button>
+        </div>
+        <div id="adminDirsList"></div>
+      </div>
+
+      <div class="card">
+        <h2>Services (<span id="selectedDirLabel">---</span>)</h2>
+        <div class="row">
+          <input id="newSrvCode" type="text" placeholder="Code (e.g. SRV)" style="width:110px;">
+          <input id="newSrvName" type="text" placeholder="Maqaa Tajaajilaa" style="flex:1;">
+          <button class="btn-save" onclick="createService()">Save</button>
+        </div>
+        <div id="adminServicesList"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>TV Screen Management (Save / Edit / Delete — /tv)</span>
+        <a class="btn-open" href="/tv" target="_blank">Open /tv</a>
+      </h2>
+      <div class="row">
+        <input id="tvTitleInput" type="text" placeholder="Maqaa TV Screen (e.g. Main Lobby TV)" style="flex:1; min-width:190px;">
+        <select id="tvDirSelect">
+          <option value="">All Directorates</option>
+        </select>
+        <select id="tvThemeSelect" onchange="applyPresetColors('tv', this.value)">
+          <option value="dark">Dark Theme</option>
+          <option value="light">Light Theme</option>
+        </select>
+        <select id="tvLayoutSelect">
+          <option value="grid">Style: Grid</option>
+          <option value="compact">Style: Compact</option>
+          <option value="banner">Style: Banner Focus</option>
+        </select>
+        <select id="tvDirModeSelect">
+          <option value="auto">Live Dir: Auto</option>
+          <option value="ltr">Live Dir: Left-to-Right (LTR)</option>
+          <option value="rtl">Live Dir: Right-to-Left (RTL)</option>
+        </select>
+      </div>
+      <div class="row">
+        <span class="color-group">BG <input id="tvBgColor" type="color" value="#07111f"></span>
+        <span class="color-group">Card <input id="tvCardBgColor" type="color" value="#0f172a"></span>
+        <span class="color-group">Text Color <input id="tvTextColor" type="color" value="#f8fafc"></span>
+        <span class="color-group">Accent <input id="tvAccentColor" type="color" value="#4ade80"></span>
+        <input id="tvTickerInput" type="text" placeholder="Ergaa ticker gadii (filannoo)" style="flex:1; min-width:190px;">
+        <label class="check-label"><input id="tvActiveInput" type="checkbox" checked> Active</label>
+        <button class="btn-save" onclick="saveTvScreen()">Save</button>
+      </div>
+      <div id="adminTvScreensList"></div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>Mini Screen Management (Save / Edit / Delete — /mini)</span>
+        <a class="btn-open" href="/mini/1" target="_blank">Open /mini</a>
+      </h2>
+      <div class="row">
+        <input id="miniTitleInput" type="text" placeholder="Maqaa Mini Screen (e.g. Hall Mini Screen)" style="flex:1; min-width:190px;">
+          <input type="text" id="miniClassRoomInput" placeholder="Class / Room (fkn Class A / Room 102)" style="padding:8px 10px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#f8fafc;">
+          <input type="number" id="miniCounterNumInput" placeholder="Counter No (fkn 1)" min="1" style="width:130px; padding:8px 10px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#f8fafc;">
+        
+        <select id="miniDirSelect">
+          <option value="">All Directorates</option>
+        </select>
+        <select id="miniThemeSelect" onchange="applyPresetColors('mini', this.value)">
+          <option value="dark">Dark Theme</option>
+          <option value="light">Light Theme</option>
+        </select>
+        <select id="miniLayoutSelect">
+          <option value="grid">Style: Grid</option>
+          <option value="compact">Style: Compact</option>
+          <option value="banner">Style: Banner Focus</option>
+        </select>
+        <select id="miniDirModeSelect">
+          <option value="auto">Live Dir: Auto</option>
+          <option value="ltr">Live Dir: Left-to-Right (LTR)</option>
+          <option value="rtl">Live Dir: Right-to-Left (RTL)</option>
+        </select>
+      </div>
+      <div class="row">
+        <span class="color-group">BG <input id="miniBgColor" type="color" value="#07111f"></span>
+        <span class="color-group">Card <input id="miniCardBgColor" type="color" value="#0f172a"></span>
+        <span class="color-group">Text Color <input id="miniTextColor" type="color" value="#f8fafc"></span>
+        <span class="color-group">Accent <input id="miniAccentColor" type="color" value="#4ade80"></span>
+        <label class="check-label"><input id="miniShowCountersInput" type="checkbox" checked> Counters</label>
+        <label class="check-label"><input id="miniShowWaitingInput" type="checkbox" checked> Waiting</label>
+        <label class="check-label"><input id="miniActiveInput" type="checkbox" checked> Active</label>
+        <button class="btn-save" onclick="saveMiniScreen()">Save</button>
+      </div>
+      <div id="adminMiniScreensList"></div>
+    </div>
+
+    <div class="card" id="adminVoiceCard">
+      <h2>Sagalee / Voice Recording &amp; Upload</h2>
+      <div class="row">
+        <button type="button" class="btn-save" id="btnRecordVoice" onclick="toggleAdminVoiceRecord()">Record</button>
+        <button type="button" class="btn-edit" id="btnStopVoice" onclick="stopAdminVoiceRecord()" disabled>Stop</button>
+        <input id="voiceFileInput" type="file" accept="audio/*" style="flex:1; min-width:190px;">
+        <button type="button" class="btn-open" id="btnUploadVoice" onclick="uploadAdminVoice()">Upload</button>
+      </div>
+      <div class="row" id="adminVoicePreviewRow" style="display:none;">
+        <audio id="adminVoiceAudio" controls style="width:100%; max-width:480px;"></audio>
+      </div>
+      <div id="adminVoiceStatus" style="color:#94a3b8; font-size:0.85rem;">Sagalee waraabi ykn faayila sagalee (audio) filachuun Upload tuqi.</div>
+    </div>
+
+    <div class="card" id="adminConfigCard">
+      <h2>System Configuration (Qindaa'ina Sirnaa)</h2>
+      <div class="row">
+        <input id="cfgOrgName" type="text" placeholder="Maqaa Biiroo / Dhaabbataa (e.g. QMS Biyyaalessaa)" style="flex:1; min-width:210px;">
+        <select id="cfgDefaultLang">
+          <option value="om">Afaan Durtii: Afaan Oromoo</option>
+          <option value="am">Afaan Durtii: አማርኛ</option>
+          <option value="en">Afaan Durtii: English</option>
+          <option value="so">Afaan Durtii: Af-Soomaali</option>
+          <option value="ar">Afaan Durtii: العربية</option>
+        </select>
+        <select id="cfgVoiceEnabled">
+          <option value="1">Voice Announcement: On</option>
+          <option value="0">Voice Announcement: Off</option>
+        </select>
+        <input id="cfgTicketPrefix" type="text" placeholder="Prefix (fkn T)" style="width:120px;">
+        <button type="button" class="btn-save" onclick="saveAdminConfig()">Save Config</button>
+      </div>
+      <div class="row">
+        <label class="check-label"><input id="cfgAutoNext" type="checkbox" checked> Auto Next / Call Alert</label>
+        <label class="check-label"><input id="cfgShowTicker" type="checkbox" checked> Show Ticker</label>
+        <button type="button" class="btn-edit" onclick="resetAdminConfigForm()">Reset Form</button>
+        <button type="button" class="btn-delete" onclick="clearAdminConfig()">Delete Config</button>
+      </div>
+      <div id="adminConfigPreview" style="color:#94a3b8; font-size:0.85rem;">Qindaa'inni hin galmaa'ne ykn kan duraanii eegamaa jira.</div>
+    </div>
+
+    <div class="card">
+      <h2>Counters</h2>
+      <div class="row">
+        <input id="newCounterNum" type="number" min="1" placeholder="Counter # (e.g. 1)" style="width:130px;">
+        <input id="newCounterOfficer" type="text" placeholder="Maqaa Hojjettootaa (Officer)" style="flex:1; min-width:170px;">
+        <select id="newCounterDirSelect">
+          <option value="">Directorate Filadhu</option>
+        </select>
+        <select id="newCounterSrvSelect">
+          <option value="">Tajaajila Filadhu</option>
+        </select>
+<input type="tel" id="cntPhoneInput" placeholder="Bilbila (fkn +2519...)" style="padding:8px 10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;">
+<label style="display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#cbd5e1;font-size:0.85rem;cursor:pointer;">
+  <span>Suuraa</span>
+  <input type="file" id="cntPhotoInput" accept="image/*" style="max-width:170px;color:#cbd5e1;font-size:0.78rem;">
+</label>
+
+        <button class="btn-save" onclick="createCounter()">Save</button>
+      </div>
+      <div id="adminCountersList"></div>
+    </div>
+      <div class="card" id="adminRolePermissionCard">
+      <h2>Role &amp; Page Permission (Hayyama Kutaa)</h2>
+      <div class="row">
+        <select id="permRoleSelect">
+          <option value="counter">Role: counter (Fuula Counter qofa)</option>
+          <option value="kiosk">Role: kiosk</option>
+          <option value="tv">Role: tv</option>
+          <option value="mini">Role: mini</option>
+          <option value="admin">Role: admin (Hunda)</option>
+        </select>
+        <input id="permAllowedRoutes" type="text" value="/counter" placeholder="Allowed routes (fkn /counter)" style="flex:1; min-width:200px;">
+        <button type="button" class="btn-save" onclick="saveRolePermission()">Save Permission</button>
+      </div>
+      <div id="rolePermList" style="color:#94a3b8; font-size:0.85rem;">Loading roles...</div>
+    </div>
+</div>
+
+  <div id="adminToast" class="toast"></div>
+
+  <script>
+    let selectedAdminDirId = null;
+    let cachedDirs = [];
+    let cachedTvScreens = [];
+    let cachedMiniScreens = [];
+    let cachedCounters = [];
+
+    function showToast(msg) {
+      const t = document.getElementById("adminToast");
+      if (!t) return;
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { t.style.display = "none"; }, 2200);
+    }
+
+    function escHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function applyPresetColors(prefix, themeVal) {
+      const isLight = themeVal === "light";
+      const bg = document.getElementById(prefix + "BgColor");
+      const card = document.getElementById(prefix + "CardBgColor");
+      const txt = document.getElementById(prefix + "TextColor");
+      if (bg) bg.value = isLight ? "#f1f5f9" : "#07111f";
+      if (card) card.value = isLight ? "#ffffff" : "#0f172a";
+      if (txt) txt.value = isLight ? "#0f172a" : "#f8fafc";
+    }
+
+    function populateDirDropdowns(dirs) {
+      const optionsHtml = `<option value="">All Directorates</option>` + dirs.map(d =>
+        `<option value="${d.id}">${escHtml(d.name)}</option>`
+      ).join("");
+      const counterOptionsHtml = `<option value="">Directorate Filadhu</option>` + dirs.map(d =>
+        `<option value="${d.id}">${escHtml(d.name)}</option>`
+      ).join("");
+
+      const tvSel = document.getElementById("tvDirSelect");
+      const miniSel = document.getElementById("miniDirSelect");
+      const cntDirSel = document.getElementById("newCounterDirSelect");
+      const prevTv = tvSel ? tvSel.value : "";
+      const prevMini = miniSel ? miniSel.value : "";
+      const prevCntDir = cntDirSel ? cntDirSel.value : "";
+
+      if (tvSel) { tvSel.innerHTML = optionsHtml; tvSel.value = prevTv; }
+      if (miniSel) { miniSel.innerHTML = optionsHtml; miniSel.value = prevMini; }
+      if (cntDirSel) {
+        cntDirSel.innerHTML = counterOptionsHtml;
+        cntDirSel.value = prevCntDir || (selectedAdminDirId ? String(selectedAdminDirId) : "");
+        if (!cntDirSel.dataset.boundSrv) {
+          cntDirSel.dataset.boundSrv = "1";
+          cntDirSel.addEventListener("change", () => loadCounterServiceOptions(cntDirSel.value));
+        }
+        loadCounterServiceOptions(cntDirSel.value);
+      }
+    }
+
+    async function loadAdminAll() {
+      const dirsRes = await fetch("/api/directorates?t=" + Date.now(), { cache: "no-store" });
+      const dirs = dirsRes.ok ? await dirsRes.json() : [];
+      cachedDirs = dirs;
+      populateDirDropdowns(dirs);
+
+      if (!selectedAdminDirId && Array.isArray(dirs) && dirs.length) {
+        selectedAdminDirId = dirs[0].id;
+      } else if (selectedAdminDirId && !dirs.some(d => String(d.id) === String(selectedAdminDirId))) {
+        selectedAdminDirId = dirs.length ? dirs[0].id : null;
+      }
+
+      const activeDir = dirs.find(d => String(d.id) === String(selectedAdminDirId));
+      const dirLabelEl = document.getElementById("selectedDirLabel");
+      if (dirLabelEl) dirLabelEl.textContent = activeDir ? activeDir.name : "---";
+
+      const dirsListEl = document.getElementById("adminDirsList");
+      dirsListEl.innerHTML = dirs.length
+        ? dirs.map(d => {
+            const isSel = String(d.id) === String(selectedAdminDirId);
+            return `
+              <div class="dir-item ${isSel ? "active" : ""}" onclick="selectAdminDir(${d.id})">
+                <strong>${escHtml(d.name)}</strong>
+                <div style="display:flex; gap:6px;" onclick="event.stopPropagation();">
+                  <button class="btn-edit" onclick="editDirectorate(${d.id}, '${String(d.name).replace(/'/g, "\\'")}')">Edit</button>
+                  <button class="btn-delete" onclick="deleteDirectorate(${d.id})">Delete</button>
+                </div>
+              </div>
+            `;
+          }).join("")
+        : `<div style="color:#94a3b8;">Directorate hin jiru.</div>`;
+
+      if (selectedAdminDirId) {
+        await loadAdminServices(selectedAdminDirId);
+      } else {
+        document.getElementById("adminServicesList").innerHTML = `<div style="color:#94a3b8;">Directorate filadhu.</div>`;
+      }
+
+      await Promise.all([loadTvScreens(), loadMiniScreens(), loadAdminCounters()]);
+    }
+
+    async function selectAdminDir(dirId) {
+      selectedAdminDirId = dirId;
+      await loadAdminAll();
+    }
+
+    async function createDirectorate() {
+      const input = document.getElementById("newDirName");
+      const name = (input ? input.value : "").trim();
+      if (!name) return;
+      const res = await fetch("/api/directorates", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name })
+      });
+      if (res.ok) {
+        const created = await res.json();
+        selectedAdminDirId = created.id;
+        if (input) input.value = "";
+        showToast("Directorate saved");
+        await loadAdminAll();
+      }
+    }
+
+    async function editDirectorate(id, oldName) {
+      const name = prompt("Maqaa Directorate haaromsi:", oldName);
+      if (!name || !name.trim()) return;
+      const res = await fetch(`/api/directorates/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: name.trim() })
+      });
+      if (res.ok) { showToast("Directorate updated"); await loadAdminAll(); }
+    }
+
+    async function deleteDirectorate(id) {
+      if (!confirm("Directorate kana haquu barbaaddaa?")) return;
+      const res = await fetch(`/api/directorates/${id}`, { method: "DELETE" });
+      if (res.ok) {
+        if (String(selectedAdminDirId) === String(id)) selectedAdminDirId = null;
+        showToast("Directorate deleted");
+        await loadAdminAll();
+      }
+    }
+
+    async function loadAdminServices(dirId) {
+      const res = await fetch(`/api/services?directorate_id=${dirId}&t=${Date.now()}`, { cache: "no-store" });
+      const srvs = res.ok ? await res.json() : [];
+      document.getElementById("adminServicesList").innerHTML = srvs.length
+        ? srvs.map(s => `
+            <div class="item-row">
+              <div class="item-meta">
+                <span class="badge">${escHtml(s.code)}</span>
+                <strong style="margin-left:6px;">${escHtml(s.name)}</strong>
+              </div>
+              <div class="item-actions">
+                <button class="btn-edit" onclick="editService(${s.id}, '${String(s.code).replace(/'/g, "\\'")}', '${String(s.name).replace(/'/g, "\\'")}')">Edit</button>
+                <button class="btn-delete" onclick="deleteService(${s.id})">Delete</button>
+              </div>
+            </div>
+          `).join("")
+        : `<div style="color:#94a3b8;">Directorate kana jalatti tajaajilli hin jiru.</div>`;
+    }
+
+    async function createService() {
+      if (!selectedAdminDirId) { alert("Dura directorate tokko filadhu."); return; }
+      const codeEl = document.getElementById("newSrvCode");
+      const nameEl = document.getElementById("newSrvName");
+      const code = (codeEl ? codeEl.value : "").trim().toUpperCase() || "SRV";
+      const name = (nameEl ? nameEl.value : "").trim();
+      if (!name) { alert("Maqaa tajaajilaa galchi."); return; }
+      const res = await fetch("/api/services", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ directorate_id: selectedAdminDirId, code, name })
+      });
+      if (!res.ok) { alert("Save hin dandeenye."); return; }
+      if (codeEl) codeEl.value = "";
+      if (nameEl) nameEl.value = "";
+      showToast("Service saved");
+      await loadAdminAll();
+    }
+
+    async function editService(id, oldCode, oldName) {
+      const code = prompt("Code:", oldCode);
+      if (code === null) return;
+      const name = prompt("Name:", oldName);
+      if (!name || !name.trim()) return;
+      const res = await fetch(`/api/services/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: code.trim().toUpperCase() || "SRV", name: name.trim() })
+      });
+      if (!res.ok) { alert("Edit hin dandeenye."); return; }
+      showToast("Service updated");
+      await loadAdminAll();
+    }
+
+    async function deleteService(id) {
+      if (!confirm("Tajaajila kana haquu barbaaddaa?")) return;
+      const res = await fetch(`/api/services/${id}`, { method: "DELETE" });
+      if (!res.ok) { alert("Delete hin dandeenye."); return; }
+      showToast("Service deleted");
+      await loadAdminAll();
+    }
+
+    async function loadTvScreens() {
+      const res = await fetch("/api/tv-screens?t=" + Date.now(), { cache: "no-store" });
+      const screens = res.ok ? await res.json() : [];
+      cachedTvScreens = screens;
+      const listEl = document.getElementById("adminTvScreensList");
+      if (!listEl) return;
+      listEl.innerHTML = screens.length
+        ? screens.map(sc => `
+            <div class="item-row">
+              <div class="item-meta">
+                <strong>${escHtml(sc.title)}</strong>
+                <span class="badge" style="margin-left:6px;">Style: ${escHtml(sc.layout_style || "grid")}</span>
+                <span class="badge" style="margin-left:4px;">Dir: ${escHtml((sc.text_dir || "auto").toUpperCase())}</span>
+                <span class="badge ${sc.is_active ? "badge-on" : "badge-off"}" style="margin-left:4px;">${sc.is_active ? "Active" : "Inactive"}</span>
+                <div style="font-size:0.82rem; color:#94a3b8; margin-top:5px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                  <span>Directorate: ${escHtml(sc.directorate_name || "All Directorates")}</span>
+                  <span><i class="swatch" style="background:${escHtml(sc.bg_color || "#07111f")}"></i> BG</span>
+                  <span><i class="swatch" style="background:${escHtml(sc.text_color || "#f8fafc")}"></i> Text</span>
+                  <span><i class="swatch" style="background:${escHtml(sc.accent_color || "#4ade80")}"></i> Accent</span>
+                  ${sc.ticker_text ? `<span>• Ticker: ${escHtml(sc.ticker_text)}</span>` : ""}
+                </div>
+              </div>
+              <div class="item-actions">
+                <a class="btn-open" href="/tv/${sc.id}" target="_blank">Open</a>
+                <button class="btn-edit" onclick="editTvScreen(${sc.id})">Edit</button>
+                <button class="btn-delete" onclick="deleteTvScreen(${sc.id})">Delete</button>
+              </div>
+            </div>
+          `).join("")
+        : `<div style="color:#94a3b8;">TV Screen hin galmaa'ne. Olitti galchuun Save tuqi.</div>`;
+    }
+
+    async function saveTvScreen() {
+      const titleEl = document.getElementById("tvTitleInput");
+      const dirEl = document.getElementById("tvDirSelect");
+      const themeEl = document.getElementById("tvThemeSelect");
+      const layoutEl = document.getElementById("tvLayoutSelect");
+      const dirModeEl = document.getElementById("tvDirModeSelect");
+      const bgEl = document.getElementById("tvBgColor");
+      const cardEl = document.getElementById("tvCardBgColor");
+      const txtEl = document.getElementById("tvTextColor");
+      const accEl = document.getElementById("tvAccentColor");
+      const tickerEl = document.getElementById("tvTickerInput");
+      const activeEl = document.getElementById("tvActiveInput");
+
+      const title = (titleEl ? titleEl.value : "").trim();
+      if (!title) { alert("Maqaa TV Screen galchi."); return; }
+
+      const payload = {
+        title,
+        directorate_id: dirEl && dirEl.value ? Number(dirEl.value) : null,
+        theme: themeEl ? themeEl.value : "dark",
+        layout_style: layoutEl ? layoutEl.value : "grid",
+        text_dir: dirModeEl ? dirModeEl.value : "auto",
+        bg_color: bgEl ? bgEl.value : "#07111f",
+        card_bg_color: cardEl ? cardEl.value : "#0f172a",
+        text_color: txtEl ? txtEl.value : "#f8fafc",
+        accent_color: accEl ? accEl.value : "#4ade80",
+        ticker_text: tickerEl ? tickerEl.value.trim() : "",
+        is_active: activeEl ? activeEl.checked : true
+      };
+
+      const res = await fetch("/api/tv-screens", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) { alert("TV Screen save hin dandeenye."); return; }
+      if (titleEl) titleEl.value = "";
+      if (tickerEl) tickerEl.value = "";
+      showToast("TV Screen saved");
+      await loadTvScreens();
+    }
+
+    async function editTvScreen(id) {
+      const current = cachedTvScreens.find(s => Number(s.id) === Number(id));
+      if (!current) return;
+      const title = prompt("Maqaa TV Screen haaromsi:", current.title);
+      if (title === null || !title.trim()) return;
+      const layoutStyle = prompt("Style ('grid', 'compact', 'banner'):", current.layout_style || "grid");
+      if (layoutStyle === null) return;
+      const textDir = prompt("Text direction ('auto', 'ltr', 'rtl'):", current.text_dir || "auto");
+      if (textDir === null) return;
+      const bgColor = prompt("Background color (hex, e.g. #07111f):", current.bg_color || "#07111f");
+      if (bgColor === null) return;
+      const textColor = prompt("Text color (hex, e.g. #f8fafc):", current.text_color || "#f8fafc");
+      if (textColor === null) return;
+      const accentColor = prompt("Accent color (hex, e.g. #4ade80):", current.accent_color || "#4ade80");
+      if (accentColor === null) return;
+      const ticker = prompt("Ticker text:", current.ticker_text || "");
+      if (ticker === null) return;
+      const activeInput = prompt("Active ('1' = Active, '0' = Inactive):", current.is_active ? "1" : "0");
+      if (activeInput === null) return;
+
+      const res = await fetch(`/api/tv-screens/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: title.trim(),
+          layout_style: layoutStyle.trim().toLowerCase(),
+          text_dir: textDir.trim().toLowerCase(),
+          bg_color: bgColor.trim(),
+          text_color: textColor.trim(),
+          accent_color: accentColor.trim(),
+          ticker_text: ticker.trim(),
+          is_active: activeInput.trim() !== "0"
+        })
+      });
+      if (!res.ok) { alert("TV Screen edit hin dandeenye."); return; }
+      showToast("TV Screen updated");
+      await loadTvScreens();
+    }
+
+    async function deleteTvScreen(id) {
+      if (!confirm("TV Screen kana haquu barbaaddaa?")) return;
+      const res = await fetch(`/api/tv-screens/${id}`, { method: "DELETE" });
+      if (!res.ok) { alert("TV Screen delete hin dandeenye."); return; }
+      showToast("TV Screen deleted");
+      await loadTvScreens();
+    }
+
+    async function loadMiniScreens() {
+      const res = await fetch("/api/mini-screens?t=" + Date.now(), { cache: "no-store" });
+      const screens = res.ok ? await res.json() : [];
+      cachedMiniScreens = screens;
+      const listEl = document.getElementById("adminMiniScreensList");
+      if (!listEl) return;
+      listEl.innerHTML = screens.length
+        ? screens.map(sc => `
+            <div class="item-row">
+              <div class="item-meta">
+                <strong>${escHtml(sc.title)}</strong>
+                <span class="badge" style="margin-left:6px;">Style: ${escHtml(sc.layout_style || "grid")}</span>
+                <span class="badge" style="margin-left:4px;">Dir: ${escHtml((sc.text_dir || "auto").toUpperCase())}</span>
+                <span class="badge ${sc.is_active ? "badge-on" : "badge-off"}" style="margin-left:4px;">${sc.is_active ? "Active" : "Inactive"}</span>
+                <div style="font-size:0.82rem; color:#94a3b8; margin-top:5px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                  <span>Directorate: ${escHtml(sc.directorate_name || "All Directorates")}</span>
+                  <span><i class="swatch" style="background:${escHtml(sc.bg_color || "#07111f")}"></i> BG</span>
+                  <span><i class="swatch" style="background:${escHtml(sc.text_color || "#f8fafc")}"></i> Text</span>
+                  <span><i class="swatch" style="background:${escHtml(sc.accent_color || "#4ade80")}"></i> Accent</span>
+                  <span>• Counters: ${sc.show_counters ? "Yes" : "No"} • Waiting: ${sc.show_waiting ? "Yes" : "No"}</span>
+                </div>
+              </div>
+              <div class="item-actions">
+                <a class="btn-open" href="/mini/${sc.id}" target="_blank">Open</a>
+                <button class="btn-edit" onclick="editMiniScreen(${sc.id})">Edit</button>
+                <button class="btn-delete" onclick="deleteMiniScreen(${sc.id})">Delete</button>
+              </div>
+            </div>
+          `).join("")
+        : `<div style="color:#94a3b8;">Mini Screen hin galmaa'ne. Olitti galchuun Save tuqi.</div>`;
+    }
+
+    async function saveMiniScreen() {
+      const titleEl = document.getElementById("miniTitleInput");
+      const dirEl = document.getElementById("miniDirSelect");
+      const themeEl = document.getElementById("miniThemeSelect");
+      const layoutEl = document.getElementById("miniLayoutSelect");
+      const dirModeEl = document.getElementById("miniDirModeSelect");
+      const bgEl = document.getElementById("miniBgColor");
+      const cardEl = document.getElementById("miniCardBgColor");
+      const txtEl = document.getElementById("miniTextColor");
+      const accEl = document.getElementById("miniAccentColor");
+      const showCntEl = document.getElementById("miniShowCountersInput");
+      const showWaitEl = document.getElementById("miniShowWaitingInput");
+      const activeEl = document.getElementById("miniActiveInput");
+
+      const title = (titleEl ? titleEl.value : "").trim();
+      if (!title) { alert("Maqaa Mini Screen galchi."); return; }
+
+      const payload = {
+        title,
+        directorate_id: dirEl && dirEl.value ? Number(dirEl.value) : null,
+        theme: themeEl ? themeEl.value : "dark",
+        layout_style: layoutEl ? layoutEl.value : "grid",
+        text_dir: dirModeEl ? dirModeEl.value : "auto",
+        bg_color: bgEl ? bgEl.value : "#07111f",
+        card_bg_color: cardEl ? cardEl.value : "#0f172a",
+        text_color: txtEl ? txtEl.value : "#f8fafc",
+        accent_color: accEl ? accEl.value : "#4ade80",
+        show_counters: showCntEl ? showCntEl.checked : true,
+        show_waiting: showWaitEl ? showWaitEl.checked : true,
+        is_active: activeEl ? activeEl.checked : true
+      };
+
+      const res = await fetch("/api/mini-screens", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) { alert("Mini Screen save hin dandeenye."); return; }
+      if (titleEl) titleEl.value = "";
+      showToast("Mini Screen saved");
+      await loadMiniScreens();
+    }
+
+    async function editMiniScreen(id) {
+      const current = cachedMiniScreens.find(s => Number(s.id) === Number(id));
+      if (!current) return;
+      const title = prompt("Maqaa Mini Screen haaromsi:", current.title);
+      if (title === null || !title.trim()) return;
+      const layoutStyle = prompt("Style ('grid', 'compact', 'banner'):", current.layout_style || "grid");
+      if (layoutStyle === null) return;
+      const textDir = prompt("Text direction ('auto', 'ltr', 'rtl'):", current.text_dir || "auto");
+      if (textDir === null) return;
+      const bgColor = prompt("Background color (hex, e.g. #07111f):", current.bg_color || "#07111f");
+      if (bgColor === null) return;
+      const textColor = prompt("Text color (hex, e.g. #f8fafc):", current.text_color || "#f8fafc");
+      if (textColor === null) return;
+      const accentColor = prompt("Accent color (hex, e.g. #4ade80):", current.accent_color || "#4ade80");
+      if (accentColor === null) return;
+      const showCntInput = prompt("Show counters ('1' = Yes, '0' = No):", current.show_counters ? "1" : "0");
+      if (showCntInput === null) return;
+      const showWaitInput = prompt("Show waiting ('1' = Yes, '0' = No):", current.show_waiting ? "1" : "0");
+      if (showWaitInput === null) return;
+      const activeInput = prompt("Active ('1' = Active, '0' = Inactive):", current.is_active ? "1" : "0");
+      if (activeInput === null) return;
+
+      const res = await fetch(`/api/mini-screens/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: title.trim(),
+          layout_style: layoutStyle.trim().toLowerCase(),
+          text_dir: textDir.trim().toLowerCase(),
+          bg_color: bgColor.trim(),
+          text_color: textColor.trim(),
+          accent_color: accentColor.trim(),
+          show_counters: showCntInput.trim() !== "0",
+          show_waiting: showWaitInput.trim() !== "0",
+          is_active: activeInput.trim() !== "0"
+        })
+      });
+      if (!res.ok) { alert("Mini Screen edit hin dandeenye."); return; }
+      showToast("Mini Screen updated");
+      await loadMiniScreens();
+    }
+
+    async function deleteMiniScreen(id) {
+      if (!confirm("Mini Screen kana haquu barbaaddaa?")) return;
+      const res = await fetch(`/api/mini-screens/${id}`, { method: "DELETE" });
+      if (!res.ok) { alert("Mini Screen delete hin dandeenye."); return; }
+      showToast("Mini Screen deleted");
+      await loadMiniScreens();
+    }
+
+    async function loadCounterServiceOptions(dirId) {
+      const srvSel = document.getElementById("newCounterSrvSelect");
+      if (!srvSel) return;
+      const prevSrv = srvSel.value;
+      const url = dirId ? `/api/services?directorate_id=${dirId}&t=${Date.now()}` : `/api/services?t=${Date.now()}`;
+      const res = await fetch(url, { cache: "no-store" });
+      const srvs = res.ok ? await res.json() : [];
+      srvSel.innerHTML = `<option value="">Tajaajila Filadhu</option>` + srvs.map(s =>
+        `<option value="${s.id}">${escHtml(s.code)} — ${escHtml(s.name)}</option>`
+      ).join("");
+      if (prevSrv) srvSel.value = prevSrv;
+    }
+
+    async function loadAdminCounters() {
+      const res = await fetch("/api/counters?t=" + Date.now(), { cache: "no-store" });
+      const counters = res.ok ? await res.json() : [];
+      cachedCounters = counters;
+      document.getElementById("adminCountersList").innerHTML = counters.length
+        ? counters.map(c => `
+            <div class="item-row">
+              <div class="item-meta">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  ${c.employee_photo ? `<img src="/uploads/${encodeURIComponent(c.employee_photo)}?v=${Date.now()}" alt="${escHtml(c.employee_name || "")}" style="width:42px;height:42px;border-radius:50%;object-fit:cover;border:1.5px solid #38bdf8;flex-shrink:0;">` : `<div style="width:42px;height:42px;border-radius:50%;background:#1e293b;border:1px solid #475569;display:flex;align-items:center;justify-content:center;font-weight:800;color:#94a3b8;flex-shrink:0;">#${escHtml(c.counter_number)}</div>`}
+                  <div>
+                    <span class="badge">Counter ${escHtml(c.counter_number)}</span>
+                    <strong style="margin-left:6px;">${escHtml(c.employee_name || "Officer")}</strong>
+                    ${c.phone ? `<span style="margin-left:8px;font-size:0.82rem;color:#4ade80;font-weight:600;">📞 ${escHtml(c.phone)}</span>` : ""}
+                    <div style="font-size:0.82rem; color:#94a3b8; margin-top:4px;">
+                      ${escHtml(c.directorate_name || "All Directorates")} • ${escHtml(c.service_name || "All Services")}
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="item-actions">
+                <button class="btn-edit" onclick="editCounter(${c.id})">Edit</button>
+                <button class="btn-delete" onclick="deleteCounter(${c.id})">Delete</button>
+              </div>
+            </div>
+          `).join("")
+        : `<div style="color:#94a3b8;">Counter hin jiru.</div>`;
+    }
+
+    async function createCounter() {
+      const numEl = document.getElementById("newCounterNum");
+      const offEl = document.getElementById("newCounterOfficer");
+      const dirEl = document.getElementById("newCounterDirSelect");
+      const srvEl = document.getElementById("newCounterSrvSelect");
+
+      const counterNumber = Number(numEl ? numEl.value : 0);
+      const employeeName = (offEl ? offEl.value : "").trim();
+      const directorateId = dirEl && dirEl.value ? Number(dirEl.value) : (selectedAdminDirId ? Number(selectedAdminDirId) : null);
+      const serviceId = srvEl && srvEl.value ? Number(srvEl.value) : null;
+
+      if (!counterNumber || counterNumber < 1) { alert("Lakkoofsa Counter galchi (fkn 1)."); return; }
+      if (!employeeName) { alert("Maqaa Hojjettootaa galchi."); return; }
+
+      const phoneVal = (document.getElementById("cntPhoneInput")?.value || "").trim();
+      const photoFile = document.getElementById("cntPhotoInput")?.files?.[0] || null;
+      let res;
+      if (photoFile) {
+        const fd = new FormData();
+        fd.append("counter_number", counterNumber);
+        fd.append("employee_name", employeeName);
+        fd.append("phone", phoneVal);
+        if (directorateId !== null) fd.append("directorate_id", directorateId);
+        if (serviceId !== null) fd.append("service_id", serviceId);
+        fd.append("employee_photo", photoFile);
+        res = await fetch("/api/counters", { method: "POST", body: fd });
+      } else {
+        res = await fetch("/api/counters", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            counter_number: counterNumber,
+            employee_name: employeeName,
+            phone: phoneVal,
+            directorate_id: directorateId,
+            service_id: serviceId
+          })
+        });
+      }
+      if (!res.ok) {
+        const errObj = await res.json().catch(() => ({}));
+        alert(errObj.error || errObj.message || ("Counter save hin dandeenye (HTTP " + res.status + ")."));
+        return;
+      }
+      if (numEl) numEl.value = "";
+      if (offEl) offEl.value = "";
+      showToast("Counter saved");
+      await loadAdminCounters();
+    }
+
+    async function editCounter(id) {
+      const current = cachedCounters.find(c => Number(c.id) === Number(id)) || { id: id };
+      const numInput = prompt("Lakkoofsa Counter haaromsi:", current.counter_number ?? "");
+      if (numInput === null || !numInput.trim()) return;
+      const employeeName = prompt("Maqaa Hojjettootaa haaromsi:", current.employee_name || "");
+      if (employeeName === null || !employeeName.trim()) return;
+      const phoneInput = prompt("Bilbila haaromsi (duwwaa dhiisuu ni dandeessa):", current.phone || "");
+      if (phoneInput === null) return;
+
+      const counterNumber = Number(numInput.trim()) || current.counter_number;
+      const cleanName = employeeName.trim();
+      const cleanPhone = phoneInput.trim();
+      const dirId = current.directorate_id ?? "";
+      const srvId = current.service_id ?? "";
+
+      const chosenFile = await new Promise((resolve) => {
+        const picker = document.createElement("input");
+        picker.type = "file";
+        picker.accept = "image/*";
+        picker.style.position = "fixed";
+        picker.style.left = "-9999px";
+        document.body.appendChild(picker);
+
+        let settled = false;
+        const finish = (fileObj) => {
+          if (settled) return;
+          settled = true;
+          window.removeEventListener("focus", onWinFocus);
+          if (picker.parentNode) picker.parentNode.removeChild(picker);
+          resolve(fileObj || null);
+        };
+
+        const onWinFocus = () => {
+          setTimeout(() => {
+            if (!settled) finish(picker.files && picker.files[0] ? picker.files[0] : null);
+          }, 350);
+        };
+
+        picker.addEventListener("change", () => {
+          finish(picker.files && picker.files[0] ? picker.files[0] : null);
+        });
+        window.addEventListener("focus", onWinFocus);
+        picker.click();
+      });
+
+      let res;
+      if (chosenFile) {
+        const fd = new FormData();
+        fd.append("counter_number", counterNumber);
+        fd.append("employee_name", cleanName);
+        fd.append("phone", cleanPhone);
+        if (dirId !== "" && dirId !== null) fd.append("directorate_id", dirId);
+        if (srvId !== "" && srvId !== null) fd.append("service_id", srvId);
+        fd.append("employee_photo", chosenFile);
+        res = await fetch(`/api/counters/${id}?t=${Date.now()}`, {
+          method: "PUT",
+          body: fd
+        });
+      } else {
+        const payload = {
+          id: Number(id),
+          counter_number: counterNumber,
+          employee_name: cleanName,
+          phone: cleanPhone,
+          directorate_id: current.directorate_id ?? null,
+          service_id: current.service_id ?? null
+        };
+        res = await fetch(`/api/counters/${id}?t=${Date.now()}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+      }
+
+      if (!res.ok) {
+        const errText = await res.text().catch(() => "");
+        alert(`Counter edit hin dandeenye (Status ${res.status}). ${errText}`);
+        return;
+      }
+      showToast(chosenFile ? "Counter & photo updated" : "Counter updated");
+      await loadAdminCounters();
+    }
+
+    async function deleteCounter(id) {
+      if (!confirm("Counter kana haquu barbaaddaa?")) return;
+      const res = await fetch(`/api/counters/${id}`, { method: "DELETE" });
+      if (!res.ok) { alert("Counter delete hin dandeenye."); return; }
+      showToast("Counter deleted");
+      await loadAdminCounters();
+    }
+
+    document.addEventListener("DOMContentLoaded", loadAdminAll);
+  </script>
+<script id="adminVoiceScript">
+  let __voiceRecorder = null;
+  let __voiceChunks = [];
+  let __recordedVoiceBlob = null;
+
+  function setVoiceStatus(msg) {
+    const el = document.getElementById("adminVoiceStatus");
+    if (el) el.textContent = msg;
+  }
+
+  async function toggleAdminVoiceRecord() {
+    if (__voiceRecorder && __voiceRecorder.state === "recording") {
+      stopAdminVoiceRecord();
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      __voiceChunks = [];
+      __recordedVoiceBlob = null;
+      __voiceRecorder = new MediaRecorder(stream);
+
+      __voiceRecorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) __voiceChunks.push(e.data);
+      };
+
+      __voiceRecorder.onstop = () => {
+        stream.getTracks().forEach(t => t.stop());
+        const mime = __voiceRecorder.mimeType || "audio/webm";
+        __recordedVoiceBlob = new Blob(__voiceChunks, { type: mime });
+        const url = URL.createObjectURL(__recordedVoiceBlob);
+        const audioEl = document.getElementById("adminVoiceAudio");
+        const rowEl = document.getElementById("adminVoicePreviewRow");
+        if (audioEl) { audioEl.src = url; }
+        if (rowEl) { rowEl.style.display = "flex"; }
+        const recBtn = document.getElementById("btnRecordVoice");
+        const stopBtn = document.getElementById("btnStopVoice");
+        if (recBtn) recBtn.disabled = false;
+        if (stopBtn) stopBtn.disabled = true;
+        setVoiceStatus("Sagaleen waraabameera. Dhaggeeffadhu ykn Upload tuqi.");
+      };
+
+      __voiceRecorder.start();
+      const recBtn = document.getElementById("btnRecordVoice");
+      const stopBtn = document.getElementById("btnStopVoice");
+      if (recBtn) recBtn.disabled = true;
+      if (stopBtn) stopBtn.disabled = false;
+      setVoiceStatus("Waraabaa jira... Xumuruuf Stop tuqi.");
+    } catch (err) {
+      setVoiceStatus("Hayyama maaykirofooni (microphone) hin arganne ykn hin deeggaramu.");
+    }
+  }
+
+  function stopAdminVoiceRecord() {
+    if (__voiceRecorder && __voiceRecorder.state === "recording") {
+      __voiceRecorder.stop();
+    }
+  }
+
+  async function uploadAdminVoice() {
+    const fileInput = document.getElementById("voiceFileInput");
+    let blobToSend = null;
+    let fileName = "voice_recording.webm";
+
+    if (fileInput && fileInput.files && fileInput.files.length > 0) {
+      blobToSend = fileInput.files[0];
+      fileName = fileInput.files[0].name || fileName;
+    } else if (__recordedVoiceBlob) {
+      blobToSend = __recordedVoiceBlob;
+    }
+
+    if (!blobToSend) {
+      alert("Dura sagalee record godhi ykn faayila sagalee filadhu.");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("audio", blobToSend, fileName);
+    formData.append("file", blobToSend, fileName);
+
+    setVoiceStatus("Ol-kaa'aa jira (Uploading)...");
+    const endpoints = ["/api/upload-audio", "/api/voice/upload", "/api/upload"];
+    let uploaded = false;
+
+    for (const ep of endpoints) {
+      try {
+        const res = await fetch(ep, { method: "POST", body: formData });
+        if (res.ok) {
+          uploaded = true;
+          break;
+        }
+      } catch (e) {}
+    }
+
+    if (uploaded) {
+      if (typeof showToast === "function") showToast("Sagaleen ol-kaa'ameera");
+      setVoiceStatus("Sagaleen milkaa'inaan ol-kaa'ameera (" + fileName + ").");
+      if (fileInput) fileInput.value = "";
+    } else {
+      setVoiceStatus("Faayilli qophaa'eera; yoo server irratti endpoint hin jirre backend (/api/upload-audio) irratti dabaluu dandeessa.");
+    }
+  }
+</script>
+<script id="adminConfigScript">
+  function readConfigInputs() {
+    return {
+      org_name: (document.getElementById("cfgOrgName")?.value || "").trim(),
+      default_lang: document.getElementById("cfgDefaultLang")?.value || "om",
+      voice_enabled: document.getElementById("cfgVoiceEnabled")?.value === "1",
+      ticket_prefix: (document.getElementById("cfgTicketPrefix")?.value || "").trim(),
+      auto_next: !!document.getElementById("cfgAutoNext")?.checked,
+      show_ticker: !!document.getElementById("cfgShowTicker")?.checked
+    };
+  }
+
+  function applyConfigToInputs(cfg) {
+    if (!cfg) return;
+    if (document.getElementById("cfgOrgName")) document.getElementById("cfgOrgName").value = cfg.org_name || "";
+    if (document.getElementById("cfgDefaultLang")) document.getElementById("cfgDefaultLang").value = cfg.default_lang || "om";
+    if (document.getElementById("cfgVoiceEnabled")) document.getElementById("cfgVoiceEnabled").value = cfg.voice_enabled === false ? "0" : "1";
+    if (document.getElementById("cfgTicketPrefix")) document.getElementById("cfgTicketPrefix").value = cfg.ticket_prefix || "";
+    if (document.getElementById("cfgAutoNext")) document.getElementById("cfgAutoNext").checked = cfg.auto_next !== false;
+    if (document.getElementById("cfgShowTicker")) document.getElementById("cfgShowTicker").checked = cfg.show_ticker !== false;
+    renderConfigPreview(cfg);
+  }
+
+  function renderConfigPreview(cfg) {
+    const el = document.getElementById("adminConfigPreview");
+    if (!el) return;
+    if (!cfg || (!cfg.org_name && !cfg.ticket_prefix)) {
+      el.textContent = "Qindaa'inni hin galmaa'ne. Olitti guutuun Save Config tuqi.";
+      return;
+    }
+    el.textContent =
+      "Biiroo: " + (cfg.org_name || "---") +
+      " | Afaan: " + (cfg.default_lang || "om").toUpperCase() +
+      " | Voice: " + (cfg.voice_enabled ? "On" : "Off") +
+      " | Prefix: " + (cfg.ticket_prefix || "---") +
+      " | Ticker: " + (cfg.show_ticker ? "Yes" : "No");
+  }
+
+  function resetAdminConfigForm() {
+    applyConfigToInputs({
+      org_name: "",
+      default_lang: "om",
+      voice_enabled: true,
+      ticket_prefix: "",
+      auto_next: true,
+      show_ticker: true
+    });
+    if (typeof showToast === "function") showToast("Form reset");
+  }
+
+  async function loadAdminConfig() {
+    try {
+      const res = await fetch("/api/config?t=" + Date.now(), { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        if (data && typeof data === "object" && Object.keys(data).length > 0) {
+          localStorage.setItem("qms_admin_config", JSON.stringify(data));
+          applyConfigToInputs(data);
+          return;
+        }
+      }
+    } catch (e) {}
+
+    try {
+      const saved = localStorage.getItem("qms_admin_config");
+      if (saved) applyConfigToInputs(JSON.parse(saved));
+    } catch (e) {}
+  }
+
+  async function saveAdminConfig() {
+    const payload = readConfigInputs();
+    localStorage.setItem("qms_admin_config", JSON.stringify(payload));
+    renderConfigPreview(payload);
+
+    for (const ep of ["/api/config", "/api/settings"]) {
+      try {
+        const res = await fetch(ep, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) break;
+      } catch (e) {}
+    }
+
+    if (typeof showToast === "function") showToast("Configuration saved");
+  }
+
+  async function clearAdminConfig() {
+    if (!confirm("Qindaa'ina (Configuration) haquu barbaaddaa?")) return;
+    localStorage.removeItem("qms_admin_config");
+    for (const ep of ["/api/config", "/api/settings"]) {
+      try {
+        await fetch(ep, { method: "DELETE" });
+      } catch (e) {}
+    }
+    resetAdminConfigForm();
+    if (typeof showToast === "function") showToast("Configuration deleted");
+  }
+
+  document.addEventListener("DOMContentLoaded", loadAdminConfig);
+</script>
+<script id="tvScreenSaveFixScript">
+  async function saveTvScreenSafe(payload) {
+    const endpoints = [
+      "/api/tv-screens",
+      "/api/tv_screens",
+      "/api/screens",
+      "/api/tv/screens",
+      "/api/display-screens"
+    ];
+    let lastStatus = 0;
+    let lastErr = "";
+
+    for (const ep of endpoints) {
+      try {
+        const res = await fetch(ep, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        lastStatus = res.status;
+        if (res.ok) {
+          return { ok: true, endpoint: ep };
+        }
+        lastErr = await res.text().catch(() => "");
+      } catch (e) {
+        lastErr = e && e.message ? e.message : String(e);
+      }
+    }
+    return { ok: false, status: lastStatus, error: lastErr };
+  }
+</script>
+<script id="qmsVoiceAutoAnnouncer">
+  (function() {
+    if (window.__qmsVoiceAnnouncerLoaded) return;
+    window.__qmsVoiceAnnouncerLoaded = true;
+
+    let lastEventId = Number(localStorage.getItem("qms_last_voice_event_id") || "0");
+    let queue = [];
+    let playing = false;
+
+    function getSavedAudioUrl() {
+      try {
+        const cfg = JSON.parse(localStorage.getItem("qms_admin_config") || "{}");
+        if (cfg && cfg.voice_enabled === false) return null;
+      } catch (e) {}
+      return localStorage.getItem("qms_latest_voice_url") || "/static/uploads/voice/latest_voice.webm";
+    }
+
+    function playUrl(url) {
+      return new Promise((resolve) => {
+        const targetUrl = url || getSavedAudioUrl();
+        if (!targetUrl) return resolve();
+        const audio = new Audio(targetUrl + (targetUrl.includes("?") ? "&" : "?") + "t=" + Date.now());
+        audio.play().then(() => {
+          audio.onended = () => resolve();
+          audio.onerror = () => resolve();
+        }).catch(() => {
+          // Fallback to Web Speech TTS if audio file is unavailable or blocked
+          try {
+            if ("speechSynthesis" in window) {
+              const utter = new SpeechSynthesisUtterance("Ticket call or service transfer");
+              utter.onend = () => resolve();
+              utter.onerror = () => resolve();
+              window.speechSynthesis.speak(utter);
+              return;
+            }
+          } catch (e) {}
+          resolve();
+        });
+      });
+    }
+
+    async function drainQueue() {
+      if (playing || queue.length === 0) return;
+      playing = true;
+      while (queue.length > 0) {
+        const item = queue.shift();
+        await playUrl(item.audio_url);
+      }
+      playing = false;
+    }
+
+    window.qmsAnnounceEvent = async function(eventType, extra = {}) {
+      const url = getSavedAudioUrl();
+      queue.push({ event_type: eventType, audio_url: url });
+      drainQueue();
+      try {
+        await fetch("/api/voice/trigger", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(Object.assign({ event_type: eventType, audio_url: url }, extra))
+        });
+      } catch (e) {}
+    };
+
+    // Intercept print calls (ticket print)
+    const origPrint = window.print ? window.print.bind(window) : null;
+    if (origPrint) {
+      window.print = function() {
+        window.qmsAnnounceEvent("ticket_print");
+        return origPrint();
+      };
+    }
+
+    // Intercept fetch calls for ticket creation or service transfer
+    const origFetch = window.fetch ? window.fetch.bind(window) : null;
+    if (origFetch) {
+      window.fetch = async function(input, init) {
+        const res = await origFetch(input, init);
+        try {
+          const urlStr = typeof input === "string" ? input : (input && input.url) || "";
+          const method = ((init && init.method) || "GET").toUpperCase();
+          if (method === "POST" && res.ok) {
+            if (urlStr.includes("ticket") || urlStr.includes("print")) {
+              window.qmsAnnounceEvent("ticket_print");
+            } else if (urlStr.includes("transfer")) {
+              window.qmsAnnounceEvent("service_transfer");
+            }
+          }
+        } catch (e) {}
+        return res;
+      };
+    }
+
+    // Poll backend events so TV / Mini / Counter also speak on ticket print or service transfer
+    async function pollVoiceEvents() {
+      try {
+        const res = await fetch("/api/voice/events?since_id=" + lastEventId, { cache: "no-store" });
+        if (res.ok) {
+          const events = await res.json();
+          if (Array.isArray(events) && events.length > 0) {
+            for (const ev of events) {
+              if (ev.id && Number(ev.id) > lastEventId) {
+                lastEventId = Number(ev.id);
+                localStorage.setItem("qms_last_voice_event_id", String(lastEventId));
+              }
+              queue.push(ev);
+            }
+            drainQueue();
+          }
+        }
+      } catch (e) {}
+    }
+
+    setInterval(pollVoiceEvents, 1500);
+    setTimeout(pollVoiceEvents, 500);
+  })();
+</script>
+<script id="adminRolePermissionScript">
+  async function loadRolePermissions() {
+    const listEl = document.getElementById("rolePermList");
+    if (!listEl) return;
+    try {
+      const res = await fetch("/api/roles/permissions?t=" + Date.now(), { cache: "no-store" });
+      if (!res.ok) return;
+      const items = await res.json();
+      if (Array.isArray(items)) {
+        listEl.innerHTML = items.map(it =>
+          `<div style="padding:4px 0; border-bottom:1px solid #1e293b;"><strong>${it.role_name}</strong> &rarr; <code>${it.allowed_routes}</code></div>`
+        ).join("");
+      }
+    } catch (e) {}
+  }
+
+  async function saveRolePermission() {
+    const role_name = document.getElementById("permRoleSelect")?.value || "counter";
+    const allowed_routes = (document.getElementById("permAllowedRoutes")?.value || "/counter").trim();
+    const res = await fetch("/api/roles/permissions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ role_name, allowed_routes })
+    });
+    if (res.ok) {
+      if (typeof showToast === "function") showToast("Permission saved");
+      loadRolePermissions();
+    } else {
+      alert("Permission save hin dandeenye.");
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const sel = document.getElementById("permRoleSelect");
+    const inp = document.getElementById("permAllowedRoutes");
+    if (sel && inp) {
+      const presets = {
+        counter: "/counter",
+        kiosk: "/kiosk,/cover",
+        tv: "/tv",
+        mini: "/mini",
+        admin: "/admin,/counter,/kiosk,/tv,/mini,/cover"
+      };
+      sel.addEventListener("change", () => {
+        inp.value = presets[sel.value] || "/counter";
+      });
+    }
+    loadRolePermissions();
+  });
+</script>
+<style id="qmsUnifiedCleanStyle">
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background-color: #0f172a;
+  }
+
+  #qmsSingleBgStage {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    pointer-events: none;
+    z-index: 0;
+    transition: none;
+    animation: none;
+  }
+
+  body > *:not(#qmsSingleBgStage):not(script):not(style) {
+    position: relative;
+    z-index: 1;
+  }
+
+  #topBarMount,
+  #topBarMount > *,
+  #topBarMount .card,
+  #topBarMount .topbar,
+  #topBarMount .nav,
+  #topBarMount header {
+    background: transparent;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .card,
+  .panel,
+  .box,
+  .tile,
+  .srv-box,
+  .dir-box,
+  .modal-box,
+  .slip-card {
+    background: rgba(15, 23, 42, 0.36);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    color: #ffffff;
+  }
+</style>
+<script id="qmsUnifiedCleanScript">
+  (function() {
+    if (window.__qmsUnifiedCleanLoaded) return;
+    window.__qmsUnifiedCleanLoaded = true;
+
+    const preloaded = new Set();
+    let currentUrl = null;
+
+    function ensureStage() {
+      let el = document.getElementById("qmsSingleBgStage");
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "qmsSingleBgStage";
+        el.setAttribute("aria-hidden", "true");
+        document.body.prepend(el);
+      }
+      return el;
+    }
+
+    function applyBgUrl(url) {
+      const clean = (url || "").trim();
+      if (clean === currentUrl) return;
+      currentUrl = clean;
+      const stage = ensureStage();
+      if (!clean) {
+        stage.style.backgroundImage = "none";
+        return;
+      }
+      const commit = () => {
+        if (currentUrl === clean) {
+          stage.style.backgroundImage = `url("${clean}")`;
+        }
+      };
+      if (preloaded.has(clean)) {
+        commit();
+      } else {
+        const img = new Image();
+        img.onload = () => {
+          preloaded.add(clean);
+          commit();
+        };
+        img.onerror = commit;
+        img.src = clean;
+      }
+    }
+
+    function pageMatches(targetPages, pathname) {
+      const tp = String(targetPages || "all").toLowerCase().trim();
+      if (!tp || tp === "all") return true;
+      const p = (pathname || "/").toLowerCase();
+      return tp.split(",").some(part => {
+        const tok = part.trim().replace(/^\/+/, "");
+        if (!tok) return false;
+        return p === "/" + tok || p.startsWith("/" + tok + "/");
+      });
+    }
+
+    async function syncBackgroundOnce() {
+      try {
+        const res = await fetch("/api/cover-backgrounds", { cache: "default" });
+        if (!res.ok) return;
+        const data = await res.json();
+        const items = Array.isArray(data.items) ? data.items : [];
+        const matched = items.find(
+          it => Number(it.is_active) !== 0 && pageMatches(it.target_pages, window.location.pathname) && it.url
+        );
+        applyBgUrl(matched ? matched.url : "");
+      } catch (e) {}
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", syncBackgroundOnce);
+    } else {
+      syncBackgroundOnce();
+    }
+    setInterval(syncBackgroundOnce, 20000);
+  })();
+</script>
+<section id="qmsAdminBgManager" class="card" style="margin:18px;padding:18px;border-radius:16px;">
+  <h3 style="margin-top:0;">Background Image Manager (Fuula Filatameef Qofa)</h3>
+  <p style="margin:4px 0 12px 0;opacity:0.9;">
+    Suuraa haaraa upload godhi, suuraalee durii haqi, fi fuula kamirratti akka mul'atu filadhu (fkn: <code>all</code>, <code>cover</code>, <code>kiosk</code>, <code>counter</code>, <code>tv</code>, <code>admin</code>, <code>print</code>).
+  </p>
+
+  <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px;">
+    <input id="qmsBgFileInput" type="file" accept="image/*" multiple style="padding:6px;border-radius:8px;background:rgba(255,255,255,0.12);color:#fff;">
+    <input id="qmsBgTargetInput" type="text" value="all" placeholder="all, cover, kiosk, counter, tv, admin, print" style="padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.35);background:rgba(15,23,42,0.65);color:#fff;min-width:240px;">
+    <button type="button" onclick="qmsUploadBgImages()" style="padding:8px 14px;border-radius:8px;border:none;background:#2563eb;color:#fff;font-weight:700;cursor:pointer;">
+      Upload Background
+    </button>
+    <button type="button" onclick="qmsLoadBgList()" style="padding:8px 14px;border-radius:8px;border:1px solid rgba(255,255,255,0.35);background:transparent;color:#fff;font-weight:600;cursor:pointer;">
+      Refresh List
+    </button>
+  </div>
+
+  <div id="qmsBgItemsList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;"></div>
+</section>
+<script id="qmsAdminBgManagerScript">
+  (function() {
+    async function qmsLoadBgList() {
+      const box = document.getElementById("qmsBgItemsList");
+      if (!box) return;
+      try {
+        const res = await fetch("/api/cover-backgrounds", { cache: "no-store" });
+        const data = await res.json();
+        const items = Array.isArray(data.items) ? data.items : [];
+        if (!items.length) {
+          box.innerHTML = "<div style='opacity:0.8;'>Suuraan background hin jiru.</div>";
+          return;
+        }
+        box.innerHTML = items.map(it => {
+          const active = Number(it.is_active) !== 0;
+          return `
+            <div style="border:1px solid rgba(255,255,255,0.28);border-radius:12px;padding:10px;background:rgba(15,23,42,0.45);">
+              <img src="${it.url}" alt="${it.filename || 'bg'}" style="width:100%;height:120px;object-fit:cover;border-radius:8px;margin-bottom:8px;">
+              <div style="font-size:0.85rem;margin-bottom:6px;word-break:break-all;">
+                <strong>${it.filename || it.url}</strong><br>
+                <span>Status: ${active ? "ACTIVE" : "OFF"}</span>
+              </div>
+              <input id="qmsBgPages_${it.id}" type="text" value="${it.target_pages || 'all'}" style="width:100%;box-sizing:border-box;padding:6px 8px;border-radius:6px;border:1px solid rgba(255,255,255,0.3);background:rgba(0,0,0,0.35);color:#fff;margin-bottom:8px;">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" onclick="qmsSaveBgPages(${it.id})" style="padding:6px 10px;border-radius:6px;border:none;background:#16a34a;color:#fff;font-weight:600;cursor:pointer;">Save Pages</button>
+                <button type="button" onclick="qmsSetOnlyActiveBg(${it.id})" style="padding:6px 10px;border-radius:6px;border:none;background:#0284c7;color:#fff;font-weight:600;cursor:pointer;">Use This Only</button>
+                <button type="button" onclick="qmsDeleteBg(${it.id})" style="padding:6px 10px;border-radius:6px;border:none;background:#dc2626;color:#fff;font-weight:600;cursor:pointer;">Delete</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      } catch (e) {}
+    }
+
+    window.qmsLoadBgList = qmsLoadBgList;
+
+    window.qmsUploadBgImages = async function() {
+      const inp = document.getElementById("qmsBgFileInput");
+      const pagesInp = document.getElementById("qmsBgTargetInput");
+      if (!inp || !inp.files || !inp.files.length) return;
+      const fd = new FormData();
+      for (const f of inp.files) {
+        fd.append("images", f);
+      }
+      fd.append("target_pages", (pagesInp && pagesInp.value.trim()) || "all");
+      const res = await fetch("/api/cover-backgrounds", { method: "POST", body: fd });
+      if (res.ok) {
+        inp.value = "";
+        await qmsLoadBgList();
+      }
+    };
+
+    window.qmsSaveBgPages = async function(id) {
+      const val = ((document.getElementById("qmsBgPages_" + id) || {}).value || "all").trim() || "all";
+      await fetch("/api/cover-backgrounds", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "update_pages", id: id, target_pages: val })
+      });
+      await qmsLoadBgList();
+    };
+
+    window.qmsSetOnlyActiveBg = async function(id) {
+      await fetch("/api/cover-backgrounds", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "set_active", id: id })
+      });
+      await qmsLoadBgList();
+    };
+
+    window.qmsDeleteBg = async function(id) {
+      await fetch("/api/cover-backgrounds/" + id, { method: "DELETE" });
+      await qmsLoadBgList();
+    };
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", qmsLoadBgList);
+    } else {
+      qmsLoadBgList();
+    }
+  })();
+</script>
+<style id="qmsFixAdminLayoutStyle">
+  #qmsAdminBgManager,
+  #qmsAdminBgManager *,
+  #qmsBgItemsList,
+  #qmsBgItemsList > div {
+    box-sizing: border-box;
+    max-width: 100%;
+    word-break: normal;
+    overflow-wrap: break-word;
+  }
+
+  #qmsAdminBgManager {
+    width: auto;
+    display: block;
+    background: rgba(15, 23, 42, 0.42);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 16px;
+    padding: 16px;
+    margin: 14px;
+    color: #ffffff;
+  }
+
+  #qmsAdminBgManager p,
+  #qmsAdminBgManager h3,
+  #qmsAdminBgManager code {
+    width: 100%;
+    display: block;
+    line-height: 1.45;
+  }
+
+  #qmsAdminBgManager code {
+    display: inline;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  #qmsBgItemsList > div {
+    border-color: rgba(255, 255, 255, 0.28);
+    background: rgba(15, 23, 42, 0.48);
+  }
+</style>
+<script id="qmsStrictLanguageEnforcer">
+  (function() {
+    if (window.__qmsStrictLangEnforcerLoaded) return;
+    window.__qmsStrictLangEnforcerLoaded = true;
+
+    const DICT = {
+      om: {
+        "Cover": "Fuula Duraa",
+        "መግቢያ": "Fuula Duraa",
+        "Kiosk": "Kiosk",
+        "ኪዮስክ": "Kiosk",
+        "Print Center": "Wiirtuu Maxxansaa",
+        "የህትመት ማዕከል": "Wiirtuu Maxxansaa",
+        "Counter": "Kaawuntarii",
+        "ካውንተር": "Kaawuntarii",
+        "TV": "TV",
+        "ቲቪ": "TV",
+        "Admin": "Bulchiinsa",
+        "አስተዳደር": "Bulchiinsa",
+        "TV Screen (/tv)": "TV Screen (/tv)",
+        "Mini Screen (/mini)": "Mini Screen (/mini)",
+        "Dark": "Dukkana",
+        "ጨለማ": "Dukkana",
+        "Light": "Ifa",
+        "ብርሃን": "Ifa",
+        "Save": "Ol Kaayi",
+        "አስቀምጥ": "Ol Kaayi",
+        "Edit": "Gulaali",
+        "አርም": "Gulaali",
+        "Delete": "Haqi",
+        "ሰርዝ": "Haqi",
+        "Close": "Cufi",
+        "ዝጋ": "Cufi",
+        "Print": "Maxxansi",
+        "አትም": "Maxxansi",
+        "Voice": "Sagalee",
+        "ድምጽ": "Sagalee",
+        "Pause": "Dhaabi",
+        "LIVE QUEUE DISPLAY": "AGARSIISA TARREE KALLATTII",
+        "ቀጥታ የወረፋ ማሳያ": "AGARSIISA TARREE KALLATTII",
+        "LIVE": "KALLATTII",
+        "ቀጥታ": "KALLATTII",
+        "NOW SERVING": "AMMA TAJAAJILAMAA JIRA",
+        "አሁን እየተስተናገደ ያለ": "AMMA TAJAAJILAMAA JIRA",
+        "COUNTER": "KAAWUNTARII",
+        "Waiting": "Eegaa Jira",
+        "በመጠባበቅ ላይ": "Eegaa Jira",
+        "Directorates": "Daayirektoreetota",
+        "ዳይሬክቶሬቶች": "Daayirektoreetota",
+        "Services": "Tajaajiloota",
+        "አገልግሎቶች": "Tajaajiloota",
+        "Upload Background": "Suuraa Background Ol Fe'i",
+        "Refresh List": "Tarree Haaromsi",
+        "Save Pages": "Fuulota Ol Kaayi",
+        "Use This Only": "Kana Qofa Fayyadami"
+      },
+      am: {
+        "Cover": "መግቢያ",
+        "Fuula Duraa": "መግቢያ",
+        "Kiosk": "ኪዮስክ",
+        "Print Center": "የህትመት ማዕከል",
+        "Wiirtuu Maxxansaa": "የህትመት ማዕከል",
+        "Counter": "ካውንተር",
+        "Kaawuntarii": "ካውንተር",
+        "TV": "ቲቪ",
+        "Admin": "አስተዳደር",
+        "Bulchiinsa": "አስተዳደር",
+        "TV Screen (/tv)": "የቲቪ ስክሪን (/tv)",
+        "Mini Screen (/mini)": "ሚኒ ስክሪን (/mini)",
+        "Dark": "ጨለማ",
+        "Dukkana": "ጨለማ",
+        "Light": "ብርሃን",
+        "Ifa": "ብርሃን",
+        "Save": "አስቀምጥ",
+        "Ol Kaayi": "አስቀምጥ",
+        "Edit": "አርም",
+        "Gulaali": "አርም",
+        "Delete": "ሰርዝ",
+        "Haqi": "ሰርዝ",
+        "Close": "ዝጋ",
+        "Cufi": "ዝጋ",
+        "Print": "አትም",
+        "Maxxansi": "አትም",
+        "Voice": "ድምጽ",
+        "Sagalee": "ድምጽ",
+        "Pause": "አቁም",
+        "LIVE QUEUE DISPLAY": "ቀጥታ የወረፋ ማሳያ",
+        "AGARSIISA TARREE KALLATTII": "ቀጥታ የወረፋ ማሳያ",
+        "LIVE": "ቀጥታ",
+        "KALLATTII": "ቀጥታ",
+        "NOW SERVING": "አሁን እየተስተናገደ ያለ",
+        "AMMA TAJAAJILAMAA JIRA": "አሁን እየተስተናገደ ያለ",
+        "COUNTER": "ካውንተር",
+        "KAAWUNTARII": "ካውንተር",
+        "Waiting": "በመጠባበቅ ላይ",
+        "Eegaa Jira": "በመጠባበቅ ላይ",
+        "Directorates": "ዳይሬክቶሬቶች",
+        "Daayirektoreetota": "ዳይሬክቶሬቶች",
+        "Services": "አገልግሎቶች",
+        "Tajaajiloota": "አገልግሎቶች",
+        "Upload Background": "የጀርባ ምስል ጫን",
+        "Refresh List": "ዝርዝር አድስ",
+        "Save Pages": "ገጾችን አስቀምጥ",
+        "Use This Only": "ይህን ብቻ ተጠቀም"
+      },
+      ar: {
+        "Cover": "الرئيسية",
+        "Fuula Duraa": "الرئيسية",
+        "መግቢያ": "الرئيسية",
+        "Kiosk": "الكشك",
+        "ኪዮስክ": "الكشك",
+        "Print Center": "مركز الطباعة",
+        "Wiirtuu Maxxansaa": "مركز الطباعة",
+        "የህትመት ማዕከል": "مركز الطباعة",
+        "Counter": "الكونتر",
+        "Kaawuntarii": "الكونتر",
+        "ካውንተር": "الكونتر",
+        "TV": "الشاشة",
+        "ቲቪ": "الشاشة",
+        "Admin": "الإدارة",
+        "Bulchiinsa": "الإدارة",
+        "አስተዳደር": "الإدارة",
+        "TV Screen (/tv)": "شاشة التلفاز (/tv)",
+        "Mini Screen (/mini)": "الشاشة المصغرة (/mini)",
+        "Dark": "داكن",
+        "Dukkana": "داكن",
+        "ጨለማ": "داكن",
+        "Light": "فاتح",
+        "Ifa": "فاتح",
+        "ብርሃን": "فاتح",
+        "Save": "حفظ",
+        "Ol Kaayi": "حفظ",
+        "አስቀምጥ": "حفظ",
+        "Edit": "تعديل",
+        "Gulaali": "تعديل",
+        "አርም": "تعديل",
+        "Delete": "حذف",
+        "Haqi": "حذف",
+        "ሰርዝ": "حذف",
+        "Close": "إغلاق",
+        "Cufi": "إغلاق",
+        "ዝጋ": "إغلاق",
+        "Print": "طباعة",
+        "Maxxansi": "طباعة",
+        "አትም": "طباعة",
+        "Voice": "الصوت",
+        "Sagalee": "الصوت",
+        "ድምጽ": "الصوت",
+        "Pause": "إيقاف مؤقت",
+        "LIVE QUEUE DISPLAY": "عرض الطابور المباشر",
+        "AGARSIISA TARREE KALLATTII": "عرض الطابور المباشر",
+        "ቀጥታ የወረፋ ማሳያ": "عرض الطابور المباشر",
+        "LIVE": "مباشر",
+        "KALLATTII": "مباشر",
+        "ቀጥታ": "مباشر",
+        "NOW SERVING": "جاري الخدمة الآن",
+        "AMMA TAJAAJILAMAA JIRA": "جاري الخدمة الآن",
+        "አሁን እየተስተናገደ ያለ": "جاري الخدمة الآن",
+        "COUNTER": "الكونتر",
+        "KAAWUNTARII": "الكونتر",
+        "Waiting": "قيد الانتظار",
+        "Eegaa Jira": "قيد الانتظار",
+        "Eegaa jira": "قيد الانتظار",
+        "በመጠባበቅ ላይ": "قيد الانتظار",
+        "Directorates": "الإدارات",
+        "Daayirektoreetota": "الإدارات",
+        "ዳይሬክቶሬቶች": "الإدارات",
+        "Services": "الخدمات",
+        "Tajaajiloota": "الخدمات",
+        "አገልግሎቶች": "الخدمات",
+        "Upload Background": "رفع صورة الخلفية",
+        "Refresh List": "تحديث القائمة",
+        "Save Pages": "حفظ الصفحات",
+        "Use This Only": "استخدام هذا فقط"
+      },
+      en: {
+        "الكشك": "Kiosk",
+        "الشاشة": "TV",
+        "الكشك (Kiosk)": "Kiosk",
+        "شاشة التلفاز": "TV Screen",
+        "الصوت: متوقف": "Sound: OFF",
+        "الصوت: نشط": "Sound: ON",
+
+        "Fuula Duraa": "Cover",
+        "መግቢያ": "Cover",
+        "الرئيسية": "Cover",
+        "Wiirtuu Maxxansaa": "Print Center",
+        "የህትመት ማዕከል": "Print Center",
+        "مركز الطباعة": "Print Center",
+        "Kaawuntarii": "Counter",
+        "ካውንተር": "Counter",
+        "الكونتر": "Counter",
+        "Bulchiinsa": "Admin",
+        "አስተዳደር": "Admin",
+        "الإدارة": "Admin",
+        "Dukkana": "Dark",
+        "ጨለማ": "Dark",
+        "داكن": "Dark",
+        "Ifa": "Light",
+        "ብርሃን": "Light",
+        "فاتح": "Light",
+        "Ol Kaayi": "Save",
+        "አስቀምጥ": "Save",
+        "حفظ": "Save",
+        "Gulaali": "Edit",
+        "አርም": "Edit",
+        "تعديل": "Edit",
+        "Haqi": "Delete",
+        "ሰርዝ": "Delete",
+        "حذف": "Delete",
+        "Cufi": "Close",
+        "ዝጋ": "Close",
+        "إغلاق": "Close",
+        "Maxxansi": "Print",
+        "አትም": "Print",
+        "طباعة": "Print",
+        "Sagalee": "Voice",
+        "ድምጽ": "Voice",
+        "الصوت": "Voice",
+        "Eegaa Jira": "Waiting",
+        "Eegaa jira": "Waiting",
+        "በመጠባበቅ ላይ": "Waiting",
+        "قيد الانتظار": "Waiting",
+        "Daayirektoreetota": "Directorates",
+        "ዳይሬክቶሬቶች": "Directorates",
+        "الإدارات": "Directorates",
+        "Tajaajiloota": "Services",
+        "አገልግሎቶች": "Services",
+        "الخدمات": "Services",
+        "AGARSIISA TARREE KALLATTII": "LIVE QUEUE DISPLAY",
+        "ቀጥታ የወረፋ ማሳያ": "LIVE QUEUE DISPLAY",
+        "عرض الطابور المباشر": "LIVE QUEUE DISPLAY",
+        "KALLATTII": "LIVE",
+        "ቀጥታ": "LIVE",
+        "مباشر": "LIVE",
+        "AMMA TAJAAJILAMAA JIRA": "NOW SERVING",
+        "አሁን እየተስተናገደ ያለ": "NOW SERVING",
+        "جاري الخدمة الآن": "NOW SERVING"
+      }
+    };
+
+    const AMHARIC_RE = /[ሀ-፿]/;
+    const ARABIC_RE = /[؀-ۿ]/;
+    const OROMO_HINT_RE = /(fuula|duraa|tajaajila|kaawuntarii|maxxansa|sagalee|eegaa|jira|ol kaayi|haqi|filadhu|lakk|biraa|daayirektoreet|maatii|warra|tiketi|ramadame)/i;
+
+    function getActiveLang() {
+      const sel = document.querySelector("select[id*='lang' i], select[name*='lang' i]");
+      const raw = (sel && sel.value) || localStorage.getItem("qms_lang") || localStorage.getItem("lang") || document.documentElement.lang || "om";
+      const v = String(raw).toLowerCase().trim();
+      if (v.startsWith("am")) return "am";
+      if (v.startsWith("ar")) return "ar";
+      if (v.startsWith("en")) return "en";
+      return "om";
+    }
+
+    function pickSlashPart(text, lang) {
+      if (!text.includes("/")) return text;
+      const parts = text.split("/").map(p => p.trim()).filter(Boolean);
+      if (parts.length < 2) return text;
+      if (lang === "am") {
+        return parts.find(p => AMHARIC_RE.test(p)) || parts[0];
+      }
+      if (lang === "ar") {
+        return parts.find(p => ARABIC_RE.test(p)) || parts[0];
+      }
+      if (lang === "en") {
+        return parts.find(p => !AMHARIC_RE.test(p) && !ARABIC_RE.test(p) && !OROMO_HINT_RE.test(p)) || parts[parts.length - 1];
+      }
+      return parts.find(p => !AMHARIC_RE.test(p) && !ARABIC_RE.test(p) && OROMO_HINT_RE.test(p)) || parts.find(p => !AMHARIC_RE.test(p) && !ARABIC_RE.test(p)) || parts[0];
+    }
+
+    function translateValue(val, lang) {
+      if (!val || typeof val !== "string") return val;
+      const trimmed = val.trim();
+      if (!trimmed) return val;
+      const map = DICT[lang] || {};
+      if (map[trimmed]) {
+        return val.replace(trimmed, map[trimmed]);
+      }
+      if (trimmed.includes("/")) {
+        const picked = pickSlashPart(trimmed, lang);
+        return val.replace(trimmed, picked);
+      }
+      return val;
+    }
+
+    let applying = false;
+    function enforceLanguageOnDom() {
+      if (applying) return;
+      applying = true;
+      try {
+        const lang = getActiveLang();
+        document.documentElement.lang = lang;
+        document.documentElement.dir = "ltr";
+
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+        let node;
+        while ((node = walker.nextNode())) {
+          const parent = node.parentElement;
+          if (!parent) continue;
+          const tag = parent.tagName;
+          if (tag === "SCRIPT" || tag === "STYLE" || tag === "INPUT" || tag === "TEXTAREA") continue;
+          const nextVal = translateValue(node.nodeValue, lang);
+          if (nextVal !== node.nodeValue) {
+            node.nodeValue = nextVal;
+          }
+        }
+
+        document.querySelectorAll("input[placeholder], textarea[placeholder]").forEach(el => {
+          const ph = el.getAttribute("placeholder");
+          const nextPh = translateValue(ph, lang);
+          if (nextPh && nextPh !== ph) el.setAttribute("placeholder", nextPh);
+        });
+      } finally {
+        applying = false;
+      }
+    }
+
+    document.addEventListener("change", (e) => {
+      const t = e.target;
+      if (t && t.tagName === "SELECT" && (/lang/i.test(t.id || "") || /lang/i.test(t.name || ""))) {
+        localStorage.setItem("qms_lang", t.value);
+        setTimeout(enforceLanguageOnDom, 40);
+      }
+    });
+
+    const obs = new MutationObserver(() => {
+      if (!applying) {
+        clearTimeout(window.__qmsLangTimer);
+        window.__qmsLangTimer = setTimeout(enforceLanguageOnDom, 80);
+      }
+    });
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", () => {
+        enforceLanguageOnDom();
+        if (document.body) obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+      });
+    } else {
+      enforceLanguageOnDom();
+      if (document.body) obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
+  })();
+</script>
+<div id="qmsAdminLangBar" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:12px 18px;padding:10px 14px;border-radius:12px;background:rgba(15,23,42,0.55);border:1px solid rgba(255,255,255,0.24);color:#fff;">
+  <strong id="qmsAdminLangLabel" style="font-size:0.95rem;">Afaan Admin / Language:</strong>
+  <select id="qmsAdminLangSelect" aria-label="Admin Language" style="padding:6px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.35);background:#0f172a;color:#fff;font-weight:700;cursor:pointer;">
+    <option value="om">Afaan Oromoo (OM)</option>
+    <option value="am">አማርኛ (AM)</option>
+    <option value="en">English (EN)</option>
+    <option value="ar">العربية (AR)</option>
+  </select>
+</div>
+
+<script id="qmsAdminFullTranslator">
+  (function() {
+    if (window.__qmsAdminFullTranslatorLoaded) return;
+    window.__qmsAdminFullTranslatorLoaded = true;
+
+    const PHRASES = {
+      om: {
+        "Afaan Admin / Language:": "Afaan Admin:",
+        "Admin Panel": "Gaachana Bulchiinsa (Admin)",
+        "Dashboard": "Daashboordii",
+        "Directorates": "Daayirektoreetota",
+        "Services": "Tajaajiloota",
+        "Counters": "Kaawuntariiwwan",
+        "Tickets": "Tiketoota",
+        "TV Screens": "Iskiriinii TV",
+        "Mini Screens": "Mini Screen",
+        "Kiosk": "Kiosk",
+        "Print Center": "Wiirtuu Maxxansaa",
+        "Voice Settings": "Qindaa'ina Sagalee",
+        "Audio Clips": "Sagalee Waraabame (Audio Clips)",
+        "Background Manager": "Bulchiinsa Suuraa Duubaa",
+        "Add": "Dabali",
+        "Create": "Uumi",
+        "Update": "Haaromsi",
+        "Save": "Ol Kaayi",
+        "Edit": "Gulaali",
+        "Delete": "Haqi",
+        "Remove": "Kaasi",
+        "Cancel": "Dhiisi",
+        "Close": "Cufi",
+        "Refresh": "Haaromsi",
+        "Search": "Barbaadi",
+        "Filter": "Calali",
+        "Active": "Hojjechaa Jira",
+        "Inactive": "Cufaa",
+        "Enabled": "Banaa",
+        "Disabled": "Cufaa",
+        "Status": "Haala",
+        "Actions": "Tarkaanfii",
+        "Name": "Maqaa",
+        "Title": "Mata Duree",
+        "Description": "Ibsa",
+        "Code": "Koodii",
+        "Number": "Lakkoofsa",
+        "Counter": "Kaawuntarii",
+        "Service": "Tajaajila",
+        "Directorate": "Daayirektoreetii",
+        "Language": "Afaan",
+        "Theme": "Bifa / Theme",
+        "Layout": "Qindaa'ina Fuulaa",
+        "Upload": "Ol Fe'i",
+        "Download": "Buufadhu",
+        "Test": "Yaali",
+        "Play": "Taphachiisi",
+        "Stop": "Dhaabi",
+        "Open": "Bani"
+      },
+      am: {
+        "Afaan Admin / Language:": "የአስተዳደር ቋንቋ:",
+        "Admin Panel": "የአስተዳደር ፓነል",
+        "Dashboard": "ዳሽቦርድ",
+        "Directorates": "ዳይሬክቶሬቶች",
+        "Services": "አገልግሎቶች",
+        "Counters": "ካውንተሮች",
+        "Tickets": "ቲኬቶች",
+        "TV Screens": "የቲቪ ስክሪኖች",
+        "Mini Screens": "ሚኒ ስክሪኖች",
+        "Kiosk": "ኪዮስክ",
+        "Print Center": "የህትመት ማዕከል",
+        "Voice Settings": "የድምጽ ቅንብሮች",
+        "Audio Clips": "የተቀዱ ድምጾች",
+        "Background Manager": "የጀርባ ምስል አስተዳደር",
+        "Add": "ጨምር",
+        "Create": "ፍጠር",
+        "Update": "አዘምን",
+        "Save": "አስቀምጥ",
+        "Edit": "አርም",
+        "Delete": "ሰርዝ",
+        "Remove": "አስወግድ",
+        "Cancel": "ሰርዝ",
+        "Close": "ዝጋ",
+        "Refresh": "አድስ",
+        "Search": "ፈልግ",
+        "Filter": "አጣራ",
+        "Active": "ንቁ",
+        "Inactive": "ቦዝ",
+        "Enabled": "ክፍት",
+        "Disabled": "ዝግ",
+        "Status": "ሁኔታ",
+        "Actions": "ድርጊቶች",
+        "Name": "ስም",
+        "Title": "ርዕስ",
+        "Description": "መግለጫ",
+        "Code": "ኮድ",
+        "Number": "ቁጥር",
+        "Counter": "ካውንተር",
+        "Service": "አገልግሎት",
+        "Directorate": "ዳይሬክቶሬት",
+        "Language": "ቋንቋ",
+        "Theme": "ገጽታ",
+        "Layout": "አቀማመጥ",
+        "Upload": "ጫን",
+        "Download": "አውርድ",
+        "Test": "ሞክር",
+        "Play": "አጫውት",
+        "Stop": "አቁም",
+        "Open": "ክፈት"
+      },
+      en: {
+        "Afaan Admin / Language:": "Admin Language:",
+        "Admin Panel": "Admin Panel",
+        "Dashboard": "Dashboard",
+        "Directorates": "Directorates",
+        "Services": "Services",
+        "Counters": "Counters",
+        "Tickets": "Tickets",
+        "TV Screens": "TV Screens",
+        "Mini Screens": "Mini Screens",
+        "Kiosk": "Kiosk",
+        "Print Center": "Print Center",
+        "Voice Settings": "Voice Settings",
+        "Audio Clips": "Audio Clips",
+        "Background Manager": "Background Manager",
+        "Add": "Add",
+        "Create": "Create",
+        "Update": "Update",
+        "Save": "Save",
+        "Edit": "Edit",
+        "Delete": "Delete",
+        "Remove": "Remove",
+        "Cancel": "Cancel",
+        "Close": "Close",
+        "Refresh": "Refresh",
+        "Search": "Search",
+        "Filter": "Filter",
+        "Active": "Active",
+        "Inactive": "Inactive",
+        "Enabled": "Enabled",
+        "Disabled": "Disabled",
+        "Status": "Status",
+        "Actions": "Actions",
+        "Name": "Name",
+        "Title": "Title",
+        "Description": "Description",
+        "Code": "Code",
+        "Number": "Number",
+        "Counter": "Counter",
+        "Service": "Service",
+        "Directorate": "Directorate",
+        "Language": "Language",
+        "Theme": "Theme",
+        "Layout": "Layout",
+        "Upload": "Upload",
+        "Download": "Download",
+        "Test": "Test",
+        "Play": "Play",
+        "Stop": "Stop",
+        "Open": "Open"
+      },
+      ar: {
+        "Afaan Admin / Language:": "لغة الإدارة:",
+        "Admin Panel": "لوحة الإدارة",
+        "Dashboard": "لوحة التحكم",
+        "Directorates": "الإدارات",
+        "Services": "الخدمات",
+        "Counters": "الكونترات",
+        "Tickets": "التذاكر",
+        "TV Screens": "شاشات التلفاز",
+        "Mini Screens": "الشاشات المصغرة",
+        "Kiosk": "الكشك",
+        "Print Center": "مركز الطباعة",
+        "Voice Settings": "إعدادات الصوت",
+        "Audio Clips": "المقاطع الصوتية المسجلة",
+        "Background Manager": "إدارة الخلفيات",
+        "Add": "إضافة",
+        "Create": "إنشاء",
+        "Update": "تحديث",
+        "Save": "حفظ",
+        "Edit": "تعديل",
+        "Delete": "حذف",
+        "Remove": "إزالة",
+        "Cancel": "إلغاء",
+        "Close": "إغلاق",
+        "Refresh": "تحديث",
+        "Search": "بحث",
+        "Filter": "تصفية",
+        "Active": "نشط",
+        "Inactive": "غير نشط",
+        "Enabled": "مفعل",
+        "Disabled": "معطل",
+        "Status": "الحالة",
+        "Actions": "الإجراءات",
+        "Name": "الاسم",
+        "Title": "العنوان",
+        "Description": "الوصف",
+        "Code": "الرمز",
+        "Number": "الرقم",
+        "Counter": "الكونتر",
+        "Service": "الخدمة",
+        "Directorate": "الإدارة",
+        "Language": "اللغة",
+        "Theme": "المظهر",
+        "Layout": "التخطيط",
+        "Upload": "رفع",
+        "Download": "تنزيل",
+        "Test": "اختبار",
+        "Play": "تشغيل",
+        "Stop": "إيقاف",
+        "Open": "فتح"
+      }
+    };
+
+    const AM_RE = /[ሀ-፿]/;
+    const AR_RE = /[؀-ۿ]/;
+    const OM_RE = /(fuula|duraa|tajaajila|kaawuntarii|maxxansa|sagalee|eegaa|jira|ol kaayi|haqi|filadhu|lakk|biraa|daayirektoreet|bulchiinsa|gulaali|haaromsi|cufi)/i;
+
+    function normalizeLang(val) {
+      const v = String(val || "om").toLowerCase().trim();
+      if (v.startsWith("am")) return "am";
+      if (v.startsWith("ar")) return "ar";
+      if (v.startsWith("en")) return "en";
+      return "om";
+    }
+
+    function getCurrentLang() {
+      const sel = document.getElementById("qmsAdminLangSelect");
+      const raw = (sel && sel.value) || localStorage.getItem("qms_lang") || localStorage.getItem("lang") || "om";
+      return normalizeLang(raw);
+    }
+
+    function pickSlash(str, lang) {
+      if (!str.includes("/")) return str;
+      const parts = str.split("/").map(p => p.trim()).filter(Boolean);
+      if (parts.length < 2) return str;
+      if (lang === "am") return parts.find(p => AM_RE.test(p)) || parts[0];
+      if (lang === "ar") return parts.find(p => AR_RE.test(p)) || parts[0];
+      if (lang === "en") return parts.find(p => !AM_RE.test(p) && !AR_RE.test(p) && !OM_RE.test(p)) || parts[parts.length - 1];
+      return parts.find(p => !AM_RE.test(p) && !AR_RE.test(p) && OM_RE.test(p)) || parts.find(p => !AM_RE.test(p) && !AR_RE.test(p)) || parts[0];
+    }
+
+    function translateText(raw, lang) {
+      if (!raw || typeof raw !== "string") return raw;
+      const trimmed = raw.trim();
+      if (!trimmed) return raw;
+      const dict = PHRASES[lang] || {};
+      if (dict[trimmed]) {
+        return raw.replace(trimmed, dict[trimmed]);
+      }
+      for (const [k, v] of Object.entries(dict)) {
+        if (trimmed === k) return raw.replace(k, v);
+      }
+      if (trimmed.includes("/")) {
+        return raw.replace(trimmed, pickSlash(trimmed, lang));
+      }
+      return raw;
+    }
+
+    let running = false;
+    function applyAdminLanguage() {
+      if (running) return;
+      running = true;
+      try {
+        const lang = getCurrentLang();
+        document.documentElement.lang = lang;
+        document.documentElement.dir = "ltr";
+
+        const sel = document.getElementById("qmsAdminLangSelect");
+        if (sel && sel.value !== lang) sel.value = lang;
+
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+        let node;
+        while ((node = walker.nextNode())) {
+          const el = node.parentElement;
+          if (!el) continue;
+          if (el.closest("#qmsAdminLangBar")) continue;
+          const tag = el.tagName;
+          if (tag === "SCRIPT" || tag === "STYLE" || tag === "TEXTAREA" || tag === "INPUT") continue;
+          const next = translateText(node.nodeValue, lang);
+          if (next !== node.nodeValue) {
+            node.nodeValue = next;
+          }
+        }
+
+        document.querySelectorAll("input[placeholder], textarea[placeholder]").forEach(inp => {
+          const ph = inp.getAttribute("placeholder");
+          const nextPh = translateText(ph, lang);
+          if (nextPh && nextPh !== ph) inp.setAttribute("placeholder", nextPh);
+        });
+
+        document.querySelectorAll("[title]").forEach(el => {
+          const ti = el.getAttribute("title");
+          const nextTi = translateText(ti, lang);
+          if (nextTi && nextTi !== ti) el.setAttribute("title", nextTi);
+        });
+      } finally {
+        running = false;
+      }
+    }
+
+    document.addEventListener("change", (e) => {
+      const t = e.target;
+      if (!t) return;
+      if (t.id === "qmsAdminLangSelect") {
+        const chosen = normalizeLang(t.value);
+        localStorage.setItem("qms_lang", chosen);
+        localStorage.setItem("lang", chosen);
+        document.querySelectorAll("select").forEach(s => {
+          if (s !== t && (/lang/i.test(s.id || "") || /lang/i.test(s.name || ""))) {
+            s.value = chosen;
+            s.dispatchEvent(new Event("change", { bubbles: true }));
+          }
+        });
+        applyAdminLanguage();
+      } else if (t.tagName === "SELECT" && (/lang/i.test(t.id || "") || /lang/i.test(t.name || ""))) {
+        const chosen = normalizeLang(t.value);
+        localStorage.setItem("qms_lang", chosen);
+        localStorage.setItem("lang", chosen);
+        applyAdminLanguage();
+      }
+    });
+
+    const mo = new MutationObserver(() => {
+      if (!running) {
+        clearTimeout(window.__qmsAdminLangDebounce);
+        window.__qmsAdminLangDebounce = setTimeout(applyAdminLanguage, 70);
+      }
+    });
+
+    function initAdminLang() {
+      const saved = normalizeLang(localStorage.getItem("qms_lang") || localStorage.getItem("lang") || "om");
+      const sel = document.getElementById("qmsAdminLangSelect");
+      if (sel) sel.value = saved;
+      applyAdminLanguage();
+      if (document.body) {
+        mo.observe(document.body, { childList: true, subtree: true, characterData: true });
+      }
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initAdminLang);
+    } else {
+      initAdminLang();
+    }
+  })();
+</script>
+<script id="qmsRecordedVoiceDirectV6">
+    (function() {
+      if (window.__qmsRecordedVoiceDirectV6Loaded) return;
+      window.__qmsRecordedVoiceDirectV6Loaded = true;
+
+      const state = {
+        recordedOn: true,
+        amharicOn: true,
+        unlocked: false,
+        busy: false,
+        queue: [],
+        seen: new Set(),
+        allowSpeech: false
+      };
+
+      if ("speechSynthesis" in window && typeof window.speechSynthesis.speak === "function") {
+        const origSpeak = window.speechSynthesis.speak.bind(window.speechSynthesis);
+        window.speechSynthesis.speak = function(utt) {
+          if (!state.allowSpeech || !state.amharicOn) return;
+          return origSpeak(utt);
+        };
+      }
+
+      function spellAmharic(code) {
+        const m = {
+          "0": "ዜሮ", "1": "አንድ", "2": "ሁለት", "3": "ሶስት", "4": "አራት",
+          "5": "አምስት", "6": "ስድስት", "7": "ሰባት", "8": "ስምንት", "9": "ዘጠኝ",
+          "A": "ኤ", "B": "ቢ", "C": "ሲ", "D": "ዲ", "E": "ኢ", "F": "ኤፍ",
+          "G": "ጂ", "H": "ኤች", "I": "አይ", "J": "ጄ", "K": "ኬ", "L": "ኤል",
+          "M": "ኤም", "N": "ኤን", "O": "ኦ", "P": "ፒ", "Q": "ኪው", "R": "አር",
+          "S": "ኤስ", "T": "ቲ", "U": "ዩ", "V": "ቪ", "W": "ደብልዩ", "X": "ኤክስ",
+          "Y": "ዋይ", "Z": "ዜድ", "-": " "
+        };
+        return String(code || "").toUpperCase().split("").map(c => m[c] || c).join(" ").trim();
+      }
+
+      function formatAmharic(ev) {
+        const et = String((ev && ev.event_type) || "").toLowerCase();
+        const rawTkt = (ev && (ev.ticket_number || ev.ticket)) || "";
+        const spokenTkt = spellAmharic(rawTkt) || rawTkt;
+        const cnt = (ev && (ev.counter_number || ev.counter_id)) || "";
+        const dir = (ev && (ev.directorate_name || ev.service_name)) || "";
+        const dirTxt = dir ? `ወደ ${dir}፣ ` : "";
+        const cntTxt = cnt ? `ካውንተር ${cnt} ` : "";
+        const tktTxt = spokenTkt ? `ቲኬት ቁጥር ${spokenTkt}` : "";
+        if (et.includes("transfer")) {
+          return `በድጋሚ ማሳሰቢያ፤ ${dirTxt}${cntTxt}${tktTxt} እንዲተላለፉ ተደርጓል።`.replace(/\s+/g, " ").trim();
+        }
+        return `${tktTxt}፣ ${dirTxt}${cntTxt}በመሄድ እንዲስተናገዱ እናሳስባለን።`.replace(/\s+/g, " ").trim();
+      }
+
+      function playChime() {
+        return new Promise((resolve) => {
+          try {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return resolve(false);
+            const ctx = new Ctx();
+            if (ctx.state === "suspended") ctx.resume();
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.type = "sine";
+            o.frequency.setValueAtTime(784, ctx.currentTime);
+            o.frequency.setValueAtTime(1046, ctx.currentTime + 0.14);
+            g.gain.setValueAtTime(0.08, ctx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.34);
+            o.connect(g);
+            g.connect(ctx.destination);
+            o.start();
+            o.stop(ctx.currentTime + 0.35);
+            setTimeout(() => resolve(true), 380);
+          } catch (e) {
+            resolve(false);
+          }
+        });
+      }
+
+      function playRecordedAudio(url) {
+        return new Promise((resolve) => {
+          if (!url) return resolve(false);
+          try {
+            const sep = url.includes("?") ? "&" : "?";
+            const audio = document.createElement("audio");
+            audio.src = url + sep + "cb=" + Date.now();
+            audio.autoplay = true;
+            audio.playsInline = true;
+            audio.preload = "auto";
+            audio.style.display = "none";
+            document.body.appendChild(audio);
+
+            let finished = false;
+            const finish = (ok) => {
+              if (finished) return;
+              finished = true;
+              try { audio.pause(); audio.remove(); } catch (e) {}
+              resolve(ok);
+            };
+
+            audio.addEventListener("ended", () => finish(true), { once: true });
+            audio.addEventListener("error", () => finish(false), { once: true });
+
+            const p = audio.play();
+            if (p && typeof p.then === "function") {
+              p.then(() => {
+                state.unlocked = true;
+                updateBtns();
+              }).catch(() => finish(false));
+            }
+            setTimeout(() => finish(true), 25000);
+          } catch (e) {
+            resolve(false);
+          }
+        });
+      }
+
+      function speakAmharic(text) {
+        return new Promise((resolve) => {
+          if (!text || !state.amharicOn || !("speechSynthesis" in window)) return resolve(false);
+          try {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = "am-ET";
+            const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+            const vAm = voices.find(v => /^am/i.test(v.lang || "") || /amharic/i.test(v.name || ""));
+            if (vAm) u.voice = vAm;
+
+            let done = false;
+            const finish = (ok) => {
+              state.allowSpeech = false;
+              if (!done) { done = true; resolve(ok); }
+            };
+            u.onend = () => finish(true);
+            u.onerror = () => {
+              state.allowSpeech = false;
+              playChime().then(() => finish(false));
+            };
+            state.allowSpeech = true;
+            window.speechSynthesis.speak(u);
+            setTimeout(() => finish(true), 12000);
+          } catch (e) {
+            state.allowSpeech = false;
+            playChime().then(() => resolve(false));
+          }
+        });
+      }
+
+      function updateBtns() {
+        const rBtn = document.getElementById("qmsRecBtnV6");
+        const aBtn = document.getElementById("qmsAmBtnV6");
+        const sBtn = document.getElementById("qmsSoundBtnV6");
+        if (rBtn) {
+          rBtn.textContent = "Rec Voice: " + (state.recordedOn ? "ON" : "OFF");
+          rBtn.style.borderColor = state.recordedOn ? "#22c55e" : "#ef4444";
+        }
+        if (aBtn) {
+          aBtn.textContent = "AM Voice: " + (state.amharicOn ? "ON" : "OFF");
+          aBtn.style.borderColor = state.amharicOn ? "#22c55e" : "#ef4444";
+        }
+        if (sBtn) {
+          sBtn.textContent = state.unlocked ? "Sound: ON" : "Tap: Enable Sound";
+          sBtn.style.background = state.unlocked ? "rgba(22,163,74,0.9)" : "rgba(217,119,6,0.95)";
+        }
+      }
+
+      async function loadModes() {
+        try {
+          const r = await fetch("/api/voice-modes", { cache: "no-store" });
+          if (!r.ok) return;
+          const d = await r.json();
+          if (typeof d.recorded_voice_enabled !== "undefined") state.recordedOn = Boolean(d.recorded_voice_enabled);
+          if (typeof d.system_voice_enabled !== "undefined") state.amharicOn = Boolean(d.system_voice_enabled);
+          updateBtns();
+        } catch (e) {}
+      }
+
+      async function saveModes() {
+        try {
+          await fetch("/api/voice-modes", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              recorded_voice_enabled: state.recordedOn ? 1 : 0,
+              system_voice_enabled: state.amharicOn ? 1 : 0
+            })
+          });
+        } catch (e) {}
+      }
+
+      async function runQueue() {
+        if (state.busy) return;
+        state.busy = true;
+        try {
+          while (state.queue.length > 0) {
+            const ev = state.queue[0];
+            let played = false;
+            if (state.recordedOn && ev && ev.audio_url) {
+              played = await playRecordedAudio(ev.audio_url);
+            }
+            if (!played && state.amharicOn) {
+              played = await speakAmharic(formatAmharic(ev || {}));
+            }
+            if (!played && !state.unlocked) {
+              break;
+            }
+            state.queue.shift();
+          }
+        } finally {
+          state.busy = false;
+        }
+      }
+
+      function enqueue(ev) {
+        if (!ev) return;
+        const key = ev.id != null ? String(ev.id) : (String(ev.event_type || "") + "|" + String(ev.ticket_number || "") + "|" + Date.now());
+        if (state.seen.has(key)) return;
+        state.seen.add(key);
+        state.queue.push(ev);
+        runQueue();
+      }
+
+      function unlockAndTest() {
+        state.unlocked = true;
+        updateBtns();
+        playChime();
+        runQueue();
+      }
+
+      window.playUrl = function(url) {
+        if (!url) return Promise.resolve();
+        enqueue({ event_type: "recorded_clip", audio_url: url, id: "rec_" + Date.now() + "_" + Math.random() });
+        return Promise.resolve();
+      };
+
+      window.qmsAnnounceEvent = function(eventType, extra) {
+        enqueue(Object.assign({ event_type: eventType || "ticket_call", id: "ev_" + Date.now() + "_" + Math.random() }, extra || {}));
+      };
+
+      const origFetch = window.fetch;
+      if (typeof origFetch === "function") {
+        window.fetch = async function(input, init) {
+          const res = await origFetch.apply(this, arguments);
+          try {
+            const u = typeof input === "string" ? input : (input && input.url) || "";
+            if (u.includes("/api/voice/events") && res.ok) {
+              res.clone().json().then(data => {
+                const list = Array.isArray(data.events) ? data.events : (Array.isArray(data) ? data : []);
+                list.forEach(enqueue);
+              }).catch(() => {});
+            }
+          } catch (e) {}
+          return res;
+        };
+      }
+
+      function liftPrintButtons() {
+        document.querySelectorAll("button, a").forEach(el => {
+          const txt = (el.textContent || "").toLowerCase();
+          if (txt.includes("print") || txt.includes("አትም")) {
+            el.style.position = "relative";
+            el.style.zIndex = "50";
+            el.style.marginBottom = "46px";
+          }
+        });
+      }
+
+      ["pointerdown", "click", "touchstart", "keydown"].forEach(evName => {
+        document.addEventListener(evName, () => {
+          if (!state.unlocked) {
+            state.unlocked = true;
+            updateBtns();
+            runQueue();
+          }
+        }, { passive: true });
+      });
+
+      function mountControls() {
+        if (document.getElementById("qmsVoiceBarV6")) return;
+        const bar = document.createElement("div");
+        bar.id = "qmsVoiceBarV6";
+        bar.style.cssText = "position:fixed;bottom:8px;left:8px;z-index:99999;display:flex;flex-wrap:wrap;gap:6px;align-items:center;";
+        bar.innerHTML = `
+          <button type="button" id="qmsSoundBtnV6" style="padding:6px 10px;font-size:11px;font-weight:700;border-radius:8px;border:1px solid rgba(255,255,255,0.35);color:#fff;cursor:pointer;">Tap: Enable Sound</button>
+          <button type="button" id="qmsRecBtnV6" style="padding:6px 10px;font-size:11px;font-weight:700;border-radius:8px;border:1px solid #22c55e;background:rgba(15,23,42,0.88);color:#fff;cursor:pointer;">Rec Voice: ON</button>
+          <button type="button" id="qmsAmBtnV6" style="padding:6px 10px;font-size:11px;font-weight:700;border-radius:8px;border:1px solid #22c55e;background:rgba(15,23,42,0.88);color:#fff;cursor:pointer;">AM Voice: ON</button>
+        `;
+        document.body.appendChild(bar);
+
+        document.getElementById("qmsSoundBtnV6").addEventListener("click", unlockAndTest);
+        document.getElementById("qmsRecBtnV6").addEventListener("click", async () => {
+          state.recordedOn = !state.recordedOn;
+          updateBtns();
+          await saveModes();
+          runQueue();
+        });
+        document.getElementById("qmsAmBtnV6").addEventListener("click", async () => {
+          state.amharicOn = !state.amharicOn;
+          updateBtns();
+          await saveModes();
+          runQueue();
+        });
+        updateBtns();
+        liftPrintButtons();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", () => { mountControls(); loadModes(); });
+      } else {
+        mountControls();
+        loadModes();
+      }
+    })();
+  </script>
+<script id="qmsAdminOnlyNavScript">
+  (function() {
+    if (window.__qmsAdminOnlyNavLoaded) return;
+    window.__qmsAdminOnlyNavLoaded = true;
+
+    const isAdminRoute = window.location.pathname.toLowerCase().includes("/admin");
+    if (isAdminRoute) {
+      document.body.setAttribute("data-page", "admin");
+    } else if (!document.body.getAttribute("data-page")) {
+      document.body.setAttribute("data-page", "non-admin");
+    }
+
+    const adminLabels = [
+      "cover", "kiosk", "print center", "counter", "tv", "admin",
+      "light", "dark", "sound:",
+      "መግቢያ", "ኪዮስክ", "የህትመት ማዕከል", "ካውንተር", "ቲቪ", "አስተዳደር", "ድምጽ:"
+    ];
+
+    function syncAdminOnlyControls() {
+      const currentlyAdmin = window.location.pathname.toLowerCase().includes("/admin");
+      document.body.setAttribute("data-page", currentlyAdmin ? "admin" : "non-admin");
+
+      document.querySelectorAll("button, a, select").forEach(el => {
+        if (el.closest("#dirGrid, #srvGrid, #ticketModal, #qmsTicketOverlayDisplay, table, form")) return;
+        const txt = (el.textContent || "").trim().toLowerCase();
+        const tag = el.tagName.toLowerCase();
+
+        let isAdminControl = false;
+        if (tag === "select") {
+          const opts = Array.from(el.options || []).map(o => (o.textContent || "").toLowerCase());
+          if (opts.some(t => t.includes("english") || t.includes("አማርኛ") || t.includes("amharic") || t.includes("oromo"))) {
+            isAdminControl = true;
+          }
+        } else if (adminLabels.some(w => txt === w || txt.startsWith(w))) {
+          isAdminControl = true;
+        }
+
+        if (isAdminControl) {
+          el.style.display = currentlyAdmin ? "" : "none";
+        }
+      });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", () => {
+        syncAdminOnlyControls();
+        setInterval(syncAdminOnlyControls, 500);
+      });
+    } else {
+      syncAdminOnlyControls();
+      setInterval(syncAdminOnlyControls, 500);
+    }
+  })();
+</script>
+<script id="qmsModernLangAndMotionScript">
+  (function() {
+    if (window.__qmsModernLangAndMotionLoaded) return;
+    window.__qmsModernLangAndMotionLoaded = true;
+
+    const I18N_EXTRA = {
+      om: {
+        liveBadge: "SOCHII JIRU",
+        tvTip: "Lakkoofsa tikeetii fi kaawuntara keessan hordofaa; yeroo waamamu sagalee dhaggeeffadhaa.",
+        counterTip: "Tikeetii itti aanu waamuuf *Call Next* cuqaasaa; tajaajila erga xumuramee *Complete* godhaa.",
+        miniTip: "Haala tikeetii kaawuntara keessanii saffisaan hordofaa fi bulchaa.",
+        adminLangTip: "Afaan asirratti filatame fuula Kiosk, TV, Counter, fi Mini hunda irratti ofumaan hojjeta."
+      },
+      am: {
+        liveBadge: "ቀጥታ ክትትል",
+        tvTip: "የቲኬት ቁጥርዎን እና የሚጠሩበትን ካውንተር ይከታተሉ፤ ጥሪ ሲደረግ ማስታወቂያ ያዳምጡ።",
+        counterTip: "ቀጣይ ተራ ለመጥራት ይጫኑ፤ አገልግሎት ሲጠናቀቅ ያጠናቅቁ።",
+        miniTip: "የካውንተርዎን የወረፋ ሁኔታ በቀላሉ ይቆጣጠሩ።",
+        adminLangTip: "እዚህ የተመረጠው ቋንቋ በኪዮስክ፣ በቲቪ፣ በካውንተር እና በሚኒ ገጾች በራስ-ሰር ይተገበራል።"
+      },
+      en: {
+        liveBadge: "LIVE SYNC",
+        tvTip: "Watch your ticket number and assigned counter; listen carefully when called.",
+        counterTip: "Call the next ticket in queue and mark complete once service is finished.",
+        miniTip: "Monitor and manage counter queue status quickly at a glance.",
+      },
+      so: {
+        liveBadge: "TOOS",
+        tvTip: "La soco lambarka tigidhkaaga iyo miiska laguu yeedho; dhegayso marka laguu yeedho.",
+        counterTip: "U yeedh tigidhka xiga ee safka jira, marka adeegu dhammaado dhammaystir.",
+        miniTip: "Si degdeg ah ula soco oo u maaree xaaladda safka miiskaaga.",
+        adminLangTip: "Luqadda halkan laga doorto waxay si toos ah uga shaqaynaysaa Kiosk, TV, Counter, iyo Mini."
+      },
+      ar: {
+        liveBadge: "مباشر",
+        tvTip: "تابع رقم التذكرة والنافذة المخصصة لك واستمع جيداً عند النداء.",
+        counterTip: "نادِ التذكرة التالية في الدور وأكمل الخدمة بعد الانتهاء.",
+        miniTip: "راقب وأدر حالة دور النافذة بوضوح وسرعة.",
+        adminLangTip: "اللغة المختارة هنا تُطبَّق تلقائياً على الكشك والشاشة والنافذة والواجهة المصغرة."
+      }
+    };
+
+    function currentLangCode() {
+      const saved = localStorage.getItem("qms_lang");
+      if (saved && I18N_EXTRA[saved]) return saved;
+      if (typeof getLang === "function") {
+        const g = getLang();
+        if (I18N_EXTRA[g]) return g;
+      }
+      return "om";
+    }
+
+    function applyAdminLanguageEverywhere(code) {
+      if (!code || !I18N_EXTRA[code]) return;
+      localStorage.setItem("qms_lang", code);
+      try {
+        if (typeof setLang === "function" && (typeof getLang !== "function" || getLang() !== code)) {
+          setLang(code);
+        }
+      } catch (e) {}
+
+      const switcher = document.getElementById("langSwitcher");
+      if (switcher && switcher.value !== code) {
+        switcher.value = code;
+      }
+    }
+
+    function ensureHelperAndMotion() {
+      const lang = currentLangCode();
+      const strings = I18N_EXTRA[lang] || I18N_EXTRA.om;
+      const path = window.location.pathname.toLowerCase();
+
+      let tipText = "";
+      if (path.includes("/tv")) tipText = strings.tvTip;
+      else if (path.includes("/counter")) tipText = strings.counterTip;
+      else if (path.includes("/mini")) tipText = strings.miniTip;
+      else if (path.includes("/admin")) tipText = strings.adminLangTip;
+
+      if (tipText) {
+        let banner = document.getElementById("qmsPageHelperBanner");
+        if (!banner) {
+          banner = document.createElement("div");
+          banner.id = "qmsPageHelperBanner";
+          banner.className = "qms-page-helper-banner";
+          const target = document.querySelector(".container") || document.body.firstElementChild;
+          if (target) {
+            target.insertBefore(banner, target.firstChild);
+          }
+        }
+        banner.innerHTML = `<span>${tipText}</span><span class="qms-live-pill">${strings.liveBadge}</span>`;
+      }
+
+      // Add subtle modern motion & clean card styling on TV, Counter, Mini
+      if (path.includes("/tv") || path.includes("/counter") || path.includes("/mini")) {
+        document.querySelectorAll(".card, .counter-card, .serving-box, .ticket-card, [class*='box']").forEach((el, idx) => {
+          if (el.id === "qmsPageHelperBanner") return;
+          el.classList.add("qms-modern-surface");
+          if (idx < 3) {
+            el.classList.add("qms-subtle-motion");
+          }
+        });
+      }
+
+      // On Admin, ensure selecting a language updates all open pages via localStorage
+      if (path.includes("/admin")) {
+        const sel = document.getElementById("langSwitcher");
+        if (sel && !sel.dataset.qmsSyncBound) {
+          sel.dataset.qmsSyncBound = "1";
+          sel.addEventListener("change", () => {
+            applyAdminLanguageEverywhere(sel.value);
+            ensureHelperAndMotion();
+          });
+        }
+      }
+    }
+
+    window.addEventListener("storage", (ev) => {
+      if (ev.key === "qms_lang" && ev.newValue) {
+        applyAdminLanguageEverywhere(ev.newValue);
+        ensureHelperAndMotion();
+      }
+    });
+
+    function init() {
+      const code = currentLangCode();
+      applyAdminLanguageEverywhere(code);
+      ensureHelperAndMotion();
+      setInterval(() => {
+        const latest = currentLangCode();
+        applyAdminLanguageEverywhere(latest);
+        ensureHelperAndMotion();
+      }, 900);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", init);
+    } else {
+      init();
+    }
+  })();
+</script>
+<script id="qmsFullSystemTranslationAndSmallScreenScript">
+  (function() {
+    if (window.__qmsFullSystemTranslationLoaded) return;
+    window.__qmsFullSystemTranslationLoaded = true;
+
+    const PHRASES = {
+      om: {
+        "live queue display": "AGARSIISA TARREE YEROO AMMAA",
+        "waiting": "EEGAA JIRA",
+        "now serving": "KAN AMMA TAJAAJILAMAA JIRU",
+        "counter": "KAAWUNTARA",
+        "tiketi ramadame:": "TIKEETII RAMADAME:",
+        "warra tajaajila eegaa jiran": "WARRA TAJAAJILA EEGAA JIRAN",
+        "egaa hin jiru": "EEGAA HIN JIRU",
+        "eega hin jiru": "EEGAA HIN JIRU",
+        "tvTip": "Lakkoofsa tikeetii fi kaawuntara keessan ilaalaa; yeroo waamamu sagalee dhaggeeffadhaa.",
+        "counterTip": "Tikeetii itti aanu waamuuf cuqaasaa; tajaajila erga xumuramee xumuraa.",
+        "miniTip": "Haala tikeetii kaawuntara keessanii salphaatti hordofaa.",
+        "adminLangTip": "Afaan asirratti filatame fuula sirna guutuu irratti ofumaan hojjeta."
+      },
+      am: {
+        "live queue display": "ቀጥታ የወረፋ ማሳያ",
+        "waiting": "በመጠባበቅ ላይ",
+        "now serving": "አሁን እየተስተናገደ ያለ",
+        "counter": "ካውንተር",
+        "tiketi ramadame:": "የተመደበ ትኬት:",
+        "warra tajaajila eegaa jiran": "አገልግሎት የሚጠብቁ",
+        "egaa hin jiru": "ተጠባባቂ የለም",
+        "eega hin jiru": "ተጠባባቂ የለም",
+        "live": "ቀጥታ",
+        "tvTip": "የቲኬት ቁጥርዎን እና የሚጠሩበትን ካውንተር ይከታተሉ፤ ጥሪ ሲደረግ ያዳምጡ።",
+        "counterTip": "ቀጣይ ተራ ለመጥራት ይጫኑ፤ አገልግሎት ሲጠናቀቅ ያጠናቅቁ።",
+        "miniTip": "የካውንተርዎን የወረፋ ሁኔታ በቀላሉ ይቆጣጠሩ።",
+        "adminLangTip": "እዚህ የተመረጠው ቋንቋ በመላው ሲስተም በራስ-ሰር ይተገበራል።"
+      },
+      en: {
+        "ቀጥታ የወረፋ ማሳያ": "LIVE QUEUE DISPLAY",
+        "አጋርሲሳ ታርሬ የሮኦ አምማ": "LIVE QUEUE DISPLAY",
+        "አሁን እየተስተናገደ ያለ": "NOW SERVING",
+        "ካውንተር": "COUNTER",
+        "tiketi ramadame:": "ASSIGNED TICKET:",
+        "warra tajaajila eegaa jiran": "WAITING IN QUEUE",
+        "egaa hin jiru": "NO WAITING TICKETS",
+        "eega hin jiru": "NO WAITING TICKETS",
+        "ቀጥታ": "LIVE",
+        "tvTip": "Watch your ticket number and assigned counter; listen carefully when called.",
+        "counterTip": "Call the next ticket in queue and mark complete once service is finished.",
+        "miniTip": "Monitor and manage counter queue status quickly at a glance.",
+      },
+      so: {
+        "live queue display": "MUUJINTA SAFKA TOOSKA AH",
+        "ቀጥታ የወረፋ ማሳያ": "MUUJINTA SAFKA TOOSKA AH",
+        "now serving": "HADA WAA LA ADEEGAYAA",
+        "አሁን እየተስተናገደ ያለ": "HADA WAA LA ADEEGAYAA",
+        "counter": "MIISKA",
+        "ካውንተር": "MIISKA",
+        "tiketi ramadame:": "TIGIDHKA LA QORAY:",
+        "warra tajaajila eegaa jiran": "KUWAA SUGAYA ADEEGGA",
+        "egaa hin jiru": "MA JIRAAN KU SUGAYA",
+        "tvTip": "La soco lambarka tigidhkaaga iyo miiska laguu yeedho; dhegayso marka laguu yeedho.",
+        "counterTip": "U yeedh tigidhka xiga ee safka jira, marka adeegu dhammaado dhammaystir.",
+        "miniTip": "Si degdeg ah ula soco oo u maaree xaaladda safka miiskaaga.",
+        "adminLangTip": "Luqadda halkan laga doorto waxay si toos ah uga shaqaynaysaa nidaamka oo dhan."
+      },
+      ar: {
+        "live queue display": "عرض الطابور المباشر",
+        "ቀጥታ የወረፋ ማሳያ": "عرض الطابور المباشر",
+        "now serving": "جاري الخدمة الآن",
+        "አሁን እየተስተናገደ ያለ": "جاري الخدمة الآن",
+        "counter": "النافذة",
+        "ካውንተር": "النافذة",
+        "tiketi ramadame:": "التذكرة المخصصة:",
+        "warra tajaajila eegaa jiran": "المنتظرون في الدور",
+        "egaa hin jiru": "لا يوجد منتظرون",
+        "tvTip": "تابع رقم التذكرة والنافذة المخصصة لك واستمع جيداً عند النداء.",
+        "counterTip": "نادِ التذكرة التالية في الدور وأكمل الخدمة بعد الانتهاء.",
+        "miniTip": "راقب وأدر حالة دور النافذة بوضوح وسرعة.",
+        "adminLangTip": "اللغة المختارة هنا تُطبَّق تلقائياً على كامل النظام."
+      }
+    };
+
+    function getActiveLang() {
+      const saved = localStorage.getItem("qms_lang");
+      if (saved && PHRASES[saved]) return saved;
+      if (typeof getLang === "function") {
+        const g = getLang();
+        if (PHRASES[g]) return g;
+      }
+      return "om";
+    }
+
+    function translateAllTextNodes(lang) {
+      const dict = PHRASES[lang] || PHRASES.om;
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+      let node;
+      while ((node = walker.nextNode())) {
+        if (!node.parentElement) continue;
+        const tag = node.parentElement.tagName.toLowerCase();
+        if (tag === "script" || tag === "style") continue;
+
+        const raw = node.nodeValue;
+        if (!raw || !raw.trim()) continue;
+        const trimmed = raw.trim().toLowerCase();
+
+        if (dict[trimmed]) {
+          node.nodeValue = raw.replace(raw.trim(), dict[trimmed]);
+          node.parentElement.setAttribute("data-qms-i18n-applied", "1");
+          continue;
+        }
+
+        // Handle "Eegaa: 0" or "Waiting: 0" patterns
+        const mWait = raw.trim().match(/^(egaa|eega|waiting|የሚጠበቁ)\s*:\s*(.+)$/i);
+        if (mWait) {
+          const countPart = mWait[2].trim();
+          const labelByLang = {
+            om: "Eegaa",
+            am: "ተጠባባቂ",
+            en: "Waiting",
+            so: "Sugaya",
+            ar: "المنتظرون"
+          }[lang] || "Eegaa";
+          node.nodeValue = raw.replace(raw.trim(), `${labelByLang}: ${countPart}`);
+          node.parentElement.setAttribute("data-qms-i18n-applied", "1");
+        }
+      }
+    }
+
+    function stopTvScrollingAndUpdateBanner(lang) {
+      const dict = PHRASES[lang] || PHRASES.om;
+      const path = window.location.pathname.toLowerCase();
+
+      // Stop continuous movement on TV
+      if (path.includes("/tv")) {
+        document.querySelectorAll("marquee").forEach(m => {
+          const span = document.createElement("div");
+          span.innerHTML = m.innerHTML;
+          m.replaceWith(span);
+        });
+        document.querySelectorAll("*").forEach(el => {
+          const anim = window.getComputedStyle(el).animationName;
+          if (anim && anim !== "none") {
+            el.style.animation = "none";
+          }
+        });
+      }
+
+      let tip = "";
+      if (path.includes("/tv")) tip = dict.tvTip;
+      else if (path.includes("/counter")) tip = dict.counterTip;
+      else if (path.includes("/mini")) tip = dict.miniTip;
+      else if (path.includes("/admin")) tip = dict.adminLangTip;
+
+      const banner = document.getElementById("qmsPageHelperBanner");
+      if (banner && tip) {
+        const firstSpan = banner.querySelector("span");
+        if (firstSpan) firstSpan.textContent = tip;
+      }
+    }
+
+    function syncAll() {
+      const lang = getActiveLang();
+      localStorage.setItem("qms_lang", lang);
+      try {
+        if (typeof setLang === "function" && (typeof getLang !== "function" || getLang() !== lang)) {
+          setLang(lang);
+        }
+      } catch (e) {}
+
+      const switcher = document.getElementById("langSwitcher");
+      if (switcher && switcher.value !== lang) {
+        switcher.value = lang;
+      }
+
+      translateAllTextNodes(lang);
+      stopTvScrollingAndUpdateBanner(lang);
+    }
+
+    document.addEventListener("change", (e) => {
+      if (e.target && e.target.id === "langSwitcher") {
+        const chosen = e.target.value;
+        if (PHRASES[chosen]) {
+          localStorage.setItem("qms_lang", chosen);
+          syncAll();
+        }
+      }
+    }, true);
+
+    window.addEventListener("storage", (ev) => {
+      if (ev.key === "qms_lang" && ev.newValue) {
+        syncAll();
+      }
+    });
+
+    function init() {
+      syncAll();
+      setInterval(syncAll, 800);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", init);
+    } else {
+      init();
+    }
+  })();
+</script>
+<script id="qmsAdminTvPanelScript">
+  (function() {
+    if (window.__qmsAdminTvPanelLoaded) return;
+    window.__qmsAdminTvPanelLoaded = true;
+
+    function getMode() {
+      const m = localStorage.getItem("qms_tv_mode");
+      return (m === "media" || m === "queue") ? m : "queue";
+    }
+
+    function setMode(m) {
+      localStorage.setItem("qms_tv_mode", m);
+      updateModeButtons();
+    }
+
+    function updateModeButtons() {
+      const mode = getMode();
+      const qBtn = document.getElementById("qmsAdmTvQueueBtn");
+      const mBtn = document.getElementById("qmsAdmTvMediaBtn");
+      if (qBtn) qBtn.classList.toggle("active-mode", mode === "queue");
+      if (mBtn) mBtn.classList.toggle("active-mode", mode === "media");
+    }
+
+    async function refreshAdminMediaList() {
+      const box = document.getElementById("qmsAdminTvMediaList");
+      if (!box) return;
+      try {
+        const r = await fetch("/api/tv/media", { cache: "no-store" });
+        const j = await r.json();
+        if (!j || !j.ok || !Array.isArray(j.items)) return;
+        box.innerHTML = "";
+        j.items.forEach((it, idx) => {
+          const row = document.createElement("div");
+          row.className = "qms-adm-media-item";
+          row.style.gap = "8px";
+          if (it.type === "image" && it.url) {
+            const thumb = document.createElement("img");
+            thumb.src = it.url;
+            thumb.alt = it.name || "";
+            thumb.style.cssText = "width:48px;height:32px;object-fit:cover;border-radius:4px;flex-shrink:0;";
+            row.appendChild(thumb);
+          } else if (it.type === "video" && it.url) {
+            const vtag = document.createElement("span");
+            vtag.textContent = "🎬";
+            row.appendChild(vtag);
+          }
+          const txt = document.createElement("span");
+          txt.style.cssText = "flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";
+          txt.textContent = `${idx + 1}. [${it.type}] ${it.name}`;
+          const del = document.createElement("button");
+          del.type = "button";
+          del.textContent = "Haqi";
+          del.onclick = async () => {
+            await fetch(`/api/tv/media/${encodeURIComponent(it.id)}`, { method: "DELETE" });
+            refreshAdminMediaList();
+          };
+          row.appendChild(txt);
+          row.appendChild(del);
+          box.appendChild(row);
+        });
+      } catch (e) {}
+    }
+
+    function findTvAnchor() {
+      const candidates = Array.from(document.querySelectorAll("section, div, .card, .panel, .tab-pane, a, button, h1, h2, h3, h4"));
+      for (const el of candidates) {
+        if (el.closest && el.closest("#qmsAdminTvControlCard")) continue;
+        const txt = (el.textContent || "").trim();
+        if (/^tv$/i.test(txt) || /tv display/i.test(txt) || /fuula tv/i.test(txt)) {
+          return el;
+        }
+      }
+      return null;
+    }
+
+    function mountAdminTvPanel() {
+      if (document.getElementById("qmsAdminTvControlCard")) return;
+
+      const card = document.createElement("div");
+      card.id = "qmsAdminTvControlCard";
+      card.innerHTML = `
+        <div class="qms-adm-tv-title">
+          <span>TV — Sirna (Queue), Suuraa fi Video & Fullscreen</span>
+        </div>
+        <div class="qms-adm-tv-actions">
+          <button type="button" id="qmsAdmTvQueueBtn">Sirna (Queue)</button>
+          <button type="button" id="qmsAdmTvMediaBtn">Suuraa fi Video</button>
+          <label for="qmsAdmTvFileInput" class="qms-adm-upload-btn">Suuraa / Video Ol Fe'i</label>
+          <input type="file" id="qmsAdmTvFileInput" accept="image/*,video/*" multiple style="display:none;">
+<button type="button" id="qmsAdmTvTriggerBtn" onclick="document.getElementById('qmsAdmTvFileInput').click()" style="padding:8px 12px;border-radius:8px;border:none;background:#16a34a;color:#fff;font-weight:700;cursor:pointer;">Faayila Filadhu</button>
+          <button type="button" id="qmsAdmTvFullscreenBtn">Fullscreen</button>
+          <a href="/tv" target="_blank" style="padding:8px 12px;border-radius:8px;background:#1d4ed8;color:#fff;text-decoration:none;font-size:0.85rem;font-weight:700;">TV Bani</a>
+        </div>
+        <div id="qmsAdminTvMediaList"></div>
+      `;
+
+      const anchor = findTvAnchor();
+      if (anchor && anchor.parentElement) {
+        anchor.parentElement.insertBefore(card, anchor.nextSibling);
+      } else {
+        document.body.appendChild(card);
+      }
+
+      document.getElementById("qmsAdmTvQueueBtn").onclick = () => setMode("queue");
+      document.getElementById("qmsAdmTvMediaBtn").onclick = () => {
+        setMode("media");
+        refreshAdminMediaList();
+      };
+      document.getElementById("qmsAdmTvFullscreenBtn").onclick = () => {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      };
+      document.getElementById("qmsAdmTvFileInput").onchange = async (ev) => {
+        const files = ev.target.files;
+        if (!files || !files.length) return;
+        let uploadedCount = 0;
+        let lastErr = "";
+        for (const f of Array.from(files)) {
+          const fd = new FormData();
+          fd.append("file", f);
+          try {
+            const resp = await fetch("/api/tv/media", { method: "POST", body: fd });
+            const data = await resp.json().catch(() => ({}));
+            if (resp.ok && data && data.ok) {
+              uploadedCount += 1;
+            } else {
+              lastErr = (data && data.error) || ("HTTP " + resp.status);
+            }
+          } catch (err) {
+            lastErr = err.message || "Network error";
+          }
+        }
+        ev.target.value = "";
+        if (uploadedCount > 0) {
+          setMode("media");
+          localStorage.setItem("qms_tv_mode", "media");
+        }
+        await refreshAdminMediaList();
+        if (lastErr && uploadedCount === 0) {
+          alert("Upload failed: " + lastErr);
+        }
+      };
+
+      updateModeButtons();
+      refreshAdminMediaList();
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", () => {
+        mountAdminTvPanel();
+        setInterval(mountAdminTvPanel, 1500);
+      });
+    } else {
+      mountAdminTvPanel();
+      setInterval(mountAdminTvPanel, 1500);
+    }
+  })();
+</script>
+<div id="qmsAdminTvModeBox" style="margin:12px 0;padding:12px 16px;border-radius:10px;background:#0f172a;color:#f8fafc;border:1px solid #334155;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+  <div>
+    <strong>TV Display Mode:</strong>
+    <span id="qmsAdminTvModeStatus" style="margin-left:8px;opacity:0.85;">queue</span>
+  </div>
+  <div style="display:flex;gap:8px;">
+    <button type="button" id="qmsBtnTvQueue" style="padding:6px 14px;border-radius:6px;border:none;cursor:pointer;font-weight:600;">Queue Mode</button>
+    <button type="button" id="qmsBtnTvMedia" style="padding:6px 14px;border-radius:6px;border:none;cursor:pointer;font-weight:600;">Media Mode</button>
+  </div>
+</div>
+<script>
+(function() {
+  function syncAdminTvModeUi() {
+    const mode = (localStorage.getItem("qms_tv_mode") === "media") ? "media" : "queue";
+    const st = document.getElementById("qmsAdminTvModeStatus");
+    const bQ = document.getElementById("qmsBtnTvQueue");
+    const bM = document.getElementById("qmsBtnTvMedia");
+    if (st) st.textContent = mode.toUpperCase();
+    if (bQ) {
+      bQ.style.background = mode === "queue" ? "#16a34a" : "#334155";
+      bQ.style.color = "#fff";
+    }
+    if (bM) {
+      bM.style.background = mode === "media" ? "#2563eb" : "#334155";
+      bM.style.color = "#fff";
+    }
+  }
+  function setMode(m) {
+    localStorage.setItem("qms_tv_mode", m);
+    syncAdminTvModeUi();
+  }
+  document.addEventListener("DOMContentLoaded", function() {
+    const bQ = document.getElementById("qmsBtnTvQueue");
+    const bM = document.getElementById("qmsBtnTvMedia");
+    if (bQ) bQ.addEventListener("click", () => setMode("queue"));
+    if (bM) bM.addEventListener("click", () => setMode("media"));
+    syncAdminTvModeUi();
+  });
+})();
+</script>
+<script id="qmsAdminCleanBannerScript">
+  (function() {
+    if (window.__qmsAdminCleanBannerLoaded) return;
+    window.__qmsAdminCleanBannerLoaded = true;
+
+    const TARGET_PHRASE = "automatically applies across kiosk";
+
+    function removeUnwantedAdminBanner() {
+      const root = document.body || document.documentElement;
+      if (!root) return;
+
+      const nodes = Array.from(root.querySelectorAll("div, p, span, section, small, label"));
+      for (const el of nodes) {
+        if (el.id === "qmsAdminTvModeBox" || el.closest("#qmsAdminTvModeBox")) continue;
+        const txt = (el.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
+        if (txt.includes(TARGET_PHRASE) && txt.length < 260) {
+          const card = el.closest(".card, .banner, .helper, .notice, .callout") || el;
+          card.style.setProperty("display", "none", "important");
+          try { card.remove(); } catch (e) {}
+        }
+      }
+    }
+
+    removeUnwantedAdminBanner();
+    document.addEventListener("DOMContentLoaded", removeUnwantedAdminBanner);
+    new MutationObserver(removeUnwantedAdminBanner).observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+      characterData: true
+    });
+  })();
+</script>
+
+<script>
+(function() {
+  function pushTvMode(modeVal) {
+    var m = (modeVal === "media") ? "media" : "queue";
+    try { localStorage.setItem("qms_tv_mode", m); } catch (e) {}
+    var st = document.getElementById("qmsAdminTvModeStatus");
+    if (st) st.textContent = m.toUpperCase();
+    fetch("/api/tv/mode", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mode: m })
+    }).catch(function(){});
+  }
+
+  document.addEventListener("click", function(ev) {
+    var t = ev.target;
+    if (!t) return;
+    if (t.id === "qmsBtnTvQueue" || t.id === "qmsAdmTvQueueBtn") {
+      pushTvMode("queue");
+    } else if (t.id === "qmsBtnTvMedia" || t.id === "qmsAdmTvMediaBtn") {
+      pushTvMode("media");
+    }
+  });
+})();
+</script>
+
+
+<script id="qmsUnifiedTvModeSync">
+(function() {
+  function applyAllTvModeButtons(modeVal) {
+    var m = (String(modeVal || "").toLowerCase() === "media") ? "media" : "queue";
+    try { localStorage.setItem("qms_tv_mode", m); } catch (e) {}
+
+    var st = document.getElementById("qmsAdminTvModeStatus");
+    if (st) st.textContent = m.toUpperCase();
+
+    var bQ = document.getElementById("qmsBtnTvQueue");
+    var bM = document.getElementById("qmsBtnTvMedia");
+    if (bQ) {
+      bQ.style.background = (m === "queue") ? "#16a34a" : "#334155";
+      bQ.style.color = "#ffffff";
+    }
+    if (bM) {
+      bM.style.background = (m === "media") ? "#2563eb" : "#334155";
+      bM.style.color = "#ffffff";
+    }
+
+    var pQ = document.getElementById("qmsAdmTvQueueBtn");
+    var pM = document.getElementById("qmsAdmTvMediaBtn");
+    if (pQ) {
+      pQ.style.background = (m === "queue") ? "#16a34a" : "#1e293b";
+      pQ.style.color = "#ffffff";
+      pQ.style.borderColor = (m === "queue") ? "#22c55e" : "#475569";
+    }
+    if (pM) {
+      pM.style.background = (m === "media") ? "#2563eb" : "#1e293b";
+      pM.style.color = "#ffffff";
+      pM.style.borderColor = (m === "media") ? "#60a5fa" : "#475569";
+    }
+  }
+
+  function setTvModeEverywhere(modeVal) {
+    var m = (String(modeVal || "").toLowerCase() === "media") ? "media" : "queue";
+    applyAllTvModeButtons(m);
+    fetch("/api/tv/mode", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mode: m })
+    })
+    .then(function(r) { return r.ok ? r.json() : null; })
+    .then(function(d) {
+      if (d && d.mode) applyAllTvModeButtons(d.mode);
+    })
+    .catch(function(){});
+  }
+
+  document.addEventListener("click", function(ev) {
+    var el = ev.target && ev.target.closest ? ev.target.closest("button") : ev.target;
+    if (!el || !el.id) return;
+    if (el.id === "qmsBtnTvQueue" || el.id === "qmsAdmTvQueueBtn") {
+      setTvModeEverywhere("queue");
+    } else if (el.id === "qmsBtnTvMedia" || el.id === "qmsAdmTvMediaBtn") {
+      setTvModeEverywhere("media");
+    }
+  }, true);
+
+  function initFromServer() {
+    var cached = "queue";
+    try { cached = localStorage.getItem("qms_tv_mode") || "queue"; } catch (e) {}
+    applyAllTvModeButtons(cached);
+    fetch("/api/tv/mode?t=" + Date.now(), { cache: "no-store" })
+      .then(function(r) { return r.ok ? r.json() : null; })
+      .then(function(d) {
+        if (d && d.mode) applyAllTvModeButtons(d.mode);
+      })
+      .catch(function(){});
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initFromServer);
+  } else {
+    initFromServer();
+  }
+  setInterval(function() {
+    var cur = "queue";
+    try { cur = localStorage.getItem("qms_tv_mode") || "queue"; } catch (e) {}
+    applyAllTvModeButtons(cur);
+  }, 1500);
+})();
+</script>
+
+
+<script id="qmsAdminMiniManagerUpgrade">
+(function() {
+  async function qmsLoadMiniScreensEnhanced() {
+    const res = await fetch("/api/mini-screens?t=" + Date.now(), { cache: "no-store" });
+    const screens = res.ok ? await res.json() : [];
+    if (typeof cachedMiniScreens !== "undefined") {
+      cachedMiniScreens = screens;
+    }
+    const listEl = document.getElementById("adminMiniScreensList");
+    if (!listEl) return;
+
+    if (!Array.isArray(screens) || !screens.length) {
+      listEl.innerHTML = `<div style="color:#94a3b8;">Mini Screen hin galmaa'ne.</div>`;
+      return;
+    }
+
+    const esc = (v) => String(v == null ? "" : v)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+
+    listEl.innerHTML = screens.map(sc => {
+      const dirLabel = sc.directorate_name || "All Directorates";
+      const clsLabel = sc.class_room ? `Class/Room: ${sc.class_room}` : "Class/Room: General";
+      const cntNum = sc.counter_number != null ? sc.counter_number : sc.id;
+      const openHref = sc.counter_id ? `/mini/${sc.counter_id}` : `/mini/${sc.id}`;
+      return `
+        <div class="item-row" style="border-left:4px solid #ef4444;">
+          <div class="item-meta">
+            <strong>${esc(sc.title)}</strong>
+            <span class="badge" style="margin-left:6px; background:#7f1d1d; color:#fecaca;">Counter #${esc(cntNum)}</span>
+            <span class="badge" style="margin-left:4px;">${esc(dirLabel)}</span>
+            <span class="badge" style="margin-left:4px;">${esc(clsLabel)}</span>
+            <span class="badge ${sc.is_active ? "badge-on" : "badge-off"}" style="margin-left:4px;">${sc.is_active ? "Active" : "Inactive"}</span>
+          </div>
+          <div class="item-actions">
+            <a class="btn-open" href="${esc(openHref)}" target="_blank">Open</a>
+            <button type="button" class="btn-edit" onclick="qmsEditMiniCounterNumber(${sc.id}, '${esc(cntNum)}')">Edit Counter No</button>
+            <button type="button" class="btn-delete" onclick="qmsDeleteMiniScreen(${sc.id})">Delete</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  window.qmsEditMiniCounterNumber = async function(screenId, currentNum) {
+    const nextVal = prompt("Lakkoofsa Counter haaraa galchi:", String(currentNum || ""));
+    if (nextVal === null) return;
+    const trimmed = nextVal.trim();
+    if (!trimmed) {
+      alert("Lakkoofsa counter galchi.");
+      return;
+    }
+    const res = await fetch(`/api/mini-screens/${screenId}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ counter_number: trimmed })
+    });
+    if (!res.ok) {
+      alert("Lakkoofsa counter edit gochuu hin dandeenye.");
+      return;
+    }
+    if (typeof showToast === "function") showToast("Counter number updated");
+    await qmsLoadMiniScreensEnhanced();
+    if (typeof loadAdminCounters === "function") await loadAdminCounters();
+  };
+
+  window.qmsDeleteMiniScreen = async function(screenId) {
+    if (!confirm("Mini Screen kana delete gochuu barbaaddaa?")) return;
+    const res = await fetch(`/api/mini-screens/${screenId}`, { method: "DELETE" });
+    if (!res.ok) {
+      alert("Mini Screen delete gochuu hin dandeenye.");
+      return;
+    }
+    if (typeof showToast === "function") showToast("Mini Screen deleted");
+    await qmsLoadMiniScreensEnhanced();
+  };
+
+  const origSave = window.saveMiniScreen;
+  window.saveMiniScreen = async function() {
+    const titleEl = document.getElementById("miniTitleInput");
+    const dirEl = document.getElementById("miniDirSelect");
+    const clsEl = document.getElementById("miniClassRoomInput");
+    const cntNumEl = document.getElementById("miniCounterNumInput");
+    const title = (titleEl ? titleEl.value : "").trim();
+    if (!title) {
+      if (typeof origSave === "function") return origSave();
+      alert("Maqaa Mini Screen galchi.");
+      return;
+    }
+    const payload = {
+      title,
+      directorate_id: dirEl && dirEl.value ? Number(dirEl.value) : null,
+      class_room: clsEl ? clsEl.value.trim() : "",
+      counter_number: cntNumEl && cntNumEl.value ? Number(cntNumEl.value) : 1,
+      theme: (document.getElementById("miniThemeSelect") || {}).value || "dark",
+      layout_style: (document.getElementById("miniLayoutSelect") || {}).value || "grid",
+      text_dir: (document.getElementById("miniDirModeSelect") || {}).value || "auto",
+      bg_color: (document.getElementById("miniBgColor") || {}).value || "#050505",
+      card_bg_color: (document.getElementById("miniCardBgColor") || {}).value || "#111827",
+      text_color: (document.getElementById("miniTextColor") || {}).value || "#f8fafc",
+      accent_color: (document.getElementById("miniAccentColor") || {}).value || "#ff2a2a",
+      show_counters: !!(document.getElementById("miniShowCountersInput") || {}).checked,
+      show_waiting: !!(document.getElementById("miniShowWaitingInput") || {}).checked,
+      is_active: document.getElementById("miniActiveInput") ? !!document.getElementById("miniActiveInput").checked : true
+    };
+    const res = await fetch("/api/mini-screens", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) {
+      alert("Mini Screen save gochuu hin dandeenye.");
+      return;
+    }
+    if (titleEl) titleEl.value = "";
+    if (clsEl) clsEl.value = "";
+    if (cntNumEl) cntNumEl.value = "";
+    if (typeof showToast === "function") showToast("Mini Screen saved");
+    await qmsLoadMiniScreensEnhanced();
+  };
+
+  window.loadMiniScreens = qmsLoadMiniScreensEnhanced;
+  window.editMiniScreen = function(id) {
+    const sc = (typeof cachedMiniScreens !== "undefined" ? cachedMiniScreens : []).find(x => Number(x.id) === Number(id));
+    window.qmsEditMiniCounterNumber(id, sc ? sc.counter_number : "");
+  };
+  window.deleteMiniScreen = window.qmsDeleteMiniScreen;
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", qmsLoadMiniScreensEnhanced);
+  } else {
+    qmsLoadMiniScreensEnhanced();
+  }
+})();
+</script>
+
+
+
+<script id="qmsForceRemoveTopBanner">
+(function() {
+  function removeLangBannerNow() {
+    var targets = ["አሁን የተመረጠው ቋንቋ", "በመላው ሲስተም በራስ-ሰር ይተገበራል", "ቀጥታ ክትትል"];
+    var all = Array.from(document.querySelectorAll("body *"));
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (!el || el.id === "qmsForceRemoveTopBanner") continue;
+      var txt = (el.textContent || "");
+      var matched = targets.some(function(t) { return txt.indexOf(t) !== -1; });
+      if (matched && txt.length < 300) {
+        var container = el;
+        while (container.parentElement && container.parentElement !== document.body) {
+          var parentTxt = (container.parentElement.textContent || "");
+          if (parentTxt.indexOf("QMS Admin") !== -1 || parentTxt.indexOf("ዳይሬክቶሬቶች") !== -1) {
+            break;
+          }
+          container = container.parentElement;
+        }
+        if (container && container !== document.body) {
+          container.remove();
+        }
+      }
+    }
+  }
+
+  removeLangBannerNow();
+  document.addEventListener("DOMContentLoaded", removeLangBannerNow);
+  window.addEventListener("load", function() {
+    removeLangBannerNow();
+    setTimeout(removeLangBannerNow, 250);
+    setTimeout(removeLangBannerNow, 800);
+  });
+
+  if (window.MutationObserver) {
+    var obs = new MutationObserver(function() {
+      removeLangBannerNow();
+    });
+    obs.observe(document.documentElement, { childList: true, subtree: true });
+  }
+})();
+</script>
+
+
+
+
+
+
+
+
+
+
+</html>
+
+
+
+
+
+
+
+
+
+
+
+<!-- QMS_ADMIN_MASTER_CLEAN_START -->
+<style id="qmsAdminMasterCleanStyle">
+  body {
+    padding-top: 48px !important;
+    padding-bottom: 110px !important;
+    overflow-x: hidden !important;
+  }
+  .card, .card *, div, span, button, input, label, select, textarea {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  button, a.btn, [class*="btn" i] {
+    white-space: normal !important;
+    line-height: 1.25 !important;
+    height: auto !important;
+  }
+  input[placeholder*="Code" i], input[name*="code" i] {
+    min-width: 130px !important;
+  }
+  #qmsAdminTickerBox {
+    margin: 14px 0;
+    padding: 14px;
+    border-radius: 14px;
+    border: 1px solid #475569;
+  }
+  @media print {
+    #qmsAdminTickerBox { display: none !important; }
+  }
+</style>
+
+<div id="qmsAdminTickerBox" class="card">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+    <strong style="font-size:15px;">Live Text Jala TV Irra Deemu (Ticker Edit)</strong>
+    <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;cursor:pointer;">
+      <input type="checkbox" id="qmsAdminTickerActive" checked /> Mul'isi (Active)
+    </label>
+  </div>
+  <textarea id="qmsAdminTickerText" rows="3" placeholder="Barreeffama jala TV irra deemu asitti gulaali..." style="width:100%;padding:10px;border-radius:8px;font-size:14px;"></textarea>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;">
+    <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;">
+      Saffisa (sec):
+      <input type="number" id="qmsAdminTickerSpeed" min="5" max="120" value="26" style="width:70px;padding:6px 8px;border-radius:6px;" />
+    </label>
+    <button type="button" id="qmsAdminTickerSaveBtn" style="padding:8px 16px;border-radius:8px;border:none;background:#16a34a;color:#fff;font-weight:700;cursor:pointer;">Ol Kaayi & Live Jijjiiri</button>
+    <span id="qmsAdminTickerMsg" style="font-size:13px;font-weight:700;"></span>
+  </div>
+</div>
+
+<script id="qmsAdminMasterCleanScript">
+(function() {
+  document.querySelectorAll("button, a, h1, h2, h3, h4, span, div").forEach(function(el) {
+    if (!el || el.children.length > 0) return;
+    var t = (el.textContent || "").trim();
+    if (t.endsWith("(")) el.textContent = t.slice(0, -1).trim();
+  });
+
+  var inp = document.getElementById("qmsAdminTickerText");
+  var spd = document.getElementById("qmsAdminTickerSpeed");
+  var chk = document.getElementById("qmsAdminTickerActive");
+  var btn = document.getElementById("qmsAdminTickerSaveBtn");
+  var msg = document.getElementById("qmsAdminTickerMsg");
+
+  fetch("/api/ticker-text?t=" + Date.now(), { cache: "no-store" })
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      if (d && d.ok) {
+        if (inp && typeof d.text === "string") inp.value = d.text;
+        if (spd && d.speed) spd.value = d.speed;
+        if (chk && typeof d.enabled === "boolean") chk.checked = d.enabled;
+      }
+    }).catch(function() {});
+
+  if (btn) {
+    btn.addEventListener("click", function() {
+      var payload = {
+        text: inp ? inp.value.trim() : "",
+        speed: spd ? parseInt(spd.value || "26", 10) : 26,
+        enabled: chk ? !!chk.checked : true
+      };
+      if (msg) { msg.style.color = "#eab308"; msg.textContent = "Ol kaa'amaa jira..."; }
+      fetch("/api/ticker-text", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(res) {
+        if (res && res.ok && msg) {
+          msg.style.color = "#16a34a";
+          msg.textContent = "Live jijjiirameera!";
+        }
+      })
+      .catch(function() {
+        if (msg) { msg.style.color = "#dc2626"; msg.textContent = "Dogoggora uumame"; }
+      });
+    });
+  }
+})();
+</script>
+<!-- QMS_ADMIN_MASTER_CLEAN_END -->
+
+
+<!-- QMS_STOP_OLD_RECORDED_AUDIO_START -->
+<script id="qmsStopOldRecordedAudioScript">
+(function() {
+  // Pause & clear any pre-existing audio/voice queues on load
+  try {
+    localStorage.removeItem("qms_voice_queue");
+    localStorage.removeItem("qms_played_voice_ids");
+    localStorage.removeItem("last_voice_id");
+    sessionStorage.removeItem("qms_voice_queue");
+  } catch (e) {}
+
+  function silenceLegacyAudio() {
+    document.querySelectorAll("audio").forEach(function(a) {
+      try {
+        a.pause();
+        a.autoplay = false;
+        a.currentTime = 0;
+      } catch (e) {}
+    });
+  }
+
+  silenceLegacyAudio();
+  window.addEventListener("load", function() {
+    silenceLegacyAudio();
+    // Mark current max voice event id so old historical events are not replayed
+    fetch("/api/voice/events?since_id=0", { cache: "no-store" })
+      .then(function(r) { return r.json(); })
+      .then(function(d) {
+        var evs = Array.isArray(d) ? d : (Array.isArray(d && d.events) ? d.events : []);
+        if (evs.length) {
+          var maxId = evs.reduce(function(m, x) {
+            var id = parseInt(x.id || 0, 10) || 0;
+            return id > m ? id : m;
+          }, 0);
+          try {
+            localStorage.setItem("qms_last_seen_voice_id", String(maxId));
+          } catch (e) {}
+        }
+      })
+      .catch(function() {});
+  });
+})();
+</script>
+<!-- QMS_STOP_OLD_RECORDED_AUDIO_END -->
+
+
+<!-- QMS_BG_MANAGER_FIX_START -->
+<style id="qmsBgManagerFixStyle">
+  body {
+    padding-bottom: 115px !important;
+  }
+  /* Ensure background image preview cards show all action buttons clearly above bottom bar */
+  [class*="bg" i] .card, [id*="bg" i] .card,
+  .background-card, .bg-card, .media-card {
+    margin-bottom: 16px !important;
+    padding-bottom: 14px !important;
+    overflow: visible !important;
+  }
+  [class*="bg" i] button, [id*="bg" i] button {
+    margin-top: 6px !important;
+    position: relative !important;
+    z-index: 2 !important;
+  }
+  @media print {
+    #qmsBgManagerFixStyle { display: none !important; }
+  }
+</style>
+<!-- QMS_BG_MANAGER_FIX_END -->
+
+
+<!-- QMS_COUNTER_BTN_LOCK_START -->
+<style id="qmsCounterBtnLockStyle">
+  /* Stop jitter/bounce/shift on top navigation & Counter button */
+  header button, .topbar button, .nav button, .nav-btn,
+  button, a.btn, [class*="btn" i] {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
+  /* Keep Counter button & top action pills in a steady flex row */
+  .nav-buttons, .top-actions, .quick-links {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+</style>
+
+<script id="qmsCounterBtnLockScript">
+(function() {
+  function lockCounterButton() {
+    document.querySelectorAll("button, a").forEach(function(el) {
+      var txt = (el.textContent || "").trim();
+      if (txt.indexOf("ካውንተር") !== -1 || txt.toLowerCase().indexOf("counter") !== -1) {
+        el.style.setProperty("transition", "none", "important");
+        el.style.setProperty("animation", "none", "important");
+        el.style.setProperty("transform", "none", "important");
+        el.style.setProperty("position", "relative", "important");
+      }
+    });
+  }
+  lockCounterButton();
+  setInterval(lockCounterButton, 2000);
+})();
+</script>
+<!-- QMS_COUNTER_BTN_LOCK_END -->
+
+
+<!-- QMS_GLOBAL_LANGUAGE_SYNC_START -->
+<script id="qmsGlobalLanguageSyncScript">
+(function() {
+  var LANG_KEY = "qms_selected_lang";
+  var DICT = {
+    om: {
+      "Counter # (e.g. 1)": "Lakkoofsa Kaawuntarii (fkn. 1)",
+      "Maqaa Hojjettootaa (Officer)": "Maqaa Hojjetaa Kaawuntarii",
+      "Directorate Filadhu": "Daayirektoreetii Filadhu",
+      "Tajaajila Filadhu": "Tajaajila Filadhu",
+      "Bilbila (fkn +251...)": "Bilbila (fkn +251...)",
+      "Suuraa": "Suuraa Hojjetaa",
+      "አስቀምጥ": "Ol Kaayi",
+      "አርም": "Gulaali",
+      "ሰርዝ": "Haqi",
+      "Full Screen": "Guutummaa Iskiriinii",
+      "LIVE QUEUE DISPLAY": "AGARSIISA TARREE KAAWUNTARII",
+      "NOW SERVING": "AMMA TITA'AA JIRA",
+      "COUNTER / STATUS": "KAAWUNTARII / HAALA",
+      "OTHER TICKETS / WAITING & RECENT": "TIKKEETTIIWWAN BIRAAN / EEGAA JIRAN"
+    },
+    am: {
+      "Lakkoofsa Kaawuntarii (fkn. 1)": "የካውንተር ቁጥር (ምሳሌ 1)",
+      "Maqaa Hojjetaa Kaawuntarii": "የሰራተኛ ስም",
+      "Daayirektoreetii Filadhu": "ዳይሬክቶሬት ይምረጡ",
+      "Tajaajila Filadhu": "አገልግሎት ይምረጡ",
+      "Suuraa Hojjetaa": "የሰራተኛ ፎቶ",
+      "Ol Kaayi": "አስቀምጥ",
+      "Gulaali": "አርም",
+      "Haqi": "ሰርዝ",
+      "Guutummaa Iskiriinii": "ሙሉ ስክሪን",
+      "AGARSIISA TARREE KAAWUNTARII": "LIVE QUEUE DISPLAY",
+      "AMMA TITA'AA JIRA": "በአገልግሎት ላይ",
+      "KAAWUNTARII / HAALA": "ካውንተር / ሁኔታ"
+    },
+    en: {
+      "Lakkoofsa Kaawuntarii (fkn. 1)": "Counter # (e.g. 1)",
+      "Maqaa Hojjetaa Kaawuntarii": "Officer Name",
+      "Daayirektoreetii Filadhu": "Select Directorate",
+      "Tajaajila Filadhu": "Select Service",
+      "Suuraa Hojjetaa": "Officer Photo",
+      "Ol Kaayi": "Save",
+      "Gulaali": "Edit",
+      "Haqi": "Delete",
+      "Guutummaa Iskiriinii": "Full Screen",
+      "AGARSIISA TARREE KAAWUNTARII": "LIVE QUEUE DISPLAY",
+      "AMMA TITA'AA JIRA": "NOW SERVING",
+      "KAAWUNTARII / HAALA": "COUNTER / STATUS"
+    }
+  };
+
+  function getSavedLang() {
+    try {
+      var v = localStorage.getItem(LANG_KEY) || localStorage.getItem("lang") || localStorage.getItem("qms_lang") || "";
+      if (v) return v.toLowerCase();
+      var m = document.cookie.match(/(?:^|;\s*)(?:lang|qms_lang|qms_selected_lang)=([^;]+)/i);
+      if (m && m[1]) return decodeURIComponent(m[1]).toLowerCase();
+    } catch (e) {}
+    return "";
+  }
+
+  function setSavedLang(code) {
+    if (!code) return;
+    code = String(code).toLowerCase();
+    try {
+      localStorage.setItem(LANG_KEY, code);
+      localStorage.setItem("lang", code);
+      localStorage.setItem("qms_lang", code);
+      document.cookie = LANG_KEY + "=" + encodeURIComponent(code) + ";path=/;max-age=31536000";
+    } catch (e) {}
+  }
+
+  function detectLangFromSelect(sel) {
+    if (!sel) return "";
+    var val = String(sel.value || "").toLowerCase();
+    var optText = "";
+    if (sel.selectedIndex >= 0 && sel.options[sel.selectedIndex]) {
+      optText = String(sel.options[sel.selectedIndex].textContent || "").toLowerCase();
+    }
+    if (val.indexOf("om") !== -1 || val.indexOf("oromo") !== -1 || optText.indexOf("oromo") !== -1 || optText.indexOf("afaan") !== -1) return "om";
+    if (val.indexOf("am") !== -1 || val.indexOf("amharic") !== -1 || optText.indexOf("አማርኛ") !== -1 || optText.indexOf("amharic") !== -1) return "am";
+    if (val.indexOf("en") !== -1 || val.indexOf("eng") !== -1 || optText.indexOf("english") !== -1) return "en";
+    return val;
+  }
+
+  function applySelectedLanguage() {
+    var lang = getSavedLang();
+    if (!lang || !DICT[lang]) return;
+    var map = DICT[lang];
+
+    document.querySelectorAll("button, a, label, span, div, h1, h2, h3, h4, option").forEach(function(el) {
+      if (!el || el.children.length > 0) return;
+      var t = (el.textContent || "").trim();
+      if (map[t]) {
+        el.textContent = map[t];
+      }
+    });
+
+    document.querySelectorAll("input, textarea").forEach(function(inp) {
+      var ph = (inp.getAttribute("placeholder") || "").trim();
+      if (map[ph]) {
+        inp.setAttribute("placeholder", map[ph]);
+      }
+    });
+  }
+
+  // Watch any language selector on the page and persist selection system-wide
+  document.addEventListener("change", function(ev) {
+    var target = ev.target;
+    if (!target) return;
+    var idOrName = ((target.id || "") + " " + (target.name || "") + " " + (target.className || "")).toLowerCase();
+    if (idOrName.indexOf("lang") !== -1 || (target.tagName === "SELECT" && Array.prototype.some.call(target.options || [], function(o){
+      var ot = (o.textContent || "").toLowerCase();
+      return ot.indexOf("oromo") !== -1 || ot.indexOf("አማርኛ") !== -1 || ot.indexOf("english") !== -1;
+    }))) {
+      var detected = detectLangFromSelect(target);
+      if (detected) {
+        setSavedLang(detected);
+        applySelectedLanguage();
+      }
+    }
+  });
+
+  // Also capture clicks on language buttons/pills
+  document.addEventListener("click", function(ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest("button, a, [data-lang]") : null;
+    if (!btn) return;
+    var dl = (btn.getAttribute("data-lang") || btn.textContent || "").toLowerCase();
+    if (dl.indexOf("oromo") !== -1 || dl.indexOf("afaan") !== -1 || dl === "om") {
+      setSavedLang("om");
+      setTimeout(applySelectedLanguage, 80);
+    } else if (dl.indexOf("አማርኛ") !== -1 || dl.indexOf("amharic") !== -1 || dl === "am") {
+      setSavedLang("am");
+      setTimeout(applySelectedLanguage, 80);
+    } else if (dl.indexOf("english") !== -1 || dl === "en") {
+      setSavedLang("en");
+      setTimeout(applySelectedLanguage, 80);
+    }
+  });
+
+  setTimeout(applySelectedLanguage, 200);
+  setInterval(applySelectedLanguage, 2000);
+})();
+</script>
+<!-- QMS_GLOBAL_LANGUAGE_SYNC_END -->
+
+
+<!-- QMS_ADMIN_COUNTER_PHOTO_EDIT_START -->
+<script id="qmsAdminCounterPhotoEditScript">
+(function() {
+  // Ensure file inputs inside counter edit/create forms accept images cleanly and show preview
+  function wireCounterPhotoInputs() {
+    document.querySelectorAll('input[type="file"]').forEach(function(inp) {
+      if (!inp.getAttribute("accept")) {
+        inp.setAttribute("accept", "image/*");
+      }
+      if (inp.dataset.qmsPhotoWired) return;
+      inp.dataset.qmsPhotoWired = "1";
+      inp.addEventListener("change", function() {
+        var file = inp.files && inp.files[0];
+        if (!file) return;
+        var prevId = "qmsCounterPhotoPreview_" + (inp.id || inp.name || "img");
+        var prev = document.getElementById(prevId);
+        if (!prev) {
+          prev = document.createElement("img");
+          prev.id = prevId;
+          prev.style.width = "52px";
+          prev.style.height = "52px";
+          prev.style.borderRadius = "50%";
+          prev.style.objectFit = "cover";
+          prev.style.marginTop = "6px";
+          prev.style.border = "2px solid #22c55e";
+          inp.parentElement.appendChild(prev);
+        }
+        prev.src = URL.createObjectURL(file);
+      });
+    });
+  }
+
+  wireCounterPhotoInputs();
+  setInterval(wireCounterPhotoInputs, 2000);
+})();
+</script>
+<!-- QMS_ADMIN_COUNTER_PHOTO_EDIT_END -->
+
+
+
+<!-- QMS_ADMIN_FILE_INPUT_AND_LANG_FIX_START -->
+<style id="qmsAdminFileInputAndLangStyle">
+  /* Prevent file input filename (e.g. 1000005009.jpg) from overflowing outside its card */
+  input[type="file"] {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .form-group, .field, .input-group, .card, .box {
+    max-width: 100% !important;
+    overflow-x: clip !important;
+  }
+</style>
+
+<script id="qmsAdminFileInputAndLangScript">
+(function() {
+  var AM_MAP = {
+    "Maqaa Hojjettootaa (Officer)": "የሰራተኛ ስም (Officer)",
+    "Bilbila (fkn +251...)": "ስልክ (ምሳሌ +251...)",
+    "Suuraa": "ፎቶ",
+    "Counter # (e.g. 1)": "የካውንተር ቁጥር (ምሳሌ 1)"
+  };
+  var OM_MAP = {
+    "ካውንተሮች": "Kaawuntariiwwan",
+    "አስቀምጥ": "Ol Kaayi",
+    "አርም": "Gulaali",
+    "ሰርዝ": "Haqi",
+    "የሰራተኛ ስም (Officer)": "Maqaa Hojjettootaa (Officer)",
+    "ስልክ (ምሳሌ +251...)": "Bilbila (fkn +251...)",
+    "ፎቶ": "Suuraa",
+    "የካውንተር ቁጥር (ምሳሌ 1)": "Counter # (e.g. 1)"
+  };
+
+  function currentLangMode() {
+    var bodyTxt = (document.body && document.body.innerText) || "";
+    if (/Afaan:\s*AM/i.test(bodyTxt)) return "am";
+    if (/Afaan:\s*OM/i.test(bodyTxt)) return "om";
+    try {
+      var v = (localStorage.getItem("qms_selected_lang") || localStorage.getItem("lang") || "").toLowerCase();
+      if (v.indexOf("am") === 0) return "am";
+      if (v.indexOf("om") === 0) return "om";
+    } catch (e) {}
+    return "";
+  }
+
+  function syncAdminLangLabels() {
+    var mode = currentLangMode();
+    if (!mode) return;
+    var dict = mode === "am" ? AM_MAP : OM_MAP;
+
+    document.querySelectorAll("label, span, div, button, h1, h2, h3, h4").forEach(function(el) {
+      if (!el || el.children.length > 0) return;
+      var t = (el.textContent || "").trim();
+      if (dict[t]) el.textContent = dict[t];
+    });
+    document.querySelectorAll("input, textarea").forEach(function(inp) {
+      var ph = (inp.getAttribute("placeholder") || "").trim();
+      if (dict[ph]) inp.setAttribute("placeholder", dict[ph]);
+    });
+  }
+
+  syncAdminLangLabels();
+  setInterval(syncAdminLangLabels, 2000);
+})();
+</script>
+<!-- QMS_ADMIN_FILE_INPUT_AND_LANG_FIX_END -->
+
+
+<!-- QMS_ADMIN_REGISTERED_TICKETS_START -->
+<style id="qmsAdminRegTicketsStyle">
+  #qmsRegTicketsCard {
+    margin: 18px 0 !important;
+    padding: 16px !important;
+    border-radius: 14px !important;
+    background: rgba(15, 23, 42, 0.88) !important;
+    border: 1px solid rgba(56, 189, 248, 0.35) !important;
+    color: #f8fafc !important;
+  }
+  #qmsRegTicketsHeader {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    flex-wrap: wrap !important;
+    margin-bottom: 12px !important;
+  }
+  #qmsRegTicketsTitle {
+    font-size: 16px !important;
+    font-weight: 800 !important;
+    color: #38bdf8 !important;
+  }
+  #qmsRefreshTicketsBtn {
+    padding: 6px 12px !important;
+    border-radius: 8px !important;
+    border: 1px solid #38bdf8 !important;
+    background: rgba(56, 189, 248, 0.14) !important;
+    color: #e0f2fe !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+  }
+  .qms-tkt-row {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    padding: 10px 12px !important;
+    margin-bottom: 8px !important;
+    border-radius: 10px !important;
+    background: rgba(2, 6, 23, 0.65) !important;
+    border: 1px solid rgba(148, 163, 184, 0.2) !important;
+    flex-wrap: wrap !important;
+  }
+  .qms-tkt-meta {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex-wrap: wrap !important;
+  }
+  .qms-tkt-num {
+    font-weight: 900 !important;
+    color: #4ade80 !important;
+    font-size: 14px !important;
+  }
+  .qms-tkt-status {
+    padding: 2px 8px !important;
+    border-radius: 999px !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    background: rgba(56, 189, 248, 0.18) !important;
+    color: #7dd3fc !important;
+  }
+  .qms-tkt-del-btn {
+    padding: 6px 12px !important;
+    border-radius: 8px !important;
+    border: none !important;
+    background: #ef4444 !important;
+    color: #ffffff !important;
+    font-weight: 800 !important;
+    cursor: pointer !important;
+  }
+</style>
+
+<script id="qmsAdminRegTicketsScript">
+(function() {
+  function esc(v) {
+    return String(v == null ? "" : v)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function ensureCard() {
+    if (document.getElementById("qmsRegTicketsCard")) return document.getElementById("qmsRegTicketsCard");
+    var card = document.createElement("section");
+    card.id = "qmsRegTicketsCard";
+    card.innerHTML =
+      '<div id="qmsRegTicketsHeader">' +
+        '<div id="qmsRegTicketsTitle">Tikkeettiiwwan Galmaa'an (Haquu / Delete)</div>' +
+        '<button type="button" id="qmsRefreshTicketsBtn">Haaromsi</button>' +
+      '</div>' +
+      '<div id="qmsRegTicketsList"><div style="color:#94a3b8;font-size:13px;">Fe'aa jira...</div></div>';
+
+    var target = document.getElementById("adminCountersList") || document.querySelector("main") || document.body;
+    if (target && target.parentNode) {
+      target.parentNode.insertBefore(card, target.nextSibling);
+    } else {
+      document.body.appendChild(card);
+    }
+    document.getElementById("qmsRefreshTicketsBtn").addEventListener("click", loadRegisteredTickets);
+    return card;
+  }
+
+  window.deleteRegisteredTicket = async function(ticketId, ticketCode) {
+    if (!confirm("Tikkeettii " + (ticketCode || ("#" + ticketId)) + " haquu barbaaddaa? TV irrattis battalumatti ni bada.")) return;
+    try {
+      var res = await fetch("/api/tickets/" + encodeURIComponent(ticketId) + "?t=" + Date.now(), {
+        method: "DELETE"
+      });
+      if (!res.ok) {
+        alert("Tikkeettii haquu hin dandeenye.");
+        return;
+      }
+      if (typeof showToast === "function") showToast("Tikkeettiin haqameera");
+      await loadRegisteredTickets();
+    } catch (e) {
+      alert("Dogoggora qunnamtii uumameera.");
+    }
+  };
+
+  async function loadRegisteredTickets() {
+    ensureCard();
+    var listEl = document.getElementById("qmsRegTicketsList");
+    if (!listEl) return;
+    try {
+      var res = await fetch("/api/tickets?t=" + Date.now(), { cache: "no-store" });
+      if (!res.ok) return;
+      var items = await res.json();
+      if (!Array.isArray(items) || items.length === 0) {
+        listEl.innerHTML = '<div style="color:#94a3b8;font-size:13px;">Tikkeettiin galmaa'e hin jiru.</div>';
+        return;
+      }
+      listEl.innerHTML = items.map(function(t) {
+        var cntLabel = t.counter_number ? (" • Counter #" + esc(t.counter_number)) : "";
+        var svcLabel = t.service_name ? (" • " + esc(t.service_name)) : "";
+        return (
+          '<div class="qms-tkt-row">' +
+            '<div class="qms-tkt-meta">' +
+              '<span class="qms-tkt-num">' + esc(t.ticket_number || ("#" + t.id)) + '</span>' +
+              '<span class="qms-tkt-status">' + esc(t.status || "waiting") + '</span>' +
+              '<span style="font-size:12px;color:#cbd5e1;">' + esc(t.created_at || "") + cntLabel + svcLabel + '</span>' +
+            '</div>' +
+            '<button type="button" class="qms-tkt-del-btn" onclick="deleteRegisteredTicket(' + Number(t.id) + ', '' + esc(t.ticket_number || "") + '')">Haqi</button>' +
+          '</div>'
+        );
+      }).join("");
+    } catch (e) {}
+  }
+
+  ensureCard();
+  loadRegisteredTickets();
+  setInterval(loadRegisteredTickets, 4000);
+})();
+</script>
+<!-- QMS_ADMIN_REGISTERED_TICKETS_END -->
+
+
+<!-- QMS_GLOBAL_SYS_LANG_SYNC_START -->
+<script id="qmsGlobalSysLangSyncScript">
+(function() {
+  var I18N = {
+    am: {
+      liveDisplay: "ቀጥታ የወረፋ ማሳያ",
+      nowServing: "አሁን በአገልግሎት ላይ",
+      counterStatus: "ካውንተር / ሁኔታ",
+      otherTickets: "ሌሎች ቲኬቶች / በመጠባበቅ እና የቅርብ ጊዜ",
+      colEmp: "ሰራተኛ / ፎቶ / ስልክ",
+      colTicket: "ቲኬት",
+      colService: "አገልግሎት",
+      colCounter: "ካውንተር",
+      counterPrefix: "ካውንተር",
+      called: "ተጠርቷል",
+      serving: "በአገልግሎት ላይ",
+      waiting: "በመጠባበቅ ላይ"
+    },
+    om: {
+      liveDisplay: "AGARSIISA TARREE KALLATTII",
+      nowServing: "AMMA TAJAAJILAMAA JIRA",
+      counterStatus: "KAAWUNTARII / HAALA",
+      otherTickets: "TIKKEETTIIWWAN BIRAAN / EEGAA JIRAN & DHIYOON",
+      colEmp: "HOJJETAA / SUURAA / BILBILA",
+      colTicket: "TIKKEETTII",
+      colService: "TAJAAJILA",
+      colCounter: "KAAWUNTARII",
+      counterPrefix: "Kaawuntarii",
+      called: "Waamameera",
+      serving: "Tajaajilaa Jira",
+      waiting: "Eegaa Jira"
+    },
+    en: {
+      liveDisplay: "LIVE QUEUE DISPLAY",
+      nowServing: "NOW SERVING",
+      counterStatus: "COUNTER / STATUS",
+      otherTickets: "OTHER TICKETS / WAITING & RECENT",
+      colEmp: "EMPLOYEE / PHOTO / PHONE",
+      colTicket: "TICKET",
+      colService: "SERVICE",
+      colCounter: "COUNTER",
+      counterPrefix: "Counter",
+      called: "Called",
+      serving: "Serving",
+      waiting: "Waiting"
+    }
+  };
+
+  function normLang(raw) {
+    if (!raw) return "";
+    var s = String(raw).toLowerCase().trim();
+    if (s === "am" || s.indexOf("amh") === 0 || s.indexOf("አማ") === 0) return "am";
+    if (s === "om" || s.indexOf("orm") === 0 || s.indexOf("oro") === 0 || s.indexOf("afaan") === 0) return "om";
+    if (s === "en" || s.indexOf("eng") === 0) return "en";
+    return "";
+  }
+
+  function getActiveLang() {
+    try {
+      var q = new URLSearchParams(window.location.search || "");
+      var ql = normLang(q.get("lang") || q.get("afaan") || "");
+      if (ql) return ql;
+    } catch (e) {}
+    try {
+      var sl = normLang(localStorage.getItem("qms_sys_lang") || "");
+      if (sl) return sl;
+    } catch (e) {}
+    return "am";
+  }
+
+  function applyLangToDom(lang) {
+    var L = I18N[lang] || I18N.am;
+    document.documentElement.setAttribute("data-qms-lang", lang);
+
+    var byId = {
+      qmsColHeadEmp: L.colEmp,
+      qmsColHeadTkt: L.colTicket,
+      qmsColHeadSvc: L.colService,
+      qmsColHeadCnt: L.colCounter
+    };
+    Object.keys(byId).forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el && el.textContent !== byId[id]) el.textContent = byId[id];
+    });
+
+    var phraseMap = {
+      "LIVE QUEUE DISPLAY": L.liveDisplay,
+      "AGARSIISA TARREE KALLATTII": L.liveDisplay,
+      "ቀጥታ የወረፋ ማሳያ": L.liveDisplay,
+      "NOW SERVING": L.nowServing,
+      "AMMA TAJAAJILAMAA JIRA": L.nowServing,
+      "አሁን በአገልግሎት ላይ": L.nowServing,
+      "COUNTER / STATUS": L.counterStatus,
+      "KAAWUNTARII / HAALA": L.counterStatus,
+      "ካውንተር / ሁኔታ": L.counterStatus,
+      "OTHER TICKETS / WAITING & RECENT": L.otherTickets,
+      "TIKKEETTIIWWAN BIRAAN / EEGAA JIRAN & DHIYOON": L.otherTickets,
+      "ሌሎች ቲኬቶች / በመጠባበቅ እና የቅርብ ጊዜ": L.otherTickets,
+      "called": L.called,
+      "waamameera": L.called,
+      "ተጠርቷል": L.called,
+      "serving": L.serving,
+      "tajaajilaa jira": L.serving,
+      "በአገልግሎት ላይ": L.serving,
+      "waiting": L.waiting,
+      "eegaa jira": L.waiting,
+      "በመጠባበቅ ላይ": L.waiting
+    };
+
+    document.querySelectorAll("div, span, p, h1, h2, h3, h4, label, button, option").forEach(function(el) {
+      if (!el || el.children.length > 0) return;
+      var raw = (el.textContent || "").trim();
+      if (!raw) return;
+      var low = raw.toLowerCase();
+      var nextVal = phraseMap[raw] || phraseMap[low];
+      if (nextVal && el.textContent !== nextVal) {
+        el.textContent = nextVal;
+      }
+    });
+  }
+
+  function pollSysLang() {
+    fetch("/api/sys/config?t=" + Date.now(), { cache: "no-store" })
+      .then(function(r) { return r.json(); })
+      .then(function(cfg) {
+        if (!cfg) return;
+        var detected = normLang(
+          cfg.default_lang || cfg.lang || cfg.afaan || cfg.system_lang || ""
+        );
+        if (detected) {
+          try { localStorage.setItem("qms_sys_lang", detected); } catch (e) {}
+          applyLangToDom(detected);
+        } else {
+          applyLangToDom(getActiveLang());
+        }
+      })
+      .catch(function() {
+        applyLangToDom(getActiveLang());
+      });
+  }
+
+  applyLangToDom(getActiveLang());
+  pollSysLang();
+  setInterval(pollSysLang, 2000);
+})();
+</script>
+<!-- QMS_GLOBAL_SYS_LANG_SYNC_END -->
+
+
+<!-- QMS_ADMIN_SINGLE_LANG_CLEAN_START -->
+<style id="qmsAdminSingleLangStyle">
+  /* Hide dark/light buttons & theme selectors */
+  button[onclick*="theme" i],
+  button[onclick*="Light" i],
+  button[onclick*="Dark" i],
+  button[id*="theme" i],
+  button[class*="theme" i],
+  #tvThemeSelect,
+  #miniThemeSelect,
+  label[for*="tvThemeSelect"],
+  label[for*="miniThemeSelect"] {
+    display: none !important;
+  }
+
+  /* Hide extra sections so only Directorates, Services & System Configuration stay prominent */
+  #tvTitleInput,
+  #miniTitleInput,
+  #voiceFileInput,
+  #adminVoiceAudio,
+  #adminVoiceStatus {
+    display: none !important;
+  }
+
+  .qms-single-lang-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  .qms-single-lang-btn {
+    background: #16a34a;
+    color: #ffffff;
+    border: 0;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-weight: 800;
+    font-size: 0.88rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+</style>
+
+<script id="qmsAdminSingleLangScript">
+(function() {
+  var ORDER = ["am", "om", "en"];
+  var LABELS = {
+    am: "አማርኛ (AM)",
+    om: "Afaan Oromoo (OM)",
+    en: "English (EN)"
+  };
+
+  function normLang(raw) {
+    if (!raw) return "am";
+    var s = String(raw).toLowerCase().trim();
+    if (s === "am" || s.indexOf("amh") === 0 || s.indexOf("አማ") === 0) return "am";
+    if (s === "om" || s.indexOf("orm") === 0 || s.indexOf("oro") === 0 || s.indexOf("afaan") === 0) return "om";
+    if (s === "en" || s.indexOf("eng") === 0) return "en";
+    return "am";
+  }
+
+  function currentLang() {
+    var sel = document.getElementById("cfgDefaultLang");
+    if (sel && sel.value) return normLang(sel.value);
+    try {
+      return normLang(localStorage.getItem("qms_sys_lang") || "am");
+    } catch (e) {
+      return "am";
+    }
+  }
+
+  function applyLanguageEverywhere(lang) {
+    var code = normLang(lang);
+    try { localStorage.setItem("qms_sys_lang", code); } catch (e) {}
+    document.documentElement.setAttribute("data-qms-lang", code);
+
+    var sel = document.getElementById("cfgDefaultLang");
+    if (sel) {
+      if (!Array.prototype.some.call(sel.options, function(o) { return o.value === code; })) {
+        var opt = document.createElement("option");
+        opt.value = code;
+        opt.textContent = LABELS[code];
+        sel.appendChild(opt);
+      }
+      if (sel.value !== code) {
+        sel.value = code;
+      }
+    }
+
+    var btn = document.getElementById("qmsSingleLangButton");
+    if (btn) {
+      btn.textContent = "🌐 " + (LABELS[code] || code.toUpperCase());
+    }
+
+    // Hide unrelated sections by heading text while keeping Directorates, Services & System Configuration
+    document.querySelectorAll("section, .card, .panel, .box, div").forEach(function(box) {
+      if (!box || box === document.body) return;
+      var h = box.querySelector("h1, h2, h3, span");
+      if (!h) return;
+      var ht = (h.textContent || "").trim();
+      if (/TV Screen Management|Mini Screen Management|Audio|Sagalee|ድምጽ/i.test(ht) && !/System Configuration/i.test(ht)) {
+        if (box.offsetHeight > 0 && box.offsetHeight < 900) {
+          box.style.display = "none";
+        }
+      }
+    });
+
+    // Sync to backend config so TV, Kiosk, Counter & Mini Screen follow
+    fetch("/api/sys/config", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ default_lang: code })
+    }).catch(function() {});
+  }
+
+  function ensureSingleLangButton() {
+    if (document.getElementById("qmsSingleLangButton")) {
+      var cur = currentLang();
+      var b = document.getElementById("qmsSingleLangButton");
+      b.textContent = "🌐 " + (LABELS[cur] || cur.toUpperCase());
+      return;
+    }
+
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "qmsSingleLangButton";
+    btn.className = "qms-single-lang-btn";
+    btn.style.position = "fixed";
+    btn.style.top = "12px";
+    btn.style.right = "12px";
+    btn.style.zIndex = "9999";
+
+    btn.addEventListener("click", function() {
+      var cur = currentLang();
+      var idx = ORDER.indexOf(cur);
+      var next = ORDER[(idx + 1) % ORDER.length];
+      applyLanguageEverywhere(next);
+    });
+
+    document.body.appendChild(btn);
+    applyLanguageEverywhere(currentLang());
+  }
+
+  // Load initial config once
+  fetch("/api/sys/config?t=" + Date.now(), { cache: "no-store" })
+    .then(function(r) { return r.json(); })
+    .then(function(cfg) {
+      var l = normLang((cfg && (cfg.default_lang || cfg.lang || cfg.afaan)) || currentLang());
+      applyLanguageEverywhere(l);
+      ensureSingleLangButton();
+    })
+    .catch(function() {
+      ensureSingleLangButton();
+    });
+})();
+</script>
+<!-- QMS_ADMIN_SINGLE_LANG_CLEAN_END -->
+
+</body>
