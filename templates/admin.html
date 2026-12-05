@@ -4856,8 +4856,6 @@
   };
 
   var curLang = "am";
-  var busy = false;
-  var obsTimer = null;
 
   function normLang(v) {
     if (!v) return "";
@@ -4918,70 +4916,53 @@
         card.classList.add("qms-hide-unwanted");
       }
     });
-
-    document.querySelectorAll("button, div, span, p").forEach(function(el) {
-      if (!el || el.closest("#qmsTopControlsRow")) return;
-      var t = (el.textContent || "").trim();
-      if (/^(sound\s*:|rec voice\s*:|am voice\s*:|tap\s*:\s*enable sound)/i.test(t) ||
-          /Afaan Oromoo\s*•\s*አማርኛ\s*•\s*English/i.test(t)) {
-        if (el.children.length === 0) {
-          el.classList.add("qms-hide-unwanted");
-        }
-      }
-    });
   }
 
   function applyLang(lang) {
     var target = normLang(lang) || "am";
-    if (busy) return;
-    busy = true;
-    try {
-      curLang = target;
-      try { localStorage.setItem("qms_sys_lang", target); } catch (e) {}
-      var sel = document.getElementById("cfgDefaultLang");
-      if (sel && sel.value !== target) sel.value = target;
+    curLang = target;
+    try { localStorage.setItem("qms_sys_lang", target); } catch (e) {}
+    var sel = document.getElementById("cfgDefaultLang");
+    if (sel && sel.value !== target) sel.value = target;
 
-      var lBtn = document.getElementById("qmsTopLangBtn");
-      if (lBtn) lBtn.textContent = LANG_LABELS[target] || target.toUpperCase();
+    var lBtn = document.getElementById("qmsTopLangBtn");
+    if (lBtn) lBtn.textContent = LANG_LABELS[target] || target.toUpperCase();
 
-      var map = buildTermMap(target);
-      document.querySelectorAll("input[placeholder], textarea[placeholder]").forEach(function(inp) {
-        var ph = (inp.getAttribute("placeholder") || "").trim();
-        if (ph && map[ph] && inp.getAttribute("placeholder") !== map[ph]) {
-          inp.setAttribute("placeholder", map[ph]);
+    var map = buildTermMap(target);
+    document.querySelectorAll("input[placeholder], textarea[placeholder]").forEach(function(inp) {
+      var ph = (inp.getAttribute("placeholder") || "").trim();
+      if (ph && map[ph] && inp.getAttribute("placeholder") !== map[ph]) {
+        inp.setAttribute("placeholder", map[ph]);
+      }
+    });
+
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    var node;
+    while ((node = walker.nextNode())) {
+      var p = node.parentElement;
+      if (!p || p.closest("#qmsTopControlsRow")) continue;
+      if (/^(SCRIPT|STYLE|NOSCRIPT|OPTION|TEXTAREA)$/i.test(p.tagName)) continue;
+      var val = node.nodeValue || "";
+      var tr = val.trim();
+      if (!tr) continue;
+
+      if (map[tr]) {
+        var r1 = val.replace(tr, map[tr]);
+        if (node.nodeValue !== r1) node.nodeValue = r1;
+        continue;
+      }
+      Object.keys(map).forEach(function(k) {
+        if (k.length >= 4 && val.indexOf(k) !== -1) {
+          var r2 = val.split(k).join(map[k]);
+          if (node.nodeValue !== r2) {
+            node.nodeValue = r2;
+            val = r2;
+          }
         }
       });
-
-      var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
-      var node;
-      while ((node = walker.nextNode())) {
-        var p = node.parentElement;
-        if (!p || p.closest("#qmsTopControlsRow")) continue;
-        if (/^(SCRIPT|STYLE|NOSCRIPT|OPTION|TEXTAREA)$/i.test(p.tagName)) continue;
-        var val = node.nodeValue || "";
-        var tr = val.trim();
-        if (!tr) continue;
-
-        if (map[tr]) {
-          var r1 = val.replace(tr, map[tr]);
-          if (node.nodeValue !== r1) node.nodeValue = r1;
-          continue;
-        }
-        Object.keys(map).forEach(function(k) {
-          if (k.length >= 4 && val.indexOf(k) !== -1) {
-            var r2 = val.split(k).join(map[k]);
-            if (node.nodeValue !== r2) {
-              node.nodeValue = r2;
-              val = r2;
-            }
-          }
-        });
-      }
-
-      cleanUnwantedOnly();
-    } finally {
-      busy = false;
     }
+
+    cleanUnwantedOnly();
   }
 
   function mountTopSideBySideRow() {
@@ -5026,24 +5007,11 @@
   var startLang = normLang(localStorage.getItem("qms_sys_lang")) ||
                     normLang(document.getElementById("cfgDefaultLang")?.value) || "am";
   curLang = startLang;
-  mountTopSideBySideRow();
-
-  fetch("/api/sys/config?t=" + Date.now(), { cache: "no-store" })
-    .then(function(r) { return r.json(); })
-    .then(function(cfg) {
-      var srv = normLang(cfg && (cfg.default_lang || cfg.lang || cfg.afaan));
-      if (srv) applyLang(srv);
-    })
-    .catch(function() {});
-
-  var obs = new MutationObserver(function() {
-    if (busy) return;
-    if (obsTimer) clearTimeout(obsTimer);
-    obsTimer = setTimeout(function() {
-      applyLang(curLang);
-    }, 120);
-  });
-  obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mountTopSideBySideRow, { once: true });
+  } else {
+    mountTopSideBySideRow();
+  }
 })();
 </script>
 <!-- QMS_TOP_BAR_SIDE_BY_SIDE_END -->
