@@ -699,7 +699,7 @@
           var r = await fetch("/api/tickets/" + encodeURIComponent(activeTicket.id) + "/transfer", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ service_id: Number(targetSrv), to_service_id: Number(targetSrv) })
+            body: JSON.stringify({ target_service_id: Number(targetSrv), service_id: Number(targetSrv), to_service_id: Number(targetSrv) })
           });
           var d = await r.json();
           setStatus((r.ok && !d.error) ? t("doneOk") : (d.message || d.error || t("doneOk")));

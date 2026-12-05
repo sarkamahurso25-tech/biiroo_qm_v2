@@ -518,7 +518,10 @@ def call_next(counter_id):
         except (TypeError, ValueError):
             req_srv = None
     eff_srv = req_srv if req_srv else cnt["service_id"]
-    cur.execute("UPDATE tickets SET status = 'done' WHERE counter_id = ? AND status IN ('called', 'serving')", (counter_id,))
+    prev_active = cur.execute(
+        "SELECT id FROM tickets WHERE counter_id = ? AND status IN ('called', 'serving') ORDER BY id DESC LIMIT 1",
+        (counter_id,)
+    ).fetchone()
     nxt = None
     cnt_cols_c = [r[1] for r in cur.execute("PRAGMA table_info(counters)").fetchall()]
     assigned_srvs = []
@@ -557,9 +560,22 @@ def call_next(counter_id):
             WHERE t.status = 'waiting' ORDER BY t.id ASC LIMIT 1
         """).fetchone()
     if not nxt:
+        if prev_active:
+            cur_act = cur.execute("""
+                SELECT t.*, s.name AS service_name, c.counter_number, c.employee_name, c.employee_photo
+                FROM tickets t
+                LEFT JOIN services s ON t.service_id = s.id
+                LEFT JOIN counters c ON t.counter_id = c.id
+                WHERE t.id = ?
+            """, (prev_active["id"],)).fetchone()
+            conn.commit()
+            conn.close()
+            return jsonify({"ticket": dict(cur_act) if cur_act else None})
         conn.commit()
         conn.close()
         return jsonify({"ticket": None})
+    if prev_active and int(prev_active["id"]) != int(nxt["id"]):
+        cur.execute("UPDATE tickets SET status = 'done' WHERE id = ?", (prev_active["id"],))
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     cur.execute("UPDATE tickets SET status = 'called', counter_id = ?, called_at = ? WHERE id = ?", (counter_id, now_str, nxt["id"]))
     conn.commit()
@@ -573,8 +589,6 @@ def call_next(counter_id):
     conn.close()
     return jsonify({"ticket": dict(called_ticket)})
 
-
-@app.route("/api/tickets/<int:ticket_id>/transfer", methods=["POST"])
 
 @app.route("/api/tickets/<int:ticket_id>/complete", methods=["POST"])
 def complete_ticket(ticket_id):
@@ -592,7 +606,11 @@ def transfer_ticket(ticket_id):
         _queue_voice_event("service_transfer")
     except Exception:
         pass
-    target_service_id = int(request.get_json(force=True).get("target_service_id"))
+    data = request.get_json(force=True) or {}
+    raw_srv = data.get("target_service_id") or data.get("service_id") or data.get("to_service_id")
+    if raw_srv is None or str(raw_srv).strip() == "":
+        return jsonify({"error": "target_service_id required"}), 400
+    target_service_id = int(raw_srv)
     conn = get_db()
     cur = conn.cursor()
     target_srv = cur.execute("SELECT * FROM services WHERE id = ?", (target_service_id,)).fetchone()
@@ -606,10 +624,17 @@ def transfer_ticket(ticket_id):
         cur.execute("UPDATE tickets SET service_id = ?, counter_id = ?, status = 'waiting' WHERE id = ?",
                     (target_service_id, target_cnt["id"] if target_cnt else None, ticket_id))
     conn.commit()
-    t = cur.execute("SELECT * FROM tickets WHERE id = ?", (ticket_id,)).fetchone()
+    t = cur.execute("""
+        SELECT t.*, s.name AS service_name, c.counter_number
+        FROM tickets t
+        LEFT JOIN services s ON t.service_id = s.id
+        LEFT JOIN counters c ON t.counter_id = c.id
+        WHERE t.id = ?
+    """, (ticket_id,)).fetchone()
     conn.close()
     return jsonify({
-        "ticket": dict(t),
+        "ok": True,
+        "ticket": dict(t) if t else None,
         "target_service_name": target_srv["name"] if target_srv else "",
         "target_counter_number": target_cnt["counter_number"] if target_cnt else 1,
     })
