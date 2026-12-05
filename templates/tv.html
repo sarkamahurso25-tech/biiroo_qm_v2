@@ -1919,5 +1919,100 @@
 </script>
 <!-- QMS_TV_CALLED_TABLE_SYNC_END -->
 
+
+<!-- QMS_TV_FLICKER_LOCK_START -->
+<script id="qmsTvFlickerLockScript">
+(function() {
+  var WORDS = {
+    am: { counter: "ካውንተር", officer: "ሰራተኛ" },
+    om: { counter: "Kaawuntarii", officer: "Hojjetaa" },
+    en: { counter: "Counter", officer: "Officer" }
+  };
+
+  function normLang(raw) {
+    if (!raw) return "";
+    var s = String(raw).toLowerCase().trim();
+    if (s === "am" || s.indexOf("amh") === 0 || s.indexOf("አማ") === 0) return "am";
+    if (s === "om" || s.indexOf("orm") === 0 || s.indexOf("oro") === 0 || s.indexOf("afaan") === 0) return "om";
+    if (s === "en" || s.indexOf("eng") === 0) return "en";
+    return "";
+  }
+
+  function detectLang(d) {
+    var apiL = normLang(
+      (d && (d.lang || d.language || d.afaan || (d.config && (d.config.lang || d.config.language || d.config.afaan)))) || ""
+    );
+    if (apiL) return apiL;
+    var txt = (document.body && document.body.innerText) || "";
+    if (/ቀጥታ የወረፋ ማሳያ|አሁን በአገልግሎት ላይ|ተጠርቷል/.test(txt)) return "am";
+    if (/AGARSIISA TARREE KALLATTII|AMMA TAJAAJILAMAA JIRA/.test(txt)) return "om";
+    return "en";
+  }
+
+  function lockConsistentState() {
+    fetch("/api/tv/active?t=" + Date.now(), { cache: "no-store" })
+      .then(function(r) { return r.json(); })
+      .then(function(d) {
+        if (!d) return;
+        var lang = detectLang(d);
+        var W = WORDS[lang] || WORDS.en;
+
+        // 1. Lock all 'Counter #N' / 'Kaawuntarii #N' / 'ካውንተር #N' labels to selected language
+        document.querySelectorAll("div, span, p, small").forEach(function(el) {
+          if (!el || el.children.length > 0) return;
+          var t = (el.textContent || "").trim();
+          var m = t.match(/^(?:Counter|Kaawuntarii|ካውንተር)\s*(#?\d+)$/i);
+          if (m) {
+            var nextVal = W.counter + " " + m[1];
+            if (el.textContent !== nextVal) el.textContent = nextVal;
+          }
+        });
+
+        // 2. Keep footer card pinned deterministically to first counter/ticket so it never alternates
+        var counters = Array.isArray(d.counters) ? d.counters : [];
+        var activeList = Array.isArray(d.active_tickets) ? d.active_tickets : [];
+        var firstCnt = counters[0] || null;
+        var firstAct = activeList[0] || null;
+
+        var fNm = document.getElementById("qmsFootName");
+        var fSb = document.getElementById("qmsFootSub");
+        var fCb = document.getElementById("qmsFootCounterBadge");
+        var fAv = document.getElementById("qmsFootAvatar");
+
+        if (firstCnt) {
+          var emp = firstCnt.employee_name || (firstAct && firstAct.employee_name) || W.officer;
+          var ph = firstCnt.phone ? (" • 📞 " + firstCnt.phone) : "";
+          var tkt = (firstAct && firstAct.ticket_number) || firstCnt.ticket_number || "---";
+          var svc = (firstAct && firstAct.service_name) || firstCnt.service_name || "";
+          var cNum = firstCnt.counter_number || firstCnt.id || "";
+
+          if (fNm && fNm.textContent !== (emp + ph)) fNm.textContent = emp + ph;
+          if (fSb) {
+            var subTxt = tkt + (svc ? (" • " + svc) : "");
+            if (fSb.textContent !== subTxt) fSb.textContent = subTxt;
+          }
+          if (fCb && cNum) {
+            var badgeTxt = W.counter + " #" + cNum;
+            if (fCb.textContent !== badgeTxt) fCb.textContent = badgeTxt;
+          }
+          if (fAv && firstCnt.employee_photo) {
+            var p = String(firstCnt.employee_photo).trim();
+            if (p && p !== "None" && p !== "null") {
+              var src = (p.startsWith("/") || p.startsWith("http")) ? p : ("/uploads/" + encodeURIComponent(p));
+              if (fAv.getAttribute("src") !== src) fAv.setAttribute("src", src);
+              fAv.style.display = "block";
+            }
+          }
+        }
+      })
+      .catch(function() {});
+  }
+
+  lockConsistentState();
+  setInterval(lockConsistentState, 2500);
+})();
+</script>
+<!-- QMS_TV_FLICKER_LOCK_END -->
+
 </body>
 </html>
