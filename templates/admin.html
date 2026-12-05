@@ -5501,4 +5501,62 @@
 })();
 </script>
 
+<script id="qmsAdminDrawerEditSync">
+(function() {
+  function openServiceDrawerAndHighlight(ids) {
+    var idSet = new Set((ids || []).map(function(x) { return String(x).trim(); }).filter(Boolean));
+    window.__qmsAdminSelectedServiceIds = Array.from(idSet);
+
+    document.querySelectorAll(".adm-srv-drawer").forEach(function(drawer) {
+      drawer.classList.add("open");
+      drawer.style.display = "block";
+    });
+
+    if (typeof window.applyCounterServiceIdsToPills === "function") {
+      try { window.applyCounterServiceIdsToPills(Array.from(idSet)); } catch (e) {}
+    }
+
+    document.querySelectorAll(".adm-srv-drawer input[type='checkbox']").forEach(function(cb) {
+      var val = String(cb.value || cb.getAttribute("data-srv-id") || cb.dataset.id || "").trim();
+      var shouldCheck = idSet.has(val);
+      if (cb.checked !== shouldCheck) cb.checked = shouldCheck;
+      var item = cb.closest("label, .adm-srv-item, .srv-pill, button, div");
+      if (item && item !== cb.parentElement) {
+        item.classList.toggle("active", shouldCheck);
+        item.classList.toggle("selected", shouldCheck);
+      }
+    });
+
+    document.querySelectorAll(".adm-srv-drawer [data-srv-id], .adm-srv-drawer .srv-pill, .adm-srv-drawer button").forEach(function(el) {
+      var sid = String(el.getAttribute("data-srv-id") || el.dataset.id || el.value || "").trim();
+      if (!sid) return;
+      var active = idSet.has(sid);
+      el.classList.toggle("active", active);
+      el.classList.toggle("selected", active);
+    });
+  }
+
+  document.addEventListener("click", function(ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest("button, a") : null;
+    if (!btn) return;
+    var oc = btn.getAttribute("onclick") || "";
+    var m = oc.match(/editCounter\((\d+)\)/);
+    if (!m) return;
+    var cid = Number(m[1]);
+
+    setTimeout(function() {
+      var list = window.cachedCounters || [];
+      var c = list.find(function(item) { return Number(item.id) === cid; });
+      var ids = [];
+      if (c) {
+        if (Array.isArray(c.service_ids)) ids = c.service_ids;
+        else if (c.service_ids) ids = String(c.service_ids).split(",");
+        else if (c.service_id) ids = [c.service_id];
+      }
+      openServiceDrawerAndHighlight(ids);
+    }, 100);
+  }, true);
+})();
+</script>
+
 </body>
