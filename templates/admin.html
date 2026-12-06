@@ -392,14 +392,61 @@
 </style>
 
 
+
 <style id="qmsStopMotionStyle">
-  #newCounterNum, #newCounterOfficer, #newCounterDirSelect, #newCounterSrvSelect,
-  #cntPhoneInput, #adminCountersList, #adminCountersList * {
+  *, *::before, *::after {
     transition: none !important;
     animation: none !important;
+    scroll-behavior: auto !important;
   }
   #newCounterNum {
     min-width: 145px !important;
+  }
+</style>
+<style id="qmsEnLayoutFixStyle">
+  .card .row {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+  .card .row input[type="text"],
+  .card .row input[type="number"],
+  .card .row input[type="tel"],
+  .card .row select {
+    flex: 1 1 160px !important;
+    min-width: 130px !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .card .row button {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+  }
+</style>
+<style id="qmsCountersAlwaysVisibleStyle">
+  #qmsCountersRegisterCard {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    position: relative !important;
+    z-index: 5 !important;
+  }
+  #qmsCountersRegisterCard .row {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+  #qmsCountersRegisterCard input,
+  #qmsCountersRegisterCard select,
+  #qmsCountersRegisterCard button,
+  #qmsCountersRegisterCard label {
+    visibility: visible !important;
+    opacity: 1 !important;
   }
 </style>
 </head>
@@ -556,7 +603,7 @@
       <div id="adminConfigPreview" style="color:#94a3b8; font-size:0.85rem;">Qindaa'inni hin galmaa'ne ykn kan duraanii eegamaa jira.</div>
     </div>
 
-    <div class="card">
+    <div class="card" id="qmsCountersRegisterCard">
       <h2>Counters</h2>
       <div class="row">
         <input id="newCounterNum" type="number" min="1" placeholder="Counter # (e.g. 1)" style="width:130px;">
@@ -1148,7 +1195,7 @@
         fd.append("phone", phoneVal);
         if (directorateId !== null) fd.append("directorate_id", directorateId);
         if (serviceId !== null) fd.append("service_id", serviceId);
-        if (selectedSrvIds.length > 0) fd.append("service_ids", selectedSrvIds.join(","));
+        if (typeof selectedSrvIds !== 'undefined' && Array.isArray(selectedSrvIds) && selectedSrvIds.length > 0) fd.append("service_ids", selectedSrvIds.join(","));
         fd.append("employee_photo", photoFile);
         res = await fetch("/api/counters", { method: "POST", body: fd });
       } else {
@@ -4684,7 +4731,7 @@
 
   applyLangToDom(getActiveLang());
   pollSysLang();
-  setInterval(pollSysLang, 2000);
+  // stopped 2s language polling overwrite
 })();
 </script>
 <!-- QMS_GLOBAL_SYS_LANG_SYNC_END -->
@@ -5685,5 +5732,225 @@
   window.addEventListener("resize", function(){ if(box.classList.contains("open")) fit(); });
 })();
 </script>
+
+
+<script id="qmsRemoveLangBannerScript">
+(function() {
+  function killBannerNow() {
+    document.querySelectorAll("div, section, p, span, badge, strong, em").forEach(function(el) {
+      if (!el || el.tagName === "BODY" || el.tagName === "HTML") return;
+      if (el.closest && el.closest("#qmsAdminTvTabWrap, #qmsAdminTvBox, #qmsCounterTvDock, #qmsCounterTvPopup")) return;
+      var txt = (el.innerText || el.textContent || "").trim();
+      if (!txt || txt.length > 260) return;
+      var hit =
+        txt.indexOf("Afaan asirratti filatame fuula sirna guutuu irratti ofumaan hojjeta") !== -1 ||
+        txt.indexOf("ofumaan hojjeta") !== -1 ||
+        txt === "SOCHII JIRU" ||
+        txt.toLowerCase().indexOf("sochii jiru") !== -1;
+      if (hit) {
+        var box = el.closest("div.card, div.panel, div.alert, div.banner, div.notice, div.info-box") || el.parentElement || el;
+        if (box && box.tagName !== "BODY" && box.tagName !== "HTML") {
+          var boxTxt = (box.innerText || box.textContent || "").trim();
+          if (boxTxt.length <= 260) {
+            box.remove();
+            return;
+          }
+        }
+        el.remove();
+      }
+    });
+  }
+
+  killBannerNow();
+  document.addEventListener("DOMContentLoaded", killBannerNow);
+  window.addEventListener("load", killBannerNow);
+  setTimeout(killBannerNow, 100);
+  setTimeout(killBannerNow, 350);
+  setTimeout(killBannerNow, 900);
+
+  if (typeof window.applyLangToDom === "function") {
+    var origApplyLang = window.applyLangToDom;
+    window.applyLangToDom = function(lang) {
+      var res = origApplyLang.apply(this, arguments);
+      killBannerNow();
+      return res;
+    };
+  }
+
+  var observer = new MutationObserver(function() {
+    killBannerNow();
+  });
+  function startObs() {
+    if (document.body) {
+      observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
+  }
+  if (document.body) startObs();
+  else document.addEventListener("DOMContentLoaded", startObs);
+})();
+</script>
+
+<script id="qmsCleanBottomBarScript">
+(function() {
+  function fixBottomControls() {
+    document.querySelectorAll("button, div, span").forEach(function(el) {
+      if (!el || el.tagName === "BODY" || el.tagName === "HTML") return;
+      if (el.closest && el.closest("#qmsAdminTvTabWrap, #qmsAdminTvBox, #qmsCounterTvDock, #qmsCounterTvPopup")) return;
+      var t = (el.innerText || el.textContent || "").trim();
+      if (t === "Sound: ON" || t === "Sound: OFF" || t === "Rec Voice: OFF" || t === "Rec Voice: ON" || t === "AM Voice: ON" || t === "AM Voice: OFF") {
+        el.style.position = "relative";
+        el.style.zIndex = "100";
+        el.style.opacity = "1";
+        el.style.transform = "none";
+      }
+    });
+  }
+  fixBottomControls();
+  document.addEventListener("DOMContentLoaded", fixBottomControls);
+  setTimeout(fixBottomControls, 200);
+  setTimeout(fixBottomControls, 700);
+})();
+</script>
+
+<script id="qmsForceShowCountersScript">
+(function() {
+  function showCountersSection() {
+    var numEl = document.getElementById("newCounterNum");
+    var saveBtn = Array.from(document.querySelectorAll("button")).find(function(b) {
+      var t = (b.innerText || b.textContent || "").trim().toLowerCase();
+      return t === "save" && b.closest && b.closest(".card, form, div, section");
+    });
+
+    var anchor = numEl || saveBtn;
+    if (anchor) {
+      var el = anchor;
+      for (var i = 0; i < 6 && el && el.tagName !== "BODY"; i++) {
+        if (el.style) {
+          el.style.display = (el.classList && el.classList.contains("row")) ? "flex" : "";
+          el.style.visibility = "visible";
+          el.style.opacity = "1";
+          el.style.height = "auto";
+          el.style.maxHeight = "none";
+          el.style.overflow = "visible";
+        }
+        if (el.classList) {
+          el.classList.remove("hidden", "d-none", "hide");
+        }
+        if (el.hasAttribute && el.hasAttribute("hidden")) {
+          el.removeAttribute("hidden");
+        }
+        if (el.classList && el.classList.contains("card")) break;
+        el = el.parentElement;
+      }
+    }
+
+    document.querySelectorAll(".tab-pane, .tab-content, [data-tab-panel], [id*='counter']").forEach(function(box) {
+      if (box.contains && numEl && box.contains(numEl)) {
+        box.style.visibility = "visible";
+        box.style.opacity = "1";
+        if (box.style.display === "none") {
+          box.style.display = "block";
+        }
+      }
+    });
+  }
+
+  showCountersSection();
+  document.addEventListener("DOMContentLoaded", showCountersSection);
+  window.addEventListener("load", showCountersSection);
+  setTimeout(showCountersSection, 150);
+  setTimeout(showCountersSection, 500);
+  setTimeout(showCountersSection, 1200);
+})();
+</script>
+
+<script id="qmsEnTranslationFixScript">
+(function() {
+  var EN_MAP = {
+    "ዳይሬክቶሬቶች": "Directorates",
+    "የአዲስ ዳይሬክቶሬት ስም": "New Directorate Name",
+    "አስቀምጥ": "Save",
+    "አገልግሎቶች": "Services",
+    "ኮድ (ለምሳሌ SR": "Code (e.g. SRV)",
+    "የአገልግሎት ስም": "Service Name",
+    "ካውንተሮች": "Counters",
+    "የካውንተር ቁጥር": "Counter #",
+    "የሠራተኛ ስም (Officer)": "Officer Name",
+    "ዳይሬክቶሬት ይምረጡ": "Select Directorate",
+    "አገልግሎቶችን ይምረጡ": "Select Service",
+    "ስልክ (ለምሳሌ +2519...)": "Phone (e.g. +2519...)",
+    "ፎቶ": "Photo",
+    "ሰርዝ": "Delete",
+    "አርም": "Edit",
+    "ጉላሊ": "View"
+  };
+
+  function isEnglishActive() {
+    var htmlLang = (document.documentElement.getAttribute("data-qms-lang") || document.documentElement.lang || "").toLowerCase();
+    var bodyTxt = document.body ? (document.body.innerText || "") : "";
+    return htmlLang === "en" || bodyTxt.indexOf("English (EN)") !== -1;
+  }
+
+  function applyEnglishCleanup() {
+    if (!isEnglishActive()) return;
+
+    document.querySelectorAll("input[placeholder], textarea[placeholder]").forEach(function(el) {
+      var ph = (el.getAttribute("placeholder") || "").trim();
+      for (var k in EN_MAP) {
+        if (ph === k || ph.indexOf(k) === 0) {
+          el.setAttribute("placeholder", EN_MAP[k]);
+          break;
+        }
+      }
+    });
+
+    document.querySelectorAll("button, a, label, span, h1, h2, h3, h4, option").forEach(function(el) {
+      if (el.children && el.children.length > 0) return;
+      if (el.closest && el.closest("#qmsAdminTvTabWrap, #qmsAdminTvBox, #qmsCounterTvDock, #qmsCounterTvPopup")) return;
+      var t = (el.textContent || "").trim();
+      if (EN_MAP[t]) {
+        el.textContent = EN_MAP[t];
+      }
+    });
+  }
+
+  applyEnglishCleanup();
+  document.addEventListener("DOMContentLoaded", applyEnglishCleanup);
+  setTimeout(applyEnglishCleanup, 200);
+  setTimeout(applyEnglishCleanup, 700);
+  document.addEventListener("change", function() {
+    setTimeout(applyEnglishCleanup, 120);
+  });
+})();
+</script>
+
+<script id="qmsUnhideCountersAncestorsScript">
+(function() {
+  function unhideCountersTree() {
+    var inp = document.getElementById("newCounterNum");
+    if (!inp) return;
+    var cur = inp;
+    while (cur && cur.tagName !== "BODY" && cur.tagName !== "HTML") {
+      if (cur.style) {
+        if (cur.style.display === "none") cur.style.display = "";
+        cur.style.visibility = "visible";
+        cur.style.opacity = "1";
+        if (cur.style.height === "0px") cur.style.height = "auto";
+        if (cur.style.maxHeight === "0px") cur.style.maxHeight = "none";
+      }
+      if (cur.hasAttribute && cur.hasAttribute("hidden")) {
+        cur.removeAttribute("hidden");
+      }
+      cur = cur.parentElement;
+    }
+  }
+  unhideCountersTree();
+  document.addEventListener("DOMContentLoaded", unhideCountersTree);
+  window.addEventListener("load", unhideCountersTree);
+  setTimeout(unhideCountersTree, 150);
+  setTimeout(unhideCountersTree, 600);
+})();
+</script>
+
 </body>
 </html>
