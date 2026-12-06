@@ -729,6 +729,8 @@
 
 
 
+
+
 <!-- QMS_COUNTER_LIVE_TV_PREVIEW -->
 <style id="qmsCounterLiveTvStyle">
   #qmsCounterTvBtnWrap {
@@ -764,26 +766,35 @@
     position: fixed;
     right: 12px;
     bottom: 54px;
-    width: 240px;
-    max-width: 68vw;
+    width: 280px;
+    max-width: 82vw;
     z-index: 9991;
-    background: rgba(11, 20, 38, 0.97);
-    border: 1px solid rgba(56, 189, 248, 0.55);
+    background: rgba(11, 20, 38, 0.98);
+    border: 1px solid rgba(56, 189, 248, 0.6);
     border-radius: 12px;
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
     overflow: hidden;
     color: #e2e8f0;
   }
   #qmsCounterTvBox.open {
     display: block;
   }
+  #qmsCounterTvBox.fullscreen-mode {
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    width: auto;
+    max-width: none;
+    z-index: 9999;
+  }
   #qmsCounterTvHead {
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 6px 10px;
-    background: rgba(15, 23, 42, 0.98);
-    border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+    background: rgba(15, 23, 42, 0.99);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.25);
     font-size: 11px;
     font-weight: 700;
   }
@@ -794,22 +805,30 @@
   #qmsCounterTvBtns button {
     background: rgba(30, 41, 59, 0.95);
     color: #e2e8f0;
-    border: 1px solid rgba(148, 163, 184, 0.3);
+    border: 1px solid rgba(148, 163, 184, 0.35);
     border-radius: 6px;
     padding: 2px 7px;
-    font-size: 10px;
+    font-size: 11px;
     cursor: pointer;
   }
   #qmsCounterTvFrameWrap {
     width: 100%;
-    height: 155px;
+    height: 160px;
     background: #060d1a;
+    position: relative;
+    overflow: hidden;
+  }
+  #qmsCounterTvBox.fullscreen-mode #qmsCounterTvFrameWrap {
+    height: calc(100% - 34px);
   }
   #qmsCounterTvFrame {
-    width: 100%;
-    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1280px;
+    height: 720px;
+    transform-origin: top left;
     border: 0;
-    display: block;
   }
 </style>
 <div id="qmsCounterTvBox" aria-label="Counter Live TV Preview">
@@ -817,6 +836,7 @@
     <span>TV LIVE</span>
     <div id="qmsCounterTvBtns">
       <button type="button" id="qmsTvReloadBtn" title="Reload TV">↻</button>
+      <button type="button" id="qmsTvExpandBtn" title="Full Screen">⛶</button>
       <button type="button" id="qmsTvCloseBtn" title="Close">✕</button>
     </div>
   </div>
@@ -834,21 +854,50 @@
 (function() {
   var toggleBtn = document.getElementById("qmsToggleLiveTvBtn");
   var box = document.getElementById("qmsCounterTvBox");
+  var wrap = document.getElementById("qmsCounterTvFrameWrap");
   var frame = document.getElementById("qmsCounterTvFrame");
   var reloadBtn = document.getElementById("qmsTvReloadBtn");
+  var expandBtn = document.getElementById("qmsTvExpandBtn");
   var closeBtn = document.getElementById("qmsTvCloseBtn");
-  if (!toggleBtn || !box || !frame) return;
+  if (!toggleBtn || !box || !wrap || !frame) return;
+
+  function fitFrameScale() {
+    var vw = wrap.clientWidth || 280;
+    var vh = wrap.clientHeight || 160;
+    var baseW = 1280;
+    var baseH = 720;
+    var scale = Math.min(vw / baseW, vh / baseH);
+    frame.style.width = baseW + "px";
+    frame.style.height = baseH + "px";
+    frame.style.transform = "scale(" + scale + ")";
+    var scaledW = baseW * scale;
+    var scaledH = baseH * scale;
+    frame.style.left = Math.max(0, (vw - scaledW) / 2) + "px";
+    frame.style.top = Math.max(0, (vh - scaledH) / 2) + "px";
+  }
 
   function setOpen(open) {
     box.classList.toggle("open", open);
-    if (open && !frame.getAttribute("src")) {
-      frame.src = "/tv";
+    if (open) {
+      if (!frame.getAttribute("src")) {
+        frame.src = "/tv";
+      }
+      setTimeout(fitFrameScale, 40);
+    } else {
+      box.classList.remove("fullscreen-mode");
     }
   }
 
   toggleBtn.addEventListener("click", function() {
     setOpen(!box.classList.contains("open"));
   });
+  if (expandBtn) {
+    expandBtn.addEventListener("click", function() {
+      if (!box.classList.contains("open")) setOpen(true);
+      box.classList.toggle("fullscreen-mode");
+      setTimeout(fitFrameScale, 50);
+    });
+  }
   if (closeBtn) {
     closeBtn.addEventListener("click", function() {
       setOpen(false);
@@ -857,8 +906,12 @@
   if (reloadBtn) {
     reloadBtn.addEventListener("click", function() {
       frame.src = "/tv?t=" + Date.now();
+      setTimeout(fitFrameScale, 120);
     });
   }
+  window.addEventListener("resize", function() {
+    if (box.classList.contains("open")) fitFrameScale();
+  });
 })();
 </script>
 
