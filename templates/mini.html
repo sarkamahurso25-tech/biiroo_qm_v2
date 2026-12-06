@@ -635,7 +635,7 @@
 
     document.addEventListener("DOMContentLoaded", () => {
       refreshMiniAll();
-      setInterval(refreshMiniAll, 1500);
+      setInterval(refreshMiniAll, 2500);
     });
   </script>
 <script id="qmsVoiceAutoAnnouncer">
@@ -751,7 +751,7 @@
       } catch (e) {}
     }
 
-    setInterval(pollVoiceEvents, 1500);
+    // removed conflicting interval: setInterval(pollVoiceEvents, 1500);
     setTimeout(pollVoiceEvents, 500);
   })();
 </script>
@@ -1299,7 +1299,7 @@
     } else {
       syncMiniBanner();
     }
-    setInterval(syncMiniBanner, 1500);
+    // removed conflicting interval: setInterval(syncMiniBanner, 1500);
   })();
 </script>
 <script id="qmsRecordedVoiceDirectV6">
@@ -1659,11 +1659,11 @@
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", () => {
         syncAdminOnlyControls();
-        setInterval(syncAdminOnlyControls, 500);
+        // removed conflicting interval: setInterval(syncAdminOnlyControls, 500);
       });
     } else {
       syncAdminOnlyControls();
-      setInterval(syncAdminOnlyControls, 500);
+      // removed conflicting interval: setInterval(syncAdminOnlyControls, 500);
     }
   })();
 </script>
@@ -2005,7 +2005,7 @@
 
     function init() {
       syncAll();
-      setInterval(syncAll, 800);
+      // removed conflicting interval: setInterval(syncAll, 800);
     }
 
     if (document.readyState === "loading") {
@@ -2155,7 +2155,7 @@
 
   renderDisplayedNumber();
   refreshMiniCounterNumber();
-  setInterval(refreshMiniCounterNumber, 3000);
+  // removed conflicting interval: setInterval(refreshMiniCounterNumber, 3000);
 })();
 </script>
 
@@ -2428,7 +2428,7 @@
   } else {
     applyServiceTranslations();
   }
-  setInterval(applyServiceTranslations, 1500);
+  // removed conflicting interval: setInterval(applyServiceTranslations, 1500);
 })();
 </script>
 
@@ -2771,7 +2771,7 @@
   }
 
   pollTvActiveAndTicker();
-  setInterval(pollTvActiveAndTicker, 2000);
+  // removed conflicting interval: setInterval(pollTvActiveAndTicker, 2000);
 })();
 </script>
 <!-- QMS_TV_MASTER_SYNC_END -->
@@ -2927,7 +2927,7 @@
   }
 
   syncTvVideoState();
-  setInterval(syncTvVideoState, 1200);
+  // removed conflicting interval: setInterval(syncTvVideoState, 1200);
 })();
 </script>
 <!-- QMS_TV_COUNTER_AND_VIDEO_FIX_END -->
@@ -3074,7 +3074,7 @@
   });
 
   setTimeout(applySelectedLanguage, 200);
-  setInterval(applySelectedLanguage, 2000);
+  // removed conflicting interval: setInterval(applySelectedLanguage, 2000);
 })();
 </script>
 <!-- QMS_GLOBAL_LANGUAGE_SYNC_END -->
@@ -3223,7 +3223,7 @@
 
   applyLangToDom(getActiveLang());
   pollSysLang();
-  setInterval(pollSysLang, 2000);
+  setInterval(pollSysLang, 5000);
 })();
 </script>
 <!-- QMS_GLOBAL_SYS_LANG_SYNC_END -->

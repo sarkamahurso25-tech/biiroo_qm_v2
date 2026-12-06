@@ -502,6 +502,22 @@ def counter_state(counter_id):
     })
 
 
+@app.route("/api/tickets/call_next", methods=["POST"])
+@app.route("/api/tickets/call-next", methods=["POST"])
+def api_tickets_call_next():
+    data = request.get_json(silent=True) if request.is_json else {}
+    if not isinstance(data, dict):
+        data = {}
+    cid = data.get("counter_id") or request.args.get("counter_id")
+    if not cid:
+        return jsonify({"error": "counter_id required"}), 400
+    try:
+        cid_int = int(cid)
+    except (TypeError, ValueError):
+        return jsonify({"error": "invalid counter_id"}), 400
+    return call_next(cid_int)
+
+
 @app.route("/api/counter/<int:counter_id>/call-next", methods=["POST"])
 def call_next(counter_id):
     conn = get_db()

@@ -966,7 +966,7 @@
   } else {
     applyServiceTranslations();
   }
-  setInterval(applyServiceTranslations, 1500);
+  // removed conflicting interval: setInterval(applyServiceTranslations, 1500);
 })();
 </script>
 
@@ -1733,7 +1733,7 @@
   }
 
   syncTickerText();
-  setInterval(syncTickerText, 2000);
+  // removed conflicting interval: setInterval(syncTickerText, 2000);
 })();
 </script>
 <!-- QMS_TV_SINGLE_LANG_TICKER_END -->
@@ -1837,7 +1837,7 @@
   }
 
   syncFinalDetails();
-  setInterval(syncFinalDetails, 2000);
+  // removed conflicting interval: setInterval(syncFinalDetails, 2000);
 })();
 </script>
 <!-- QMS_TV_FINAL_POLISH_END -->
@@ -1926,7 +1926,7 @@
   }
 
   tick();
-  setInterval(tick, 1500);
+  // removed conflicting interval: setInterval(tick, 1500);
 })();
 </script>
 <!-- QMS_TV_CALLED_TABLE_SYNC_END -->
@@ -2021,7 +2021,7 @@
   }
 
   lockConsistentState();
-  setInterval(lockConsistentState, 2500);
+  // removed conflicting interval: setInterval(lockConsistentState, 2500);
 })();
 </script>
 <!-- QMS_TV_FLICKER_LOCK_END -->
@@ -2188,7 +2188,7 @@
   }
 
   guardTableStillness();
-  setInterval(guardTableStillness, 1000);
+  // removed conflicting interval: setInterval(guardTableStillness, 1000);
 })();
 </script>
 <!-- QMS_TV_TABLE_STILL_END -->
@@ -2289,7 +2289,7 @@
   }
 
   renderOnceCleanly();
-  setInterval(renderOnceCleanly, 2500);
+  // removed conflicting interval: setInterval(renderOnceCleanly, 2500);
 })();
 </script>
 <!-- QMS_TV_SINGLE_STABLE_TABLE_END -->
@@ -2363,7 +2363,7 @@
   }
 
   lockStatusText();
-  setInterval(lockStatusText, 600);
+  // removed conflicting interval: setInterval(lockStatusText, 600);
 })();
 </script>
 <!-- QMS_TV_STATUS_BOX_LOCK_END -->
@@ -2435,7 +2435,7 @@
   }
 
   syncHeroCounterStatus();
-  setInterval(syncHeroCounterStatus, 500);
+  // removed conflicting interval: setInterval(syncHeroCounterStatus, 500);
 })();
 </script>
 <!-- QMS_TV_HERO_COUNTER_LOCK_END -->
@@ -2671,7 +2671,7 @@
 
   applyLangToDom(getActiveLang());
   pollSysLang();
-  setInterval(pollSysLang, 2000);
+  setInterval(pollSysLang, 5000);
 })();
 </script>
 <!-- QMS_GLOBAL_SYS_LANG_SYNC_END -->
@@ -2707,11 +2707,21 @@
       ].join(";");
       document.body.appendChild(bar);
     }
-    var top = list[0];
+    var activeList = list.filter(function(item) {
+      var st = String((item && item.status) || "").toLowerCase();
+      return st !== "done" && st !== "completed" && st !== "served" && st !== "cancelled" && st !== "canceled" && st !== "archived";
+    });
+    if (!activeList.length) {
+      bar.style.display = "none";
+      bar.textContent = "";
+      return;
+    }
+    var top = activeList[0];
     var parts = ["↔ Transfer: " + (top.ticket_number || ("#" + top.id))];
     if (top.service_name) parts.push(top.service_name);
     if (top.counter_number) parts.push("C" + top.counter_number);
     bar.textContent = parts.join(" → ");
+    bar.style.display = "block";
   }
 
   async function pollTvTransfer() {
@@ -2722,14 +2732,13 @@
       var r = await fetch(url, { cache: "no-store" });
       if (r.ok) {
         var d = await r.json();
-        if (d && Array.isArray(d.transferred_tickets) && d.transferred_tickets.length > 0) {
-          renderTransferredBanner(d.transferred_tickets);
-        }
+        var trList = (d && Array.isArray(d.transferred_tickets)) ? d.transferred_tickets : [];
+        renderTransferredBanner(trList);
       }
     } catch (e) {}
   }
 
-  setInterval(pollTvTransfer, 2000);
+  // removed conflicting interval: setInterval(pollTvTransfer, 2000);
   document.addEventListener("DOMContentLoaded", pollTvTransfer);
 })();
 </script>

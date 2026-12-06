@@ -696,15 +696,24 @@
           return;
         }
         try {
+          var chosenLabel = (tSel && tSel.options && tSel.selectedIndex >= 0) ? tSel.options[tSel.selectedIndex].textContent : "";
           var r = await fetch("/api/tickets/" + encodeURIComponent(activeTicket.id) + "/transfer", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ target_service_id: Number(targetSrv), service_id: Number(targetSrv), to_service_id: Number(targetSrv) })
           });
           var d = await r.json();
-          setStatus((r.ok && !d.error) ? t("doneOk") : (d.message || d.error || t("doneOk")));
+          if (r.ok && !d.error) {
+            var nextSrvName = d.target_service_name || chosenLabel || ("#" + targetSrv);
+            setStatus(t("doneOk") + " → " + nextSrvName);
+            if (tSel) tSel.value = "";
+          } else {
+            setStatus(d.message || d.error || "Transfer failed");
+          }
           await refreshCounterNow(true);
-        } catch (e) {}
+        } catch (e) {
+          setStatus("Network/server error during transfer");
+        }
       };
 
       applyLanguageUI();
@@ -717,5 +726,8 @@
       }, 3500);
     })();
   </script>
+
+
+
 </body>
 </html>
