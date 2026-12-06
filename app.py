@@ -408,6 +408,22 @@ def api_counter_item(cnt_id):
 
 
 
+
+def _compute_ahead_for_ticket(cur, service_id, ticket_id=None):
+    if not service_id:
+        return 0
+    if ticket_id is not None:
+        row = cur.execute(
+            "SELECT COUNT(*) FROM tickets WHERE service_id = ? AND status = 'waiting' AND id < ?",
+            (service_id, ticket_id)
+        ).fetchone()
+    else:
+        row = cur.execute(
+            "SELECT COUNT(*) FROM tickets WHERE service_id = ? AND status = 'waiting'",
+            (service_id,)
+        ).fetchone()
+    return int(row[0]) if row and row[0] is not None else 0
+
 @app.route("/api/tickets/issue", methods=["POST"])
 def issue_ticket():
     data = request.get_json(force=True)
@@ -2909,6 +2925,92 @@ def api_delete_ticket(ticket_id):
     conn.close()
     return jsonify({"ok": True, "deleted_id": ticket_id})
 # --- QMS_ADMIN_TICKET_DELETE_API_END ---
+
+
+
+@app.route("/api/counter/overview", methods=["GET"])
+def api_counter_overview():
+    dir_id = request.args.get("directorate_id", type=int)
+    cid = request.args.get("counter_id", type=int)
+
+    conn = get_db()
+    cur = conn.cursor()
+
+    if dir_id:
+        staff_rows = cur.execute(
+            "SELECT * FROM counters WHERE directorate_id = ? ORDER BY id ASC",
+            (dir_id,)
+        ).fetchall()
+        srv_rows = cur.execute(
+            "SELECT * FROM services WHERE directorate_id = ? ORDER BY id ASC",
+            (dir_id,)
+        ).fetchall()
+    else:
+        staff_rows = cur.execute("SELECT * FROM counters ORDER BY id ASC").fetchall()
+        srv_rows = cur.execute("SELECT * FROM services ORDER BY id ASC").fetchall()
+
+    waiting_sql = '''
+        SELECT t.*, s.name AS service_name, s.code AS service_code, c.counter_number
+        FROM tickets t
+        LEFT JOIN services s ON t.service_id = s.id
+        LEFT JOIN counters c ON t.counter_id = c.id
+        WHERE t.status = 'waiting'
+    '''
+    waiting_params = []
+    if dir_id:
+        waiting_sql += " AND t.directorate_id = ?"
+        waiting_params.append(dir_id)
+    waiting_sql += " ORDER BY t.id ASC LIMIT 100"
+    waiting_rows = cur.execute(waiting_sql, waiting_params).fetchall()
+
+    serving_sql = '''
+        SELECT t.*, s.name AS service_name, s.code AS service_code,
+               c.counter_number, c.employee_name, c.employee_photo, c.phone
+        FROM tickets t
+        LEFT JOIN services s ON t.service_id = s.id
+        LEFT JOIN counters c ON t.counter_id = c.id
+        WHERE t.status IN ('called', 'serving')
+    '''
+    serving_params = []
+    if dir_id:
+        serving_sql += " AND t.directorate_id = ?"
+        serving_params.append(dir_id)
+    serving_sql += " ORDER BY t.id DESC LIMIT 50"
+    serving_rows = cur.execute(serving_sql, serving_params).fetchall()
+
+    done_sql = '''
+        SELECT t.*, s.name AS service_name, s.code AS service_code,
+               c.counter_number, c.employee_name
+        FROM tickets t
+        LEFT JOIN services s ON t.service_id = s.id
+        LEFT JOIN counters c ON t.counter_id = c.id
+        WHERE t.status = 'done'
+    '''
+    done_params = []
+    if dir_id:
+        done_sql += " AND t.directorate_id = ?"
+        done_params.append(dir_id)
+    done_sql += " ORDER BY t.id DESC LIMIT 40"
+    done_rows = cur.execute(done_sql, done_params).fetchall()
+
+    conn.close()
+
+    current_for_counter = None
+    if cid:
+        for r in serving_rows:
+            d = dict(r)
+            if d.get("counter_id") == cid:
+                current_for_counter = d
+                break
+
+    return jsonify({
+        "staff": [dict(r) for r in staff_rows],
+        "services": [dict(r) for r in srv_rows],
+        "waiting": [dict(r) for r in waiting_rows],
+        "serving": [dict(r) for r in serving_rows],
+        "done": [dict(r) for r in done_rows],
+        "current_for_counter": current_for_counter
+    })
 
 
 if __name__ == "__main__":

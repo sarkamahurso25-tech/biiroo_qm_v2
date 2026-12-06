@@ -172,6 +172,144 @@
     }
     .waiting-list li { margin-bottom: 4px; }
   </style>
+<style id="qmsBrightSkyTheme">
+  :root {
+    --bg-sky-1: #f4f9ff;
+    --bg-sky-2: #e6f2ff;
+    --card-bg: #ffffff;
+    --soft-tint: #f0f7ff;
+    --ink-dark: #0f172a;
+    --ink-muted: #475569;
+    --line-sky: #bae6fd;
+    --sky-main: #0284c7;
+    --sky-deep: #0369a1;
+  }
+
+  html, body {
+    background: linear-gradient(180deg, var(--bg-sky-1) 0%, var(--bg-sky-2) 100%) !important;
+    color: var(--ink-dark) !important;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important;
+  }
+
+  .card {
+    background: var(--card-bg) !important;
+    color: var(--ink-dark) !important;
+    border: 1px solid var(--line-sky) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 6px 20px rgba(2, 132, 199, 0.08) !important;
+  }
+
+  .card-title, h1, h2, h3, h4, label, .meta-line, .status-msg {
+    color: var(--ink-dark) !important;
+  }
+
+  select, input, textarea {
+    background: var(--soft-tint) !important;
+    color: var(--ink-dark) !important;
+    border: 1px solid #7dd3fc !important;
+    border-radius: 9px !important;
+  }
+
+  .now-box {
+    background: #e0f2fe !important;
+    color: var(--ink-dark) !important;
+    border: 1px solid #7dd3fc !important;
+    border-left: 6px solid var(--sky-main) !important;
+    border-radius: 12px !important;
+    padding: 14px !important;
+  }
+
+  .ticket-num {
+    color: var(--sky-deep) !important;
+    font-size: 2.1rem !important;
+    font-weight: 900 !important;
+  }
+
+  #qmsAllInOneWorkspace {
+    max-width: 1280px;
+    margin: 14px auto 32px auto;
+    padding: 0 12px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 14px;
+  }
+
+  .qms-panel {
+    background: #ffffff;
+    border: 1px solid #bae6fd;
+    border-radius: 14px;
+    padding: 14px;
+    box-shadow: 0 6px 18px rgba(2, 132, 199, 0.07);
+  }
+
+  .qms-panel-title {
+    margin: 0 0 10px 0;
+    font-size: 1rem;
+    font-weight: 800;
+    color: #0369a1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .qms-badge {
+    background: #e0f2fe;
+    color: #0369a1;
+    border: 1px solid #7dd3fc;
+    border-radius: 999px;
+    padding: 2px 9px;
+    font-size: 0.78rem;
+    font-weight: 800;
+  }
+
+  .qms-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 10px;
+    margin-bottom: 8px;
+    border-radius: 10px;
+    background: #f8fbff;
+    border: 1px solid #e0f2fe;
+  }
+
+  .qms-staff-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .qms-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #e0f2fe;
+    color: #0369a1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    border: 1px solid #7dd3fc;
+    flex-shrink: 0;
+  }
+
+  .qms-mini-btn {
+    border: none;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+    color: #ffffff;
+  }
+
+  .qms-btn-call { background: #16a34a; }
+  .qms-btn-sky  { background: #0284c7; }
+  .qms-btn-amb  { background: #d97706; }
+</style>
+
 </head>
 <body>
   <div class="topbar">
@@ -233,14 +371,6 @@
 
       <h3 class="card-title" style="margin-top:16px;" id="txtWaitingTitle">የሚጠባበቁ ትኬቶች</h3>
       
-      <div id="qmsManualSelectBox" style="margin-top:10px; margin-bottom:10px; padding:10px; border-radius:8px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.12);">
-        <label for="qmsWaitingSelect" style="display:block; font-size:0.85rem; margin-bottom:6px; font-weight:700;">ትኬት መርጠው ይጥሩ (Select Ticket to Call)</label>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <select id="qmsWaitingSelect" style="flex:1; min-width:170px; padding:8px; border-radius:6px; background:#0f172a; color:#fff; border:1px solid #334155;">
-            <option value="">-- የሚጠባበቅ ትኬት ይምረጡ --</option>
-          </select>
-          <button type="button" id="qmsBtnCallSelected" style="padding:8px 14px; border:none; border-radius:6px; background:#16a34a; color:#fff; font-weight:800; cursor:pointer;">የተመረጠውን ጥራ</button>
-        </div>
       </div>
 
       <ul class="waiting-list" id="waitingList"></ul>
@@ -914,103 +1044,256 @@
 })();
 </script>
 
-<script id="qmsSelectTicketToCallScript">
+
+<style id="qmsPolishListsStyle">
+  #qmsStaffList, #qmsWaitingCards, #qmsServingCards, #qmsDoneCards {
+    max-height: 270px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+</style>
+
+<div id="qmsAllInOneWorkspace">
+  <div class="qms-panel" id="qmsPanelStaff">
+    <div class="qms-panel-title">
+      <span>Hojjattoota Hunda (Staff & Counters)</span>
+      <span class="qms-badge" id="qmsStaffCount">0</span>
+    </div>
+    <div id="qmsStaffList"></div>
+  </div>
+
+  <div class="qms-panel" id="qmsPanelWaiting">
+    <div class="qms-panel-title">
+      <span>Tiketii Haaraa / Eegaa Jiru (Waiting)</span>
+      <span class="qms-badge" id="qmsWaitingCount">0</span>
+    </div>
+    <div id="qmsWaitingCards"></div>
+  </div>
+
+  <div class="qms-panel" id="qmsPanelServing">
+    <div class="qms-panel-title">
+      <span>Keessummeffamaa Jiru (Serving)</span>
+      <span class="qms-badge" id="qmsServingCount">0</span>
+    </div>
+    <div id="qmsServingCards"></div>
+    <div style="margin-top:10px; padding-top:10px; border-top:1px solid #e0f2fe;">
+      <label for="qmsQuickTransferSrv" style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:5px;">Gara Tajaajila Biraatti Dabarsi (Transfer)</label>
+      <div style="display:flex; gap:6px;">
+        <select id="qmsQuickTransferSrv" style="flex:1; padding:7px 8px;">
+          <option value="">-- Tajaajila filadhu --</option>
+        </select>
+        <button type="button" id="qmsQuickTransferBtn" class="qms-mini-btn qms-btn-amb">Dabarsi</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="qms-panel" id="qmsPanelDone">
+    <div class="qms-panel-title">
+      <span>Keessummeffamee Dhume (Completed)</span>
+      <span class="qms-badge" id="qmsDoneCount">0</span>
+    </div>
+    <div id="qmsDoneCards"></div>
+  </div>
+</div>
+
+<script id="qmsAllInOneScript">
 (function() {
-  function populateWaitingSelect(list) {
-    var wSel = document.getElementById("qmsWaitingSelect");
-    if (!wSel) return;
-    var items = Array.isArray(list) ? list : [];
-    var prev = wSel.value;
-    var html = '<option value="">-- የሚጠባበቅ ትኬት ይምረጡ (' + items.length + ') --</option>';
-    items.forEach(function(t) {
-      var code = t.ticket_number || t.code || ("#" + t.id);
-      var srv = t.service_name ? (" — " + t.service_name) : "";
-      html += '<option value="' + t.id + '">' + code + srv + '</option>';
-    });
-    wSel.innerHTML = html;
-    if (prev) wSel.value = prev;
+  var latestServices = [];
+  var latestServing = [];
+
+  function getSelectedCounterId() {
+    var sel = document.getElementById("counterSelect");
+    return sel && sel.value ? Number(sel.value) : null;
   }
 
-  async function syncManualWaiting() {
-    var sel = document.getElementById("counterSelect");
-    var cid = sel && sel.value ? sel.value : "";
-    if (!cid) return;
-    try {
-      var r = await fetch("/api/counters/" + encodeURIComponent(cid) + "/state", { cache: "no-store" });
-      if (!r.ok) return;
-      var d = await r.json();
-      if (d && Array.isArray(d.waiting)) {
-        window.__lastWaitingTickets = d.waiting;
-        populateWaitingSelect(d.waiting);
-      }
-      if (d && d.current) {
-        var numEl = document.getElementById("txtNowTicket");
-        var metaEl = document.getElementById("txtNowMeta");
-        if (numEl) numEl.textContent = d.current.ticket_number || d.current.code || ("#" + d.current.id);
-        if (metaEl) {
-          var parts = [];
-          if (d.current.service_name) parts.push(d.current.service_name);
-          if (d.current.counter_number) parts.push("Counter " + d.current.counter_number);
-          if (d.current.status) parts.push(d.current.status);
-          metaEl.textContent = parts.join(" • ");
-        }
-      }
-    } catch (e) {}
-  }
-
-  async function triggerCallSelected() {
-    var sel = document.getElementById("counterSelect");
-    var wSel = document.getElementById("qmsWaitingSelect");
-    var cid = sel && sel.value ? sel.value : "";
-    var tid = wSel && wSel.value ? wSel.value : "";
+  async function callTicketDirect(ticketId) {
+    var cid = getSelectedCounterId();
     var statusEl = document.getElementById("counterStatus");
     if (!cid) {
-      if (statusEl) statusEl.textContent = "እባክዎ መጀመሪያ ካውንተር ይምረጡ።";
-      return;
-    }
-    if (!tid) {
-      if (statusEl) statusEl.textContent = "እባክዎ የሚጠሩትን ትኬት ይምረጡ።";
+      if (statusEl) statusEl.textContent = "Mee dura kaawuntarii filadhu.";
       return;
     }
     try {
       var r = await fetch("/api/tickets/call_selected", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ticket_id: Number(tid), counter_id: Number(cid) })
+        body: JSON.stringify({ ticket_id: Number(ticketId), counter_id: Number(cid) })
       });
       var d = await r.json();
       if (r.ok && d && d.ticket) {
         var numEl = document.getElementById("txtNowTicket");
         var metaEl = document.getElementById("txtNowMeta");
-        if (numEl) numEl.textContent = d.ticket.ticket_number || d.ticket.code || ("#" + d.ticket.id);
+        if (numEl) numEl.textContent = d.ticket.ticket_number || ("#" + d.ticket.id);
         if (metaEl) {
-          var parts = [];
-          if (d.ticket.service_name) parts.push(d.ticket.service_name);
-          if (d.ticket.counter_number) parts.push("Counter " + d.ticket.counter_number);
-          if (d.ticket.status) parts.push(d.ticket.status);
-          metaEl.textContent = parts.join(" • ");
+          var p = [];
+          if (d.ticket.service_name) p.push(d.ticket.service_name);
+          if (d.ticket.counter_number) p.push("Counter " + d.ticket.counter_number);
+          if (d.ticket.status) p.push(d.ticket.status);
+          metaEl.textContent = p.join(" • ");
         }
-        if (statusEl) statusEl.textContent = "ተጠርቷል: " + (d.ticket.ticket_number || ("#" + d.ticket.id));
-        if (wSel) wSel.value = "";
-        if (typeof refreshCounterNow === "function") {
-          refreshCounterNow(true);
-        }
-        syncManualWaiting();
-      } else if (statusEl) {
-        statusEl.textContent = (d && d.error) ? d.error : "መጥራት አልተቻለም።";
+        if (statusEl) statusEl.textContent = "Waamameera: " + (d.ticket.ticket_number || ("#" + d.ticket.id));
+        if (typeof refreshCounterNow === "function") refreshCounterNow(true);
+        refreshOverview();
       }
-    } catch (e) {
-      if (statusEl) statusEl.textContent = "የኔትወርክ ስህተት ተፈጥሯል።";
+    } catch (e) {}
+  }
+
+  async function transferActiveOrFirst() {
+    var srvSel = document.getElementById("qmsQuickTransferSrv");
+    var targetSrv = srvSel && srvSel.value ? Number(srvSel.value) : null;
+    var statusEl = document.getElementById("counterStatus");
+    if (!targetSrv) {
+      if (statusEl) statusEl.textContent = "Mee tajaajila itti darbu filadhu.";
+      return;
+    }
+    var cid = getSelectedCounterId();
+    var active = null;
+    if (cid) {
+      active = latestServing.find(function(x) { return Number(x.counter_id) === Number(cid); });
+    }
+    if (!active && latestServing.length > 0) {
+      active = latestServing[0];
+    }
+    if (!active) {
+      if (statusEl) statusEl.textContent = "Tiketiin keessummeffamaa jiru hin jiru.";
+      return;
+    }
+
+    var endpoints = [
+      { url: "/api/tickets/" + active.id + "/transfer", body: { service_id: targetSrv, target_service_id: targetSrv } },
+      { url: "/api/tickets/transfer", body: { ticket_id: active.id, service_id: targetSrv, target_service_id: targetSrv } }
+    ];
+    for (var i = 0; i < endpoints.length; i++) {
+      try {
+        var r = await fetch(endpoints[i].url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(endpoints[i].body)
+        });
+        if (r.ok) {
+          if (statusEl) statusEl.textContent = "Darbeera: " + (active.ticket_number || ("#" + active.id));
+          if (typeof refreshCounterNow === "function") refreshCounterNow(true);
+          refreshOverview();
+          return;
+        }
+      } catch (e) {}
     }
   }
 
-  var btn = document.getElementById("qmsBtnCallSelected");
-  if (btn) btn.addEventListener("click", triggerCallSelected);
-  var cSel = document.getElementById("counterSelect");
-  if (cSel) cSel.addEventListener("change", syncManualWaiting);
+  function renderOverview(data) {
+    var staff = Array.isArray(data.staff) ? data.staff : [];
+    var waiting = Array.isArray(data.waiting) ? data.waiting : [];
+    var serving = Array.isArray(data.serving) ? data.serving : [];
+    var done = Array.isArray(data.done) ? data.done : [];
+    latestServices = Array.isArray(data.services) ? data.services : [];
+    latestServing = serving;
 
-  setTimeout(syncManualWaiting, 300);
-  setInterval(syncManualWaiting, 2500);
+    var sc = document.getElementById("qmsStaffCount");
+    var wc = document.getElementById("qmsWaitingCount");
+    var vc = document.getElementById("qmsServingCount");
+    var dc = document.getElementById("qmsDoneCount");
+    if (sc) sc.textContent = staff.length;
+    if (wc) wc.textContent = waiting.length;
+    if (vc) vc.textContent = serving.length;
+    if (dc) dc.textContent = done.length;
+
+    var staffEl = document.getElementById("qmsStaffList");
+    if (staffEl) {
+      staffEl.innerHTML = staff.length ? staff.map(function(st) {
+        var activeTkt = serving.find(function(sv) { return Number(sv.counter_id) === Number(st.id); });
+        var name = st.employee_name || ("Counter " + (st.counter_number || st.id));
+        var fallbackBadge = '<div class="qms-avatar">' + (st.counter_number || "#") + '</div>';
+        var safePhoto = (st.employee_photo && String(st.employee_photo).trim() !== "" && String(st.employee_photo).trim().toLowerCase() !== "none" && String(st.employee_photo).trim().toLowerCase() !== "null") ? String(st.employee_photo).trim() : "";
+        var avatar = safePhoto
+          ? '<img class="qms-avatar" src="' + safePhoto + '" alt="" onerror="this.outerHTML=\'<div class=\\\'qms-avatar\\\'>' + (st.counter_number || '#') + '</div>\';">'
+          : fallbackBadge;
+        return '<div class="qms-item">' +
+          '<div class="qms-staff-left">' + avatar +
+            '<div><div style="font-weight:800; font-size:0.88rem;">' + name + '</div>' +
+            '<div style="font-size:0.78rem; color:#475569;">Counter #' + (st.counter_number || st.id) + (activeTkt ? (' • ' + activeTkt.ticket_number) : ' • Idle') + '</div></div>' +
+          '</div>' +
+          '<span class="qms-badge">' + (activeTkt ? 'Serving' : 'Ready') + '</span>' +
+        '</div>';
+      }).join("") : '<div style="font-size:0.84rem; color:#64748b;">Hojjataan hin jiru.</div>';
+    }
+
+    var waitEl = document.getElementById("qmsWaitingCards");
+    if (waitEl) {
+      waitEl.innerHTML = waiting.length ? waiting.map(function(w, idx) {
+        return '<div class="qms-item">' +
+          '<div><div style="font-weight:900; font-size:0.92rem; color:#0369a1;">' + (w.ticket_number || ("#" + w.id)) + '</div>' +
+          '<div style="font-size:0.78rem; color:#475569;">' + (w.service_name || '') + ' • Ahead: ' + idx + '</div></div>' +
+          '<button type="button" class="qms-mini-btn qms-btn-call" data-call-id="' + w.id + '">ጥራ</button>' +
+        '</div>';
+      }).join("") : '<div style="font-size:0.84rem; color:#64748b;">Tiketiin eegaa jiru hin jiru.</div>';
+
+      waitEl.querySelectorAll("[data-call-id]").forEach(function(btn) {
+        btn.addEventListener("click", function() {
+          callTicketDirect(btn.getAttribute("data-call-id"));
+        });
+      });
+    }
+
+    var cidNow = getSelectedCounterId();
+    if (cidNow) {
+      var mine = serving.find(function(sv) { return Number(sv.counter_id) === Number(cidNow); });
+      var mainNum = document.getElementById("txtNowTicket");
+      var mainMeta = document.getElementById("txtNowMeta");
+      if (mine && mainNum && mainMeta) {
+        mainNum.textContent = mine.ticket_number || ("#" + mine.id);
+        mainMeta.textContent = (mine.service_name || "") + (mine.counter_number ? (" • Counter " + mine.counter_number) : "") + (mine.status ? (" • " + mine.status) : "");
+      }
+    }
+    var srvEl = document.getElementById("qmsServingCards");
+    if (srvEl) {
+      srvEl.innerHTML = serving.length ? serving.map(function(sv) {
+        return '<div class="qms-item">' +
+          '<div><div style="font-weight:900; font-size:0.92rem; color:#0f172a;">' + (sv.ticket_number || ("#" + sv.id)) + '</div>' +
+          '<div style="font-size:0.78rem; color:#475569;">' + (sv.service_name || '') + ' • Counter ' + (sv.counter_number || sv.counter_id || '-') + '</div></div>' +
+          '<span class="qms-badge">' + (sv.status || 'called') + '</span>' +
+        '</div>';
+      }).join("") : '<div style="font-size:0.84rem; color:#64748b;">Amma kan keessummeffamaa jiru hin jiru.</div>';
+    }
+
+    var doneEl = document.getElementById("qmsDoneCards");
+    if (doneEl) {
+      doneEl.innerHTML = done.length ? done.slice(0, 15).map(function(dn) {
+        return '<div class="qms-item">' +
+          '<div><div style="font-weight:800; font-size:0.88rem; color:#1e293b;">' + (dn.ticket_number || ("#" + dn.id)) + '</div>' +
+          '<div style="font-size:0.76rem; color:#64748b;">' + (dn.service_name || '') + '</div></div>' +
+          '<span class="qms-badge">Done</span>' +
+        '</div>';
+      }).join("") : '<div style="font-size:0.84rem; color:#64748b;">Kan xumurame hin jiru.</div>';
+    }
+
+    var tSel = document.getElementById("qmsQuickTransferSrv");
+    if (tSel) {
+      var prevVal = tSel.value;
+      var opts = '<option value="">-- Tajaajila filadhu --</option>';
+      latestServices.forEach(function(s) {
+        opts += '<option value="' + s.id + '">' + (s.name || s.code || ("Service " + s.id)) + '</option>';
+      });
+      tSel.innerHTML = opts;
+      if (prevVal) tSel.value = prevVal;
+    }
+  }
+
+  async function refreshOverview() {
+    var cid = getSelectedCounterId();
+    var q = cid ? ("?counter_id=" + encodeURIComponent(cid)) : "";
+    try {
+      var r = await fetch("/api/counter/overview" + q, { cache: "no-store" });
+      if (!r.ok) return;
+      var d = await r.json();
+      renderOverview(d);
+    } catch (e) {}
+  }
+
+  var tBtn = document.getElementById("qmsQuickTransferBtn");
+  if (tBtn) tBtn.addEventListener("click", transferActiveOrFirst);
+
+  setTimeout(refreshOverview, 250);
+  setInterval(refreshOverview, 2000);
 })();
 </script>
 
