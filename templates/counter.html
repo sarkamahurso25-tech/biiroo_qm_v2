@@ -232,6 +232,17 @@
       <button type="button" class="action-btn btn-amber" id="btnTransfer" onclick="transferCurrentTicket()">አስተላልፍ</button>
 
       <h3 class="card-title" style="margin-top:16px;" id="txtWaitingTitle">የሚጠባበቁ ትኬቶች</h3>
+      
+      <div id="qmsManualSelectBox" style="margin-top:10px; margin-bottom:10px; padding:10px; border-radius:8px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.12);">
+        <label for="qmsWaitingSelect" style="display:block; font-size:0.85rem; margin-bottom:6px; font-weight:700;">ትኬት መርጠው ይጥሩ (Select Ticket to Call)</label>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select id="qmsWaitingSelect" style="flex:1; min-width:170px; padding:8px; border-radius:6px; background:#0f172a; color:#fff; border:1px solid #334155;">
+            <option value="">-- የሚጠባበቅ ትኬት ይምረጡ --</option>
+          </select>
+          <button type="button" id="qmsBtnCallSelected" style="padding:8px 14px; border:none; border-radius:6px; background:#16a34a; color:#fff; font-weight:800; cursor:pointer;">የተመረጠውን ጥራ</button>
+        </div>
+      </div>
+
       <ul class="waiting-list" id="waitingList"></ul>
     </div>
   </div>
@@ -900,6 +911,106 @@
 
   setTimeout(pollActiveTicket, 300);
   setInterval(pollActiveTicket, 2000);
+})();
+</script>
+
+<script id="qmsSelectTicketToCallScript">
+(function() {
+  function populateWaitingSelect(list) {
+    var wSel = document.getElementById("qmsWaitingSelect");
+    if (!wSel) return;
+    var items = Array.isArray(list) ? list : [];
+    var prev = wSel.value;
+    var html = '<option value="">-- የሚጠባበቅ ትኬት ይምረጡ (' + items.length + ') --</option>';
+    items.forEach(function(t) {
+      var code = t.ticket_number || t.code || ("#" + t.id);
+      var srv = t.service_name ? (" — " + t.service_name) : "";
+      html += '<option value="' + t.id + '">' + code + srv + '</option>';
+    });
+    wSel.innerHTML = html;
+    if (prev) wSel.value = prev;
+  }
+
+  async function syncManualWaiting() {
+    var sel = document.getElementById("counterSelect");
+    var cid = sel && sel.value ? sel.value : "";
+    if (!cid) return;
+    try {
+      var r = await fetch("/api/counters/" + encodeURIComponent(cid) + "/state", { cache: "no-store" });
+      if (!r.ok) return;
+      var d = await r.json();
+      if (d && Array.isArray(d.waiting)) {
+        window.__lastWaitingTickets = d.waiting;
+        populateWaitingSelect(d.waiting);
+      }
+      if (d && d.current) {
+        var numEl = document.getElementById("txtNowTicket");
+        var metaEl = document.getElementById("txtNowMeta");
+        if (numEl) numEl.textContent = d.current.ticket_number || d.current.code || ("#" + d.current.id);
+        if (metaEl) {
+          var parts = [];
+          if (d.current.service_name) parts.push(d.current.service_name);
+          if (d.current.counter_number) parts.push("Counter " + d.current.counter_number);
+          if (d.current.status) parts.push(d.current.status);
+          metaEl.textContent = parts.join(" • ");
+        }
+      }
+    } catch (e) {}
+  }
+
+  async function triggerCallSelected() {
+    var sel = document.getElementById("counterSelect");
+    var wSel = document.getElementById("qmsWaitingSelect");
+    var cid = sel && sel.value ? sel.value : "";
+    var tid = wSel && wSel.value ? wSel.value : "";
+    var statusEl = document.getElementById("counterStatus");
+    if (!cid) {
+      if (statusEl) statusEl.textContent = "እባክዎ መጀመሪያ ካውንተር ይምረጡ።";
+      return;
+    }
+    if (!tid) {
+      if (statusEl) statusEl.textContent = "እባክዎ የሚጠሩትን ትኬት ይምረጡ።";
+      return;
+    }
+    try {
+      var r = await fetch("/api/tickets/call_selected", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ticket_id: Number(tid), counter_id: Number(cid) })
+      });
+      var d = await r.json();
+      if (r.ok && d && d.ticket) {
+        var numEl = document.getElementById("txtNowTicket");
+        var metaEl = document.getElementById("txtNowMeta");
+        if (numEl) numEl.textContent = d.ticket.ticket_number || d.ticket.code || ("#" + d.ticket.id);
+        if (metaEl) {
+          var parts = [];
+          if (d.ticket.service_name) parts.push(d.ticket.service_name);
+          if (d.ticket.counter_number) parts.push("Counter " + d.ticket.counter_number);
+          if (d.ticket.status) parts.push(d.ticket.status);
+          metaEl.textContent = parts.join(" • ");
+        }
+        if (statusEl) statusEl.textContent = "ተጠርቷል: " + (d.ticket.ticket_number || ("#" + d.ticket.id));
+        if (wSel) wSel.value = "";
+        if (typeof refreshCounterNow === "function") {
+          refreshCounterNow(true);
+        }
+        syncManualWaiting();
+      } else if (statusEl) {
+        statusEl.textContent = (d && d.error) ? d.error : "መጥራት አልተቻለም።";
+      }
+    } catch (e) {
+      if (statusEl) statusEl.textContent = "የኔትወርክ ስህተት ተፈጥሯል።";
+    }
+  }
+
+  var btn = document.getElementById("qmsBtnCallSelected");
+  if (btn) btn.addEventListener("click", triggerCallSelected);
+  var cSel = document.getElementById("counterSelect");
+  if (cSel) cSel.addEventListener("change", syncManualWaiting);
+
+  setTimeout(syncManualWaiting, 300);
+  setInterval(syncManualWaiting, 2500);
 })();
 </script>
 
