@@ -851,5 +851,57 @@
   window.addEventListener("resize", function(){ if(pop.classList.contains("open")) fit(); });
 })();
 </script>
+<script id="qmsCounterLiveSyncScript">
+(function() {
+  function setNowTicket(tkt) {
+    var numEl = document.getElementById("txtNowTicket");
+    var metaEl = document.getElementById("txtNowMeta");
+    if (!tkt || !tkt.ticket_number) return;
+    if (numEl) numEl.textContent = tkt.ticket_number;
+    if (metaEl) {
+      var parts = [];
+      if (tkt.service_name) parts.push(tkt.service_name);
+      if (tkt.counter_number) parts.push("Counter " + tkt.counter_number);
+      if (tkt.employee_name) parts.push(tkt.employee_name);
+      if (tkt.status) parts.push(tkt.status);
+      metaEl.textContent = parts.join(" • ");
+    }
+  }
+
+  async function pollActiveTicket() {
+    var sel = document.getElementById("counterSelect");
+    var cid = sel && sel.value ? sel.value : "";
+    if (!cid) return;
+    try {
+      var r = await fetch("/api/counters/" + encodeURIComponent(cid) + "/state", { cache: "no-store" });
+      if (!r.ok) return;
+      var d = await r.json();
+      if (d && d.current) {
+        setNowTicket(d.current);
+      }
+    } catch (e) {}
+  }
+
+  var origFetch = window.fetch;
+  window.fetch = function(url, opts) {
+    return origFetch.apply(this, arguments).then(function(res) {
+      try {
+        var u = typeof url === "string" ? url : (url && url.url ? url.url : "");
+        if (u.indexOf("/call") !== -1 || u.indexOf("/state") !== -1 || u.indexOf("/issue") !== -1) {
+          res.clone().json().then(function(d) {
+            var t = d && (d.ticket || d.current);
+            if (t) setNowTicket(t);
+          }).catch(function() {});
+        }
+      } catch (e) {}
+      return res;
+    });
+  };
+
+  setTimeout(pollActiveTicket, 300);
+  setInterval(pollActiveTicket, 2000);
+})();
+</script>
+
 </body>
 </html>

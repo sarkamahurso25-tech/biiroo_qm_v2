@@ -3499,5 +3499,21 @@
 </script>
 <!-- QMS_GLOBAL_SYS_LANG_SYNC_END -->
 
+<script id="qmsKioskAheadAutoRefresh">
+(function() {
+  setInterval(function() {
+    try {
+      if (typeof selectedDirId !== "undefined" && selectedDirId && typeof loadServices === "function") {
+        var modal = document.getElementById("ticketModal");
+        var modalOpen = modal && (modal.style.display === "block" || modal.style.display === "flex");
+        if (!modalOpen) {
+          loadServices(selectedDirId);
+        }
+      }
+    } catch (e) {}
+  }, 3000);
+})();
+</script>
+
 </body>
 </html>
