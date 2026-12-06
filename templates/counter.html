@@ -729,5 +729,138 @@
 
 
 
+<!-- QMS_COUNTER_LIVE_TV_PREVIEW -->
+<style id="qmsCounterLiveTvStyle">
+  #qmsCounterTvBtnWrap {
+    position: fixed;
+    right: 12px;
+    bottom: 12px;
+    z-index: 9990;
+    font-family: inherit;
+  }
+  #qmsToggleLiveTvBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 13px;
+    border-radius: 999px;
+    border: 1px solid rgba(56, 189, 248, 0.65);
+    background: rgba(11, 20, 38, 0.96);
+    color: #e2e8f0;
+    font-size: 12px;
+    font-weight: 700;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    cursor: pointer;
+  }
+  #qmsToggleLiveTvBtn .qms-tv-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #10b981;
+    display: inline-block;
+  }
+  #qmsCounterTvBox {
+    display: none;
+    position: fixed;
+    right: 12px;
+    bottom: 54px;
+    width: 240px;
+    max-width: 68vw;
+    z-index: 9991;
+    background: rgba(11, 20, 38, 0.97);
+    border: 1px solid rgba(56, 189, 248, 0.55);
+    border-radius: 12px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+    overflow: hidden;
+    color: #e2e8f0;
+  }
+  #qmsCounterTvBox.open {
+    display: block;
+  }
+  #qmsCounterTvHead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 10px;
+    background: rgba(15, 23, 42, 0.98);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+    font-size: 11px;
+    font-weight: 700;
+  }
+  #qmsCounterTvBtns {
+    display: flex;
+    gap: 4px;
+  }
+  #qmsCounterTvBtns button {
+    background: rgba(30, 41, 59, 0.95);
+    color: #e2e8f0;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-size: 10px;
+    cursor: pointer;
+  }
+  #qmsCounterTvFrameWrap {
+    width: 100%;
+    height: 155px;
+    background: #060d1a;
+  }
+  #qmsCounterTvFrame {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+</style>
+<div id="qmsCounterTvBox" aria-label="Counter Live TV Preview">
+  <div id="qmsCounterTvHead">
+    <span>TV LIVE</span>
+    <div id="qmsCounterTvBtns">
+      <button type="button" id="qmsTvReloadBtn" title="Reload TV">↻</button>
+      <button type="button" id="qmsTvCloseBtn" title="Close">✕</button>
+    </div>
+  </div>
+  <div id="qmsCounterTvFrameWrap">
+    <iframe id="qmsCounterTvFrame" src=""></iframe>
+  </div>
+</div>
+<div id="qmsCounterTvBtnWrap">
+  <button type="button" id="qmsToggleLiveTvBtn">
+    <span class="qms-tv-dot"></span>
+    <span>TV LIVE</span>
+  </button>
+</div>
+<script id="qmsCounterLiveTvScript">
+(function() {
+  var toggleBtn = document.getElementById("qmsToggleLiveTvBtn");
+  var box = document.getElementById("qmsCounterTvBox");
+  var frame = document.getElementById("qmsCounterTvFrame");
+  var reloadBtn = document.getElementById("qmsTvReloadBtn");
+  var closeBtn = document.getElementById("qmsTvCloseBtn");
+  if (!toggleBtn || !box || !frame) return;
+
+  function setOpen(open) {
+    box.classList.toggle("open", open);
+    if (open && !frame.getAttribute("src")) {
+      frame.src = "/tv";
+    }
+  }
+
+  toggleBtn.addEventListener("click", function() {
+    setOpen(!box.classList.contains("open"));
+  });
+  if (closeBtn) {
+    closeBtn.addEventListener("click", function() {
+      setOpen(false);
+    });
+  }
+  if (reloadBtn) {
+    reloadBtn.addEventListener("click", function() {
+      frame.src = "/tv?t=" + Date.now();
+    });
+  }
+})();
+</script>
+
 </body>
 </html>
