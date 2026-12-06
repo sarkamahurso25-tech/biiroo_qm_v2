@@ -299,6 +299,18 @@ def api_counters():
         elif service_id and service_id not in srv_id_list:
             srv_id_list.insert(0, service_id)
 
+        if not service_id and not srv_id_list:
+            if directorate_id:
+                fb_srv = cur.execute(
+                    "SELECT id FROM services WHERE directorate_id = ? ORDER BY id ASC LIMIT 1",
+                    (directorate_id,)
+                ).fetchone()
+            else:
+                fb_srv = cur.execute("SELECT id FROM services ORDER BY id ASC LIMIT 1").fetchone()
+            if fb_srv:
+                service_id = int(fb_srv["id"])
+                srv_id_list = [service_id]
+
         service_ids_str = ",".join(str(x) for x in srv_id_list)
         cnt_cols = [r[1] for r in cur.execute("PRAGMA table_info(counters)").fetchall()]
         if "service_ids" not in cnt_cols:

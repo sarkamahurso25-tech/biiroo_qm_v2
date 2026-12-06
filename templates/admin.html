@@ -392,6 +392,16 @@
 </style>
 
 
+<style id="qmsStopMotionStyle">
+  #newCounterNum, #newCounterOfficer, #newCounterDirSelect, #newCounterSrvSelect,
+  #cntPhoneInput, #adminCountersList, #adminCountersList * {
+    transition: none !important;
+    animation: none !important;
+  }
+  #newCounterNum {
+    min-width: 145px !important;
+  }
+</style>
 </head>
 <body data-page="admin">
   <div class="container">
@@ -1043,23 +1053,46 @@
     async function loadCounterServiceOptions(dirId) {
       const srvSel = document.getElementById("newCounterSrvSelect");
       if (!srvSel) return;
-      let btnBox = document.getElementById("adminSrvButtons");
-      if (!btnBox && srvSel.parentElement) {
-        btnBox = document.createElement("div");
-        btnBox.id = "adminSrvButtons";
-        btnBox.className = "adm-srv-btn-grid";
-        srvSel.parentElement.appendChild(btnBox);
+
+      srvSel.removeAttribute("multiple");
+      srvSel.style.minHeight = "";
+      srvSel.style.transition = "none";
+      srvSel.style.animation = "none";
+
+      const oldBtnBox = document.getElementById("adminSrvButtons");
+      if (oldBtnBox) oldBtnBox.remove();
+
+      const dirEl = document.getElementById("newCounterDirSelect");
+      const activeDir = dirId || (dirEl && dirEl.value ? dirEl.value : "");
+
+      if (!activeDir) {
+        srvSel.innerHTML = `<option value="">አገልግሎቶችን ይምረጡ</option>`;
+        srvSel.value = "";
+        return;
       }
+
       const prevSrv = srvSel.value;
-      const url = dirId ? `/api/services?directorate_id=${dirId}&t=${Date.now()}` : `/api/services?t=${Date.now()}`;
-      const res = await fetch(url, { cache: "no-store" });
-      const srvs = res.ok ? await res.json() : [];
-      srvSel.setAttribute("multiple", "multiple");
-      srvSel.style.minHeight = "96px";
-      srvSel.innerHTML = srvs.map(s =>
-        `<option value="${s.id}">${escHtml(s.code)} — ${escHtml(s.name)}</option>`
+      const url = `/api/services?directorate_id=${encodeURIComponent(activeDir)}&t=${Date.now()}`;
+
+      let srvs = [];
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        srvs = res.ok ? await res.json() : [];
+      } catch (_) {
+        srvs = [];
+      }
+
+      const filteredSrvs = srvs.filter(s => String(s.directorate_id || activeDir) === String(activeDir));
+
+      srvSel.innerHTML = `<option value="">አገልግሎቶችን ይምረጡ</option>` + filteredSrvs.map(s =>
+        `<option value="${s.id}">${escHtml(s.code || "SRV")} — ${escHtml(s.name || "")}</option>`
       ).join("");
-      if (prevSrv) srvSel.value = prevSrv;
+
+      if (prevSrv && filteredSrvs.some(s => String(s.id) === String(prevSrv))) {
+        srvSel.value = String(prevSrv);
+      } else {
+        srvSel.value = "";
+      }
     }
 
     async function loadAdminCounters() {
@@ -5559,192 +5592,98 @@
 })();
 </script>
 
-<!-- QMS_ADMIN_LIVE_TV_TAB -->
-<style id="qmsAdminLiveTvStyle">
-  #qmsAdminTvBar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    margin: 12px 0;
-    padding: 8px 10px;
-    background: rgba(15, 23, 42, 0.92);
-    border: 1px solid rgba(56, 189, 248, 0.35);
-    border-radius: 10px;
+
+<!-- QMS_ADMIN_TV_CLEAN -->
+<style id="qmsAdminTvCleanStyle">
+  #qmsAdminTvTabWrap {
+    display: flex; align-items: center; gap: 8px;
+    margin: 10px 0; padding: 6px 10px;
+    background: #0f172a; border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 8px;
   }
-  #qmsAdminTvTabBtn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 7px 14px;
-    border-radius: 8px;
+  #qmsAdminTvTab {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: 7px;
     border: 1px solid rgba(56, 189, 248, 0.65);
-    background: rgba(11, 20, 38, 0.96);
-    color: #e2e8f0;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
+    background: #0b1426; color: #f8fafc; font-size: 12px; font-weight: 700; cursor: pointer;
   }
-  #qmsAdminTvTabBtn.active {
-    background: #0284c7;
-    border-color: #38bdf8;
-    color: #ffffff;
+  #qmsAdminTvTab.active { background: #0284c7; border-color: #38bdf8; }
+  #qmsAdminTvTab .dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; }
+  #qmsAdminTvBox {
+    display: none; margin: 8px 0 14px 0;
+    background: #0b1426; border: 1px solid rgba(56, 189, 248, 0.55);
+    border-radius: 10px; overflow: hidden;
   }
-  #qmsAdminTvTabBtn .qms-tv-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #10b981;
-    display: inline-block;
+  #qmsAdminTvBox.open { display: block; }
+  #qmsAdminTvBox.full {
+    position: fixed; top: 8px; left: 8px; right: 8px; bottom: 8px; margin: 0; z-index: 9999;
   }
-  #qmsAdminTvPanel {
-    display: none;
-    margin: 10px 0 18px 0;
-    background: rgba(11, 20, 38, 0.98);
-    border: 1px solid rgba(56, 189, 248, 0.55);
-    border-radius: 12px;
-    overflow: hidden;
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  #qmsAdminTvTop {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 10px; background: #0f172a; color: #f8fafc;
+    font-size: 12px; font-weight: 700; border-bottom: 1px solid rgba(148, 163, 184, 0.25);
   }
-  #qmsAdminTvPanel.open {
-    display: block;
+  #qmsAdminTvTop .acts { display: flex; gap: 5px; }
+  #qmsAdminTvTop button {
+    background: #1e293b; color: #f8fafc;
+    border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 5px;
+    padding: 3px 8px; font-size: 11px; cursor: pointer;
   }
-  #qmsAdminTvPanel.fullscreen-mode {
-    position: fixed;
-    top: 10px;
-    left: 10px;
-    right: 10px;
-    bottom: 10px;
-    margin: 0;
-    z-index: 9999;
+  #qmsAdminTvStage {
+    position: relative; width: 100%; height: 340px; background: #050b16; overflow: hidden;
   }
-  #qmsAdminTvHead {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px 12px;
-    background: rgba(15, 23, 42, 0.99);
-    border-bottom: 1px solid rgba(148, 163, 184, 0.25);
-    color: #e2e8f0;
-    font-size: 12px;
-    font-weight: 700;
-  }
-  #qmsAdminTvActions {
-    display: flex;
-    gap: 6px;
-  }
-  #qmsAdminTvActions button {
-    background: rgba(30, 41, 59, 0.95);
-    color: #e2e8f0;
-    border: 1px solid rgba(148, 163, 184, 0.35);
-    border-radius: 6px;
-    padding: 4px 9px;
-    font-size: 11px;
-    cursor: pointer;
-  }
-  #qmsAdminTvFrameWrap {
-    width: 100%;
-    height: 360px;
-    background: #060d1a;
-    position: relative;
-    overflow: hidden;
-  }
-  #qmsAdminTvPanel.fullscreen-mode #qmsAdminTvFrameWrap {
-    height: calc(100% - 38px);
-  }
+  #qmsAdminTvBox.full #qmsAdminTvStage { height: calc(100% - 34px); }
   #qmsAdminTvFrame {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 1280px;
-    height: 720px;
-    transform-origin: top left;
-    border: 0;
+    position: absolute; top: 0; left: 0;
+    width: 1280px; height: 720px; border: 0; transform-origin: top left;
   }
 </style>
-<div id="qmsAdminTvBar">
-  <button type="button" id="qmsAdminTvTabBtn">
-    <span class="qms-tv-dot"></span>
-    <span>TV Live</span>
-  </button>
+<div id="qmsAdminTvTabWrap">
+  <button type="button" id="qmsAdminTvTab"><span class="dot"></span><span>TV Live</span></button>
 </div>
-<div id="qmsAdminTvPanel" aria-label="Admin Live TV Tab">
-  <div id="qmsAdminTvHead">
+<div id="qmsAdminTvBox">
+  <div id="qmsAdminTvTop">
     <span>TV LIVE</span>
-    <div id="qmsAdminTvActions">
-      <button type="button" id="qmsAdminTvReloadBtn" title="Reload TV">↻ Reload</button>
-      <button type="button" id="qmsAdminTvExpandBtn" title="Full Screen">⛶ Full Screen</button>
-      <button type="button" id="qmsAdminTvCloseBtn" title="Close">✕ Hide</button>
+    <div class="acts">
+      <button type="button" id="qmsATvRef">↻ Reload</button>
+      <button type="button" id="qmsATvFull">⛶ Full Screen</button>
+      <button type="button" id="qmsATvCls">✕ Hide</button>
     </div>
   </div>
-  <div id="qmsAdminTvFrameWrap">
-    <iframe id="qmsAdminTvFrame" src=""></iframe>
-  </div>
+  <div id="qmsAdminTvStage"><iframe id="qmsAdminTvFrame" src=""></iframe></div>
 </div>
-<script id="qmsAdminLiveTvScript">
-(function() {
-  var tabBtn = document.getElementById("qmsAdminTvTabBtn");
-  var panel = document.getElementById("qmsAdminTvPanel");
-  var wrap = document.getElementById("qmsAdminTvFrameWrap");
-  var frame = document.getElementById("qmsAdminTvFrame");
-  var reloadBtn = document.getElementById("qmsAdminTvReloadBtn");
-  var expandBtn = document.getElementById("qmsAdminTvExpandBtn");
-  var closeBtn = document.getElementById("qmsAdminTvCloseBtn");
-  if (!tabBtn || !panel || !wrap || !frame) return;
-
-  function fitAdminTvScale() {
-    var vw = wrap.clientWidth || 640;
-    var vh = wrap.clientHeight || 360;
-    var baseW = 1280;
-    var baseH = 720;
-    var scale = Math.min(vw / baseW, vh / baseH);
-    frame.style.width = baseW + "px";
-    frame.style.height = baseH + "px";
-    frame.style.transform = "scale(" + scale + ")";
-    var scaledW = baseW * scale;
-    var scaledH = baseH * scale;
-    frame.style.left = Math.max(0, (vw - scaledW) / 2) + "px";
-    frame.style.top = Math.max(0, (vh - scaledH) / 2) + "px";
+<script id="qmsAdminTvCleanScript">
+(function(){
+  var tab = document.getElementById("qmsAdminTvTab");
+  var box = document.getElementById("qmsAdminTvBox");
+  var stg = document.getElementById("qmsAdminTvStage");
+  var frm = document.getElementById("qmsAdminTvFrame");
+  var ref = document.getElementById("qmsATvRef");
+  var ful = document.getElementById("qmsATvFull");
+  var cls = document.getElementById("qmsATvCls");
+  if(!tab || !box || !stg || !frm) return;
+  function fit(){
+    var w = stg.clientWidth || 640, h = stg.clientHeight || 340;
+    var s = Math.min(w / 1280, h / 720);
+    frm.style.transform = "scale(" + s + ")";
+    frm.style.left = Math.max(0, (w - 1280 * s) / 2) + "px";
+    frm.style.top = Math.max(0, (h - 720 * s) / 2) + "px";
   }
-
-  function setTabOpen(open) {
-    panel.classList.toggle("open", open);
-    tabBtn.classList.toggle("active", open);
-    if (open) {
-      if (!frame.getAttribute("src")) {
-        frame.src = "/tv";
-      }
-      setTimeout(fitAdminTvScale, 50);
+  function setOpen(v){
+    box.classList.toggle("open", v);
+    tab.classList.toggle("active", v);
+    if(v){
+      if(!frm.getAttribute("src")) frm.src = "/tv";
+      setTimeout(fit, 40);
     } else {
-      panel.classList.remove("fullscreen-mode");
+      box.classList.remove("full");
     }
   }
-
-  tabBtn.addEventListener("click", function() {
-    setTabOpen(!panel.classList.contains("open"));
-  });
-  if (expandBtn) {
-    expandBtn.addEventListener("click", function() {
-      if (!panel.classList.contains("open")) setTabOpen(true);
-      panel.classList.toggle("fullscreen-mode");
-      setTimeout(fitAdminTvScale, 60);
-    });
-  }
-  if (closeBtn) {
-    closeBtn.addEventListener("click", function() {
-      setTabOpen(false);
-    });
-  }
-  if (reloadBtn) {
-    reloadBtn.addEventListener("click", function() {
-      frame.src = "/tv?t=" + Date.now();
-      setTimeout(fitAdminTvScale, 120);
-    });
-  }
-  window.addEventListener("resize", function() {
-    if (panel.classList.contains("open")) fitAdminTvScale();
-  });
+  tab.addEventListener("click", function(){ setOpen(!box.classList.contains("open")); });
+  if(ful) ful.addEventListener("click", function(){ if(!box.classList.contains("open")) setOpen(true); box.classList.toggle("full"); setTimeout(fit, 50); });
+  if(cls) cls.addEventListener("click", function(){ setOpen(false); });
+  if(ref) ref.addEventListener("click", function(){ frm.src = "/tv?t=" + Date.now(); setTimeout(fit, 120); });
+  window.addEventListener("resize", function(){ if(box.classList.contains("open")) fit(); });
 })();
 </script>
-
 </body>
+</html>
